@@ -99,7 +99,7 @@ describe('agent/voice/visit-confirmation — sendVoiceVisitConfirmation', () => 
       phone: '+51987654321',
       buttons: [expect.objectContaining({ title: 'Confirmo VOZ-ABCDEF' })],
       template: expect.objectContaining({
-        name: 'confirmar_visita_voz',
+        name: 'confirmacion_visita_llamada',
         bodyParams: ['Juan', 'Depa Sol', expect.any(String), 'VOZ-ABCDEF'],
       }),
       meta: { kind: 'voice_visit_confirmation', codeId: 'code-1' },

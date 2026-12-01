@@ -55,7 +55,7 @@ Las plantillas, con texto, categoría y ejemplos, están definidas en `src/lib/w
 | `seguimiento_lead` | MARKETING | seguimiento de leads |
 | `reactivacion_lead` | MARKETING | seguimiento de leads |
 | `propiedad_nueva` | MARKETING | alertas de propiedades nuevas |
-| `confirmar_visita_voz` | UTILITY | confirmación de visita por voz (apagada) |
+| `confirmacion_visita_llamada` | UTILITY | confirmación de visita por voz (apagada) |
 | `comunicado_inquilinos` | UTILITY | comunicados masivos |
 
 Si una queda **REJECTED**, la columna de error muestra el motivo de Meta. Corregí el texto en el catálogo, cambiá el nombre (Meta no deja reusar un nombre rechazado por 30 días) y volvé a enviar.

@@ -77,13 +77,13 @@ export const WHATSAPP_TEMPLATE_CATALOG: TemplateDefinition[] = [
     usedBy: "src/lib/leads/types.ts (default listingAlerts.template: 'propiedad_nueva')",
   },
   {
-    name: 'confirmar_visita_voz',
+    name: 'confirmacion_visita_llamada',
     category: 'UTILITY',
     language: 'es',
-    body: 'Hola {{1}}, como hablamos por teléfono: visita a *{{2}}* el {{3}}. Para confirmarla, respondé *Confirmo {{4}}* o tocá el botón de abajo.',
+    body: 'Hola {{1}}, tu visita a *{{2}}* el {{3}} está pendiente de confirmación. Para confirmarla, respondé *Confirmo {{4}}* o tocá el botón de abajo.',
     bodyExamples: ['María', 'Depto 2 dorm. Miraflores', 'jueves 10 de octubre, 10:00', 'VOZ-7K3P9Q'],
     quickReplies: ['Confirmar visita'],
-    usedBy: "src/lib/agent/voice/visit-confirmation.ts ('confirmar_visita_voz')",
+    usedBy: "src/lib/agent/voice/visit-confirmation.ts ('confirmacion_visita_llamada')",
   },
   {
     name: 'comunicado_inquilinos',

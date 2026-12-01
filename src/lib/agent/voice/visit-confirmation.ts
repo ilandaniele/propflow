@@ -63,7 +63,7 @@ export async function sendVoiceVisitConfirmation(payload: Record<string, unknown
     // Meta limit: button titles ≤20 chars — "Confirmo " + 6-char code = 19.
     buttons: [{ id: `vcode:${code.code}`, title: `Confirmo ${code.code}` }],
     template: {
-      name: 'confirmar_visita_voz',
+      name: 'confirmacion_visita_llamada',
       bodyParams: [firstName ?? 'Hola', title, label, code.code],
     },
     meta: { kind: 'voice_visit_confirmation', codeId: code.id },

@@ -13,7 +13,7 @@ const DEFAULT_FOLLOWUP_POLICY = parseFollowupPolicy(undefined);
 import { isVisitButtonReply } from '@/lib/agent/visits/button-reply';
 import { ANNOUNCEMENT_TEMPLATE } from '@/lib/announcements/delivery';
 
-const CONFIRMAR_VISITA_VOZ = 'confirmar_visita_voz';
+const CONFIRMAR_VISITA_VOZ = 'confirmacion_visita_llamada';
 
 function catalogNames(): string[] {
   return WHATSAPP_TEMPLATE_CATALOG.map((d) => d.name);
@@ -48,7 +48,7 @@ describe('WHATSAPP_TEMPLATE_CATALOG', () => {
     expect(catalogNames()).toContain(DEFAULT_FOLLOWUP_POLICY.listingAlerts.template);
   });
 
-  it("includes 'confirmar_visita_voz', used by voice/visit-confirmation.ts", () => {
+  it("includes 'confirmacion_visita_llamada', used by voice/visit-confirmation.ts", () => {
     expect(catalogNames()).toContain(CONFIRMAR_VISITA_VOZ);
   });
 
