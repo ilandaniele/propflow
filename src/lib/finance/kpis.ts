@@ -264,7 +264,7 @@ export function computeOccupancyRate(occupiedUnits: number, totalUnits: number):
 export function isCurrentMonth(dateStr: string): boolean {
   const date = new Date(dateStr);
   const now = new Date();
-  return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+  return date.getUTCFullYear() === now.getUTCFullYear() && date.getUTCMonth() === now.getUTCMonth();
 }
 
 export function computeRentCollectedThisMonth(
