@@ -4194,5 +4194,49 @@
       "boolean": "Yes/No",
       "select": "Option list"
     }
+  },
+  "bulkImport": {
+    "downloadTemplate": "Download template",
+    "importCsv": "Import CSV",
+    "title": "Import {entity}",
+    "entities": {
+      "properties": "properties",
+      "units": "units",
+      "additional-charges": "additional charges",
+      "service-payments": "utility payments",
+      "payables": "accounts payable"
+    },
+    "excelHint": "Have an Excel file? Save it as CSV from Excel (File › Save as › CSV UTF-8) and upload that file.",
+    "limits": "Up to {rows} rows and {mb} MB per file. Rows that match an existing record are updated.",
+    "chooseFile": "Choose CSV file",
+    "validate": "Validate",
+    "previewIntro": "Review the result before saving. Nothing has been saved yet.",
+    "nothingToImport": "There are no valid rows to import.",
+    "confirm": "Import {count, plural, one {# row} other {# rows}}",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "doneTitle": "Import finished",
+    "errorsTitle": "Rows with errors",
+    "row": "Row {row}",
+    "summary": {
+      "created": "Created",
+      "updated": "Updated",
+      "failed": "With errors"
+    },
+    "issue": {
+      "invalid": "{field}: invalid value",
+      "not_found": "{field}: not found in your organization",
+      "duplicate": "{field}: repeated in the file"
+    },
+    "error": {
+      "MISSING_FILE": "Choose a CSV file.",
+      "FILE_TOO_LARGE": "The file is too large.",
+      "EMPTY": "The file is empty.",
+      "TOO_MANY_ROWS": "The file has too many rows. Split it into several files.",
+      "MISSING_COLUMNS": "Missing columns: {columns}. Use the template.",
+      "RATE_LIMITED": "Too many attempts. Wait a minute.",
+      "GENERIC": "The file could not be processed. Try again."
+    }
   }
 }

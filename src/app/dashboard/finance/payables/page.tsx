@@ -15,6 +15,7 @@ import { PAYABLE_STATUSES, type PayableStatus } from '@/lib/finance/payables/sta
 import { formatSolesCents } from '@/lib/finance/payables/format';
 import { CreatePayableForm } from './CreatePayableForm';
 import { RegisterPaymentForm } from './RegisterPaymentForm';
+import { BulkImportButtons } from '@/components/bulk-import/BulkImportButtons';
 import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Cuentas por pagar' };
@@ -63,6 +64,7 @@ export default async function PayablesPage({
         <h1 className="text-xl font-bold text-slate-900">{t('title')}</h1>
         <Link href="/dashboard/finance" className="text-sm text-brand-600 hover:underline">{t('back')}</Link>
       </div>
+      <BulkImportButtons entity="payables" />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>

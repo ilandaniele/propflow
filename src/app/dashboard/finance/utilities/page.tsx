@@ -8,6 +8,7 @@ import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SplitUtilityForm } from './SplitUtilityForm';
+import { BulkImportButtons } from '@/components/bulk-import/BulkImportButtons';
 
 export const metadata: Metadata = { title: 'Utility Payments' };
 
@@ -93,6 +94,7 @@ export default async function UtilitiesPage() {
         <h1 className="text-2xl font-bold text-slate-900">{t('title')}</h1>
         <p className="text-sm text-slate-500 mt-1">{t('subtitle', { count: services.length })}</p>
       </div>
+      {ctx.staffRole === null && <BulkImportButtons entity="service-payments" />}
 
       {/* KPI tiles — current month per service type */}
       {services.length > 0 && (
