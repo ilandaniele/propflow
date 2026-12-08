@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import * as schema from '@/lib/db/schema';
 import { chunk, rowsPerInsert } from '@/lib/db/batch';
 import { createSmokeDb, seedOrg, seedProperty, type SmokeDb } from './setup';
@@ -206,7 +206,10 @@ describe('changeUtilityHolder', () => {
 
     const [updated] = (await loadPropertyUtilities(org.id, property.id, 1))!.contracts;
     expect(updated).toMatchObject({ holderKind: 'owner', holderName: 'Ana Owner' });
-    expect(updated.changes.map((c) => [c.changedOn, c.fromHolder, c.toHolder, c.reason])).toEqual([
+    const changes = await smoke.db.select().from(schema.utilityHolderChanges)
+      .where(eq(schema.utilityHolderChanges.contractId, contract.id))
+      .orderBy(desc(schema.utilityHolderChanges.changedOn));
+    expect(changes.map((c) => [c.changedOn, c.fromHolder, c.toHolder, c.reason])).toEqual([
       ['2026-09-01', 'Juan Tenant', 'Ana Owner', null],
       ['2026-03-01', '', 'Juan Tenant', 'Ingreso de inquilino'],
     ]);
