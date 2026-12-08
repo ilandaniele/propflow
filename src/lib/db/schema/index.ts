@@ -8,6 +8,7 @@ export * from './late-fees';
 export * from './owner-assistant';
 export * from './api';
 export * from './polls';
+export * from './assemblies';
 export * from './messages';
 export * from './period-closes';
 export * from './authorized-visitors';

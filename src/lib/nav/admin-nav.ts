@@ -130,6 +130,7 @@ export const ADMIN_NAV_MODULES: AdminNavModule[] = [
       { href: '/dashboard/admin/whatsapp-assistant', labelKey: 'ownerAssistant' },
       { href: '/dashboard/admin/api-keys', labelKey: 'apiKeys' },
       { href: '/dashboard/admin/insurance', labelKey: 'insurance' },
+      { href: '/dashboard/assemblies', labelKey: 'assemblies' },
       { href: '/dashboard/admin/audit-log', labelKey: 'auditLog' },
     ],
   },

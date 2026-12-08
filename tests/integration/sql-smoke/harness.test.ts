@@ -91,6 +91,7 @@ describe('sql-smoke harness (local D1)', () => {
       '0060_accounting_ledger',
       '0061_access_qr',
       '0062_building_insurance',
+      '0063_assemblies',
     ]);
   });
 

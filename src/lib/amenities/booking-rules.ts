@@ -1,4 +1,4 @@
-const LIMA_UTC_OFFSET = '-05:00';
+export const LIMA_UTC_OFFSET = '-05:00';
 const HOUR_MS = 3_600_000;
 
 export type BookingRuleViolation = 'delinquent' | 'monthly_limit';
