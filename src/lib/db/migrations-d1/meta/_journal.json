@@ -435,6 +435,13 @@
       "when": 1796769520368,
       "tag": "0061_access_qr",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "6",
+      "when": 1796771790375,
+      "tag": "0062_building_insurance",
+      "breakpoints": true
     }
   ]
 }

@@ -154,7 +154,8 @@
     "maintenance": "Maintenance",
     "concierge": "Concierge",
     "auditLog": "Audit log",
-    "accounting": "Accounting"
+    "accounting": "Accounting",
+    "insurance": "Insurance"
   },
   "tenants": {
     "title": "Tenants",
@@ -4845,6 +4846,55 @@
       "expired_code": "The code expired. Ask the resident to refresh their QR.",
       "contract_not_found": "Contract not found.",
       "contract_inactive": "The contract is not active."
+    }
+  },
+  "insurance": {
+    "title": "Building insurance",
+    "subtitle": "Policies per property. We alert you 30 days before they expire.",
+    "newTitle": "New policy",
+    "emptyTitle": "No policies",
+    "emptyDesc": "Register each building insurance policy so its expiry never slips.",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Archived",
+    "openDocument": "View PDF",
+    "openError": "Could not open the document.",
+    "policyNumber": "Policy {number}",
+    "period": "Valid {start} – {end}",
+    "premium": "Premium {amount}",
+    "status": {
+      "expired": "Expired",
+      "soon": "Expiring soon",
+      "ok": "Active"
+    },
+    "coverage": {
+      "fire": "Fire",
+      "earthquake": "Earthquake",
+      "all_risk": "All risk",
+      "liability": "Liability",
+      "other": "Other"
+    },
+    "form": {
+      "property": "Property",
+      "chooseProperty": "Choose a property",
+      "insurer": "Insurer",
+      "coverageType": "Coverage type",
+      "coverageDescription": "Coverage description",
+      "policyNumber": "Policy number",
+      "startDate": "Start",
+      "endDate": "Expiry",
+      "premium": "Premium",
+      "currency": "Currency",
+      "document": "Policy PDF (optional)",
+      "replaceDocument": "Replace PDF (optional)",
+      "create": "Register policy",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "banner": {
+      "summary": "Insurance: {expired} expired and {soon} expiring within 30 days.",
+      "review": "Review"
     }
   }
 }

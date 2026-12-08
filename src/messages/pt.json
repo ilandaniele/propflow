@@ -154,7 +154,8 @@
     "maintenance": "Manutenção",
     "concierge": "Portaria",
     "auditLog": "Auditoria",
-    "accounting": "Contabilidade"
+    "accounting": "Contabilidade",
+    "insurance": "Seguros"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -4845,6 +4846,55 @@
       "expired_code": "O código expirou. Peça ao morador para atualizar o QR.",
       "contract_not_found": "Contrato não encontrado.",
       "contract_inactive": "O contrato não está vigente."
+    }
+  },
+  "insurance": {
+    "title": "Seguros do edifício",
+    "subtitle": "Apólices por imóvel. Avisamos 30 dias antes do vencimento.",
+    "newTitle": "Nova apólice",
+    "emptyTitle": "Sem apólices",
+    "emptyDesc": "Registre a apólice de seguro de cada edifício para não perder o vencimento.",
+    "edit": "Editar",
+    "archive": "Arquivar",
+    "restore": "Restaurar",
+    "archived": "Arquivada",
+    "openDocument": "Ver PDF",
+    "openError": "Não foi possível abrir o documento.",
+    "policyNumber": "Apólice {number}",
+    "period": "Vigência {start} – {end}",
+    "premium": "Prêmio {amount}",
+    "status": {
+      "expired": "Vencida",
+      "soon": "Vence em breve",
+      "ok": "Vigente"
+    },
+    "coverage": {
+      "fire": "Incêndio",
+      "earthquake": "Terremoto",
+      "all_risk": "Todos os riscos",
+      "liability": "Responsabilidade civil",
+      "other": "Outra"
+    },
+    "form": {
+      "property": "Imóvel",
+      "chooseProperty": "Escolha um imóvel",
+      "insurer": "Seguradora",
+      "coverageType": "Tipo de cobertura",
+      "coverageDescription": "Descrição da cobertura",
+      "policyNumber": "Número da apólice",
+      "startDate": "Início",
+      "endDate": "Vencimento",
+      "premium": "Prêmio",
+      "currency": "Moeda",
+      "document": "PDF da apólice (opcional)",
+      "replaceDocument": "Substituir PDF (opcional)",
+      "create": "Registrar apólice",
+      "save": "Salvar",
+      "saved": "Salvo"
+    },
+    "banner": {
+      "summary": "Seguros: {expired} vencidos e {soon} vencendo em 30 dias.",
+      "review": "Revisar"
     }
   }
 }

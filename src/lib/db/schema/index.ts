@@ -31,6 +31,7 @@ export * from './concierge';
 export * from './maintenance';
 export * from './funds';
 export * from './team';
+export * from './insurance';
 export * from './accounting';
 export * from './access-control';
 export * from './relations';
