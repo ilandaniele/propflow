@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { currentMonth, monthBounds, MONTH_PATTERN, shiftMonth } from '@/lib/finance/month';
+import { currentMonth, isCalendarDate, monthBounds, MONTH_PATTERN, shiftMonth } from '@/lib/finance/month';
 
 describe('month helpers', () => {
   it('names the current month on the Lima calendar (UTC-5)', () => {
@@ -21,5 +21,10 @@ describe('month helpers', () => {
   it('accepts only YYYY-MM with a valid month', () => {
     expect(MONTH_PATTERN.test('2026-02')).toBe(true);
     for (const bad of ['2026-00', '2026-13', '2026-2', '26-02', '2026-02-01', '']) expect(MONTH_PATTERN.test(bad)).toBe(false);
+  });
+
+  it('accepts only real calendar days', () => {
+    for (const good of ['2026-02-28', '2028-02-29', '2026-12-31']) expect(isCalendarDate(good)).toBe(true);
+    for (const bad of ['2026-02-31', '2026-02-29', '2026-04-31', '2026-00-10', '2026-13-01', '2026-01-00', 'tomorrow']) expect(isCalendarDate(bad)).toBe(false);
   });
 });

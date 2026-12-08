@@ -111,6 +111,25 @@ describe('common charges (real SQL)', () => {
     expect(await chargesOf(attacker.id)).toEqual([]);
   });
 
+  it('refuses to confirm into a closed period without writing', async () => {
+    const { confirmCommonCharge } = await import('@/app/actions/common-charges');
+    const { org, property } = await seedBuilding();
+
+    await db.insert(schema.periodCloses).values({ orgId: org.id, period: '2026-03', closedBy: auth.ctx.userId });
+    expect((await confirmCommonCharge(input(property.id))).error?.code).toBe('PERIOD_CLOSED');
+
+    await db.delete(schema.periodCloses).where(eq(schema.periodCloses.orgId, org.id));
+    await db.insert(schema.periodCloses).values({ orgId: org.id, period: '2026-04', closedBy: auth.ctx.userId });
+    expect((await confirmCommonCharge(input(property.id))).error?.code).toBe('PERIOD_CLOSED');
+    expect(await chargesOf(org.id)).toEqual([]);
+  });
+
+  it('rejects a due date that is not a real day', async () => {
+    const { confirmCommonCharge } = await import('@/app/actions/common-charges');
+    const { property } = await seedBuilding();
+    expect((await confirmCommonCharge(input(property.id, { due_date: '2026-02-31' }))).error?.code).toBe('VALIDATION_ERROR');
+  });
+
   it('rejects invalid input', async () => {
     const { previewCommonCharge } = await import('@/app/actions/common-charges');
     const result = await previewCommonCharge({ property_id: 'x', description: ' ', total_amount: '10.001', method: 'random', month: '2026-13', due_date: 'tomorrow' } as never);

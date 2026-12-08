@@ -2,9 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import type { CommonChargePreview } from '@/app/actions/common-charges';
+import { BASE_CURRENCY } from '@/lib/finance/currency';
 import { formatAmount } from '@/lib/finance/month';
 
-const money = (amount: string) => formatAmount('PEN', Number(amount));
+const money = (amount: string) => formatAmount(BASE_CURRENCY, Number(amount));
 
 export function CommonChargePreviewTable({ preview }: { preview: CommonChargePreview }) {
   const t = useTranslations('commonCharges');

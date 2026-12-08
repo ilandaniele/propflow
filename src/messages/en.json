@@ -3156,6 +3156,27 @@
       "invalidTotal": "The total must be greater than 0 with at most 2 decimals.",
       "duplicate": "A common charge with that concept already exists for that month on this property.",
       "nothingToBill": "No unit has an active contract that month, so there is nobody to bill."
+    },
+    "expenses": {
+      "load": "Use month expenses",
+      "hint": "Adds up the building ordinary expenses recorded this month (services, maintenance, payroll). Choose which categories to include.",
+      "title": "Month expenses by category",
+      "empty": "No ordinary building expenses recorded this month.",
+      "uncategorized": "Uncategorized",
+      "selectedTotal": "Selected total: {amount}",
+      "foreign": "{count, plural, one {# expense in another currency is} other {# expenses in another currency are}} not included in the total."
+    },
+    "areas": {
+      "title": "Unit coefficients (m²)",
+      "hint": "Splitting by coefficient uses each unit m². Leave blank if the unit has no coefficient.",
+      "property": "Property",
+      "load": "Load units",
+      "empty": "This property has no units.",
+      "colUnit": "Unit",
+      "colArea": "m²",
+      "areaOf": "m² of {unit}",
+      "save": "Save coefficients",
+      "saved": "{count, plural, one {# unit updated} other {# units updated}}."
     }
   },
   "utilities": {
@@ -3915,6 +3936,7 @@
       "payment_rejected": "Rejected a payment",
       "payments_imported": "Imported payments",
       "charge_created": "Created a charge",
+      "unit_areas_updated": "Updated unit areas",
       "late_fee_waived": "Waived a late fee",
       "statements_generated": "Generated statements",
       "statement_sent": "Sent a statement",

@@ -18,3 +18,9 @@ export const currentMonth = (now: Date) => LIMA_DATE.format(now).slice(0, 7);
 export function monthBounds(month: string) {
   return { start: `${month}-01`, end: `${shiftMonth(month, 1)}-01` };
 }
+
+/** True when 'YYYY-MM-DD' names a real calendar day (rejects 2026-02-31). */
+export function isCalendarDate(value: string) {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
