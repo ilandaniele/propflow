@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Button } from '@/components/ui/Button';
 import type { SignatureCanvasHandle } from '@/components/ui/SignatureCanvas';
+import { formatDate } from '@/lib/format-date';
 
 // Code-split the canvas component — HTMLCanvasElement is client-side only.
 // This keeps the main JS bundle under the 200 KB gzip budget.
@@ -202,7 +203,7 @@ export default function SignPageClient({ token }: Props) {
               <span className="text-slate-500">Property:</span><span>{contract.propertyName}</span>
               <span className="text-slate-500">Unit:</span><span>{contract.unitLabel}</span>
               <span className="text-slate-500">Address:</span><span>{contract.propertyAddress}</span>
-              <span className="text-slate-500">Period:</span><span>{contract.startDate} — {contract.endDate}</span>
+              <span className="text-slate-500">Period:</span><span>{formatDate(contract.startDate)} — {formatDate(contract.endDate)}</span>
               <span className="text-slate-500">Monthly Rent:</span><span className="font-medium">S/ {contract.monthlyRent}</span>
             </div>
             {documentLink && (

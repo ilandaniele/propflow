@@ -7,6 +7,7 @@ import { whatsappConversations, tenants, agentSessions } from '@/lib/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import { getTranslations } from 'next-intl/server';
 import { Badge } from '@/components/ui/Badge';
+import { formatDateTime } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'WhatsApp Inbox' };
 
@@ -79,7 +80,7 @@ export default async function WhatsAppInboxPage() {
                 )}
                 {conv.lastMessageAt && (
                   <p className="text-xs text-slate-400">
-                    {new Date(conv.lastMessageAt).toLocaleString()}
+                    {formatDateTime(conv.lastMessageAt)}
                   </p>
                 )}
               </div>

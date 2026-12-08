@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { createCommunityPost, addCommunityComment } from '@/app/actions/community';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { formatDate } from '@/lib/format-date';
 
 interface Post {
   id: string;
@@ -100,7 +101,7 @@ export function CommunityFeedClient({ posts }: Props) {
                 <h3 className="text-sm font-medium text-slate-900">{post.title}</h3>
                 {/* Plain text rendering — no dangerouslySetInnerHTML (LLM02/IC-E2) */}
                 <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">{post.body}</p>
-                <p className="text-xs text-slate-400 mt-1">{new Date(post.created_at).toLocaleDateString()}</p>
+                <p className="text-xs text-slate-400 mt-1">{formatDate(post.created_at)}</p>
               </div>
             </div>
 

@@ -7,6 +7,7 @@ import { sanctions, tenants } from '@/lib/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { getTranslations } from 'next-intl/server';
 import { Badge } from '@/components/ui/Badge';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Sanctions' };
 
@@ -65,7 +66,7 @@ export default async function SanctionsPage() {
                   <Link href={`/dashboard/tenants/${s.tenantId}`} className="text-brand-600 hover:underline">
                     {s.tenantFullName ?? 'Unknown'}
                   </Link>
-                  {' '}· {new Date(s.createdAt).toLocaleDateString()}
+                  {' '}· {formatDate(s.createdAt)}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">

@@ -7,6 +7,7 @@ import { listTenantAnnouncements } from '@/lib/announcements/queries';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Card } from '@/components/ui/Card';
+import { formatDate } from '@/lib/format-date';
 
 export default async function PortalAnnouncementsPage() {
   let ctx;
@@ -44,8 +45,8 @@ export default async function PortalAnnouncementsPage() {
               {/* Plain text rendering — no dangerouslySetInnerHTML (IC-E2) */}
               <p className="mt-2 text-sm text-slate-700 whitespace-pre-wrap">{ann.body}</p>
               <p className="mt-2 text-xs text-slate-400">
-                {ann.publishedAt ? new Date(ann.publishedAt).toLocaleDateString() : ''}
-                {ann.expiresAt ? ` · Expires ${new Date(ann.expiresAt).toLocaleDateString()}` : ''}
+                {ann.publishedAt ? formatDate(ann.publishedAt) : ''}
+                {ann.expiresAt ? ` · Expires ${formatDate(ann.expiresAt)}` : ''}
               </p>
             </Card>
           ))}

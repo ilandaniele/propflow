@@ -10,6 +10,7 @@ import {
 import { UTILITY_TYPES } from '@/lib/utility-contracts/schemas';
 import type { PropertyUtilities, UtilityContractRow } from '@/lib/utility-contracts/queries';
 import { ActionForm } from './ActionForm';
+import { formatDate } from '@/lib/format-date';
 
 type Props = PropertyUtilities & { page: number };
 type Translate = (key: string) => string;
@@ -55,7 +56,7 @@ function ContractItem({ t, contract, units }: { t: Translate; contract: UtilityC
           <p className="text-xs text-slate-500">
             {contract.unitLabel ?? t('wholeProperty')}
             {contract.monthlyEstimate != null && <> · S/ {Number(contract.monthlyEstimate).toLocaleString('es-PE', { minimumFractionDigits: 2 })}{t('perMonth')}</>}
-            {contract.startDate && <> · {t('since')} {contract.startDate}</>}
+            {contract.startDate && <> · {t('since')} {formatDate(contract.startDate)}</>}
           </p>
           {contract.notes && <p className="mt-1 text-xs text-slate-600 whitespace-pre-line">{contract.notes}</p>}
         </div>

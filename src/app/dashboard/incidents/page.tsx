@@ -14,6 +14,7 @@ import { PriorityLegend } from '@/components/incidents/PriorityLegend';
 import { ScheduleBadge } from '@/components/incidents/ScheduleBadge';
 import { scheduleState } from '@/lib/incidents/schedule-math';
 import { SlaBadge } from '@/components/incidents/SlaBadge';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Incidents' };
 
@@ -188,8 +189,8 @@ export default async function IncidentsPage({ searchParams }: { searchParams: Pr
                   </div>
                   <p className="font-medium text-slate-900 text-sm truncate">{incident.title}</p>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {incident.creatorName ?? t('list.unknown')} · {new Date(incident.createdAt).toLocaleDateString()}
-                    {incident.estimatedOn && ` · ${t('schedule.estimated')} ${incident.estimatedOn}`}
+                    {incident.creatorName ?? t('list.unknown')} · {formatDate(incident.createdAt)}
+                    {incident.estimatedOn && ` · ${t('schedule.estimated')} ${formatDate(incident.estimatedOn)}`}
                     {` · ${t('schedule.responsible')} ${incident.assigneeName ?? t('schedule.unassigned')}`}
                   </p>
                 </div>

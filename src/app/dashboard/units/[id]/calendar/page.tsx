@@ -11,6 +11,7 @@ import {
   SyncUnitCalendarButton,
   UnitCalendarImportForm,
 } from '@/components/unit-calendar/UnitCalendarForms';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Unit calendar' };
 
@@ -62,7 +63,7 @@ export default async function UnitCalendarPage({ params }: { params: Promise<{ i
                   <SyncUnitCalendarButton unitId={id} />
                   <span>
                     {calendar.lastSyncedAt
-                      ? t('lastSynced', { date: calendar.lastSyncedAt.toLocaleString() })
+                      ? t('lastSynced', { date: formatDateTime(calendar.lastSyncedAt) })
                       : t('neverSynced')}
                   </span>
                   {calendar.lastSyncError && <span className="text-red-600">{t('syncError', { error: calendar.lastSyncError })}</span>}
@@ -78,7 +79,7 @@ export default async function UnitCalendarPage({ params }: { params: Promise<{ i
                 <ul className="divide-y divide-slate-100 text-sm">
                   {blocks.map((b) => (
                     <li key={b.id} className="flex justify-between py-2">
-                      <span>{t('range', { from: b.startsOn, to: b.endsOn })}</span>
+                      <span>{t('range', { from: formatDate(b.startsOn), to: formatDate(b.endsOn) })}</span>
                       <span className="text-slate-500">{b.summary ?? t('blocked')}</span>
                     </li>
                   ))}

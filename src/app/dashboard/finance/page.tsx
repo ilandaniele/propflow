@@ -31,6 +31,7 @@ import type { IncomeRow, ExpenseRow } from '@/lib/finance/reports';
 import type { ExpenseWithCategory } from '@/lib/finance/kpis';
 import { payablesSummary } from '@/lib/finance/payables/queries';
 import { formatSolesCents } from '@/lib/finance/payables/format';
+import { formatDate } from '@/lib/format-date';
 
 export default async function FinancePage() {
   const ctx = await requireStaff('finance', 'read');
@@ -196,7 +197,7 @@ export default async function FinancePage() {
               <div key={i} className="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${entry.type === 'income' ? 'bg-green-500' : 'bg-red-400'}`} aria-hidden="true" />
-                  <span className="text-sm text-slate-700">{entry.date}</span>
+                  <span className="text-sm text-slate-700">{formatDate(entry.date)}</span>
                   <span className="text-xs text-slate-500">{entry.label}</span>
                 </div>
                 <span className={`text-sm font-medium ${entry.type === 'income' ? 'text-green-600' : 'text-red-500'}`}>

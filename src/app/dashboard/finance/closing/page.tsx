@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { listPeriodCloses } from '@/lib/period-close/queries';
 import { ClosePeriodForm, ReopenPeriodForm } from './ClosingForms';
+import { formatDate } from '@/lib/format-date';
 
 function previousMonth(now: Date): string {
   const date = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -37,7 +38,7 @@ export default async function PeriodClosingPage() {
                 <div className="min-w-0">
                   <p className="font-medium text-slate-900 tabular-nums">{close.period}</p>
                   <p className="text-xs text-slate-500">
-                    {t('closedOn', { date: close.closedAt.toLocaleDateString(), name: close.closedByName ?? '—' })}
+                    {t('closedOn', { date: formatDate(close.closedAt), name: close.closedByName ?? '—' })}
                   </p>
                   {close.note && <p className="text-sm text-slate-600 mt-1">{close.note}</p>}
                 </div>

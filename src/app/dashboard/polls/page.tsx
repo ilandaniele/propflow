@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PollResults } from '@/components/polls/PollResults';
 import { ClosePollForm, CreatePollForm } from './PollForms';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Encuestas' };
 
@@ -39,7 +40,7 @@ export default async function AdminPollsPage() {
                   <h2 className="font-medium text-slate-900">{poll.question}</h2>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {poll.isOpen ? t('open') : t('closed')} · {t('totalVotes', { count: poll.totalVotes })}
-                    {poll.closesAt && ` · ${t('closesOn', { date: poll.closesAt.toISOString().slice(0, 10) })}`}
+                    {poll.closesAt && ` · ${t('closesOn', { date: formatDate(poll.closesAt) })}`}
                   </p>
                 </div>
                 {poll.isOpen && <ClosePollForm pollId={poll.id} />}

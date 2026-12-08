@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { redirect } from 'next/navigation';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { getPortalPreviewAISessions } from '@/lib/portal-preview/queries';
+import { formatDateTime } from '@/lib/format-date';
 
 interface Props {
   profileId: string | null;
@@ -44,7 +45,7 @@ export async function AISessionsSection({ profileId }: Props) {
               <div className="flex items-center justify-between text-sm">
                 <div className="space-y-0.5">
                   <p className="text-xs text-slate-500">
-                    {t('portalPreview.aiSessions.startedAt')}: {new Date(s.started_at).toLocaleString()}
+                    {t('portalPreview.aiSessions.startedAt')}: {formatDateTime(s.started_at)}
                   </p>
                   <p className="text-xs text-slate-500">
                     {t('portalPreview.aiSessions.messages')}: {s.message_count}

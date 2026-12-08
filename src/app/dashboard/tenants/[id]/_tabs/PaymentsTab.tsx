@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusPill, Badge } from '@/components/ui/Badge';
+import { formatDate } from '@/lib/format-date';
 
 interface Props {
   tenantId: string;
@@ -147,7 +148,7 @@ export async function PaymentsTab({ tenantId }: Props) {
                       {r.extractedAmount ? `S/ ${Number(r.extractedAmount).toLocaleString('es-PE', { minimumFractionDigits: 2 })}` : t('amount')}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {t('receipts.source')}: {r.source} · {new Date(r.createdAt).toLocaleDateString()}
+                      {t('receipts.source')}: {r.source} · {formatDate(r.createdAt)}
                     </p>
                     {r.confidence && (
                       <p className="text-xs text-slate-400">

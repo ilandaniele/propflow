@@ -7,6 +7,7 @@ import { eq, and, desc } from 'drizzle-orm';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusPill } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'My Contract' };
 
@@ -75,7 +76,7 @@ export default async function PortalContractPage() {
                 </div>
                 <div>
                   <dt className="text-xs text-slate-500 mb-0.5">Start Date</dt>
-                  <dd className="text-slate-900">{contract.startDate}</dd>
+                  <dd className="text-slate-900">{formatDate(contract.startDate)}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-slate-500 mb-0.5">End Date</dt>

@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusPill } from '@/components/ui/Badge';
 import { CreateContractForm } from './CreateContractForm';
 import { RenewContractButton } from './RenewContractButton';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Contracts' };
 
@@ -173,7 +174,7 @@ export default async function ContractsPage() {
           <ul className="space-y-0.5">
             {expiringSoon.map((c) => (
               <li key={c.id} className="text-xs text-amber-700">
-                {c.tenantName ?? '—'} — {t('kpi.endsOn')} {c.endDate}
+                {c.tenantName ?? '—'} — {t('kpi.endsOn')} {formatDate(c.endDate)}
               </li>
             ))}
           </ul>
@@ -210,7 +211,7 @@ export default async function ContractsPage() {
                     </td>
                     <td className="px-5 py-4 text-xs hidden md:table-cell">
                       <span className={isExpiringSoon ? 'text-amber-700 font-medium' : 'text-slate-500'}>
-                        {contract.startDate} → {contract.endDate ?? '—'}
+                        {formatDate(contract.startDate)} → {contract.endDate ? formatDate(contract.endDate) : '—'}
                       </span>
                     </td>
                     <td className="px-5 py-4">

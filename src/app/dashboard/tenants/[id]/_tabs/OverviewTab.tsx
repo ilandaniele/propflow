@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusPill } from '@/components/ui/Badge';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 
 interface OverviewTabProps {
   statement: { total_charges: number; total_approved_payments: number; balance: number; is_overdue: boolean } | null;
@@ -51,7 +52,7 @@ export async function OverviewTab({ statement, activeContract, activeIncidentsCo
             </div>
             <div className="flex justify-between">
               <dt className="text-slate-500">{t('period')}</dt>
-              <dd>{activeContract.start_date} → {activeContract.end_date ?? '—'}</dd>
+              <dd>{formatDate(activeContract.start_date)} → {activeContract.end_date ? formatDate(activeContract.end_date) : '—'}</dd>
             </div>
             <div className="flex justify-between items-center">
               <dt className="text-slate-500">{t('status')}</dt>
@@ -84,7 +85,7 @@ export async function OverviewTab({ statement, activeContract, activeIncidentsCo
         <Card>
           <CardHeader><CardTitle>{t('lastWhatsApp')}</CardTitle></CardHeader>
           <div className="text-sm text-slate-700 line-clamp-2">{lastWhatsAppMessage.body ?? t('attachment')}</div>
-          <div className="text-xs text-slate-400 mt-1">{new Date(lastWhatsAppMessage.created_at).toLocaleString()}</div>
+          <div className="text-xs text-slate-400 mt-1">{formatDateTime(lastWhatsAppMessage.created_at)}</div>
         </Card>
       )}
     </div>

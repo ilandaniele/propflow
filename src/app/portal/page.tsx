@@ -19,6 +19,7 @@ import { StatusPill } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { UnitImageGallery } from '@/components/images/UnitImageGallery';
 import { getUnitImagesTenant } from '@/app/actions/unit-images';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'My Portal' };
 
@@ -135,7 +136,7 @@ export default async function PortalOverviewPage() {
             <div>
               <p className="text-xs text-slate-500 mb-0.5">Active Contract</p>
               <p className="font-semibold text-slate-900">${Number(contract.monthlyRent).toLocaleString()}/month</p>
-              <p className="text-xs text-slate-500 mt-0.5">{contract.startDate} → {contract.endDate ?? '—'}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{formatDate(contract.startDate)} → {contract.endDate ? formatDate(contract.endDate) : '—'}</p>
             </div>
             <Link href="/portal/contract">
               <StatusPill status={contract.status} />
@@ -178,7 +179,7 @@ export default async function PortalOverviewPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-slate-900 text-sm">${Number(p.amount).toLocaleString()}</p>
-                    <p className="text-xs text-slate-500">{p.paidAt ? String(p.paidAt).slice(0, 10) : '—'} · {p.method}</p>
+                    <p className="text-xs text-slate-500">{p.paidAt ? formatDate(p.paidAt) : '—'} · {p.method}</p>
                   </div>
                   <StatusPill status={p.status} />
                 </div>

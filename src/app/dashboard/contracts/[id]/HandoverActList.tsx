@@ -12,6 +12,7 @@ import type { HandoverActRow } from '@/lib/contracts/handover';
 import type { HandoverLabels } from '@/lib/contracts/handover-document';
 import type { ActionResult } from '@/lib/errors';
 import { useCertificateDownload } from './useCertificateDownload';
+import { formatDate } from '@/lib/format-date';
 
 const PDF_LABEL_KEYS = [
   'contract', 'organization', 'tenant', 'property', 'date', 'item', 'quantity', 'condition', 'notes',
@@ -67,7 +68,7 @@ export function HandoverActList({ acts, tenantEmail }: { acts: HandoverActRow[];
         <div key={act.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
           <span>
             <span className="font-medium text-slate-900">{t(`kinds.${act.kind}`)}</span>
-            <span className="text-slate-500"> · {act.createdAt.slice(0, 10)} · {t('act.itemCount', { count: act.itemCount })}</span>
+            <span className="text-slate-500"> · {formatDate(act.createdAt)} · {t('act.itemCount', { count: act.itemCount })}</span>
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={STATUS_VARIANTS[act.status as keyof typeof STATUS_VARIANTS] ?? 'default'}>{t(`statuses.${act.status}`)}</Badge>

@@ -8,6 +8,7 @@ import { ExpiringDocumentForm } from '@/components/document-expirations/Expiring
 import { RemoveExpiringDocumentButton } from '@/components/document-expirations/RemoveExpiringDocumentButton';
 import { listExpiringDocuments, listSubjectOptions } from '@/lib/document-expirations/queries';
 import { expiryStatus, limaToday, type ExpiryStatus } from '@/lib/document-expirations/status';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Expirations' };
 
@@ -52,7 +53,7 @@ export default async function ExpirationsPage() {
                   <div>
                     <p className="font-medium text-slate-900">{t(`kinds.${row.kind}`)} · {row.label}</p>
                     <p className="text-slate-500">
-                      {t('expires', { date: row.expiresOn })}
+                      {t('expires', { date: formatDate(row.expiresOn) })}
                       {row.tenantName && ` · ${row.tenantName}`}
                       {row.propertyName && ` · ${row.propertyName}`}
                     </p>
