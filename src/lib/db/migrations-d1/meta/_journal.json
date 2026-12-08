@@ -365,6 +365,13 @@
       "when": 1796747939946,
       "tag": "0051_common_charges",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "6",
+      "when": 1796754495916,
+      "tag": "0052_amenity_booking_charges",
+      "breakpoints": true
     }
   ]
 }

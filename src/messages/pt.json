@@ -1300,7 +1300,20 @@
     "mcpConfigHint": "Exemplo de configuração para clientes que aceitam cabeçalhos (Claude Code, Cursor, VS Code). Substitua a chave pela sua."
   },
   "adminImport": {
-    "months": ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
+    "months": [
+      "Janeiro",
+      "Fevereiro",
+      "Março",
+      "Abril",
+      "Maio",
+      "Junho",
+      "Julho",
+      "Agosto",
+      "Setembro",
+      "Outubro",
+      "Novembro",
+      "Dezembro"
+    ],
     "accountMapping": {
       "addTitle": "Adicionar mapeamento de conta",
       "addSubtitle": "Vincule um codigo de conta externo a uma categoria interna do plano de contas.",
@@ -2118,7 +2131,11 @@
       "slotMinutes": "Duração da faixa (min)",
       "capacity": "Capacidade (pessoas, opcional)",
       "submit": "Criar",
-      "saved": "Área criada"
+      "saved": "Área criada",
+      "fee": "Tarifa (S/)",
+      "deposit": "Caução (S/)",
+      "cancelHours": "Cancelamento sem custo até (horas antes)",
+      "monthlyLimit": "Máx. reservas por unidade por mês (opcional)"
     },
     "portal": {
       "title": "Reservas",
@@ -2130,6 +2147,18 @@
       "noContractDesc": "Você precisa de um contrato ativo para reservar áreas comuns.",
       "noAmenitiesTitle": "Sem áreas reserváveis",
       "noAmenitiesDesc": "Seu prédio ainda não tem áreas comuns para reservar."
+    },
+    "rules": {
+      "open": "Tarifa e regras",
+      "submit": "Salvar",
+      "saved": "Regras salvas"
+    },
+    "pricing": {
+      "free": "Sem custo",
+      "fee": "Tarifa {amount}",
+      "deposit": "Caução {amount}",
+      "cancelUntil": "Cancelamento com reembolso até {hours} h antes",
+      "monthlyLimit": "{count, plural, one {Máx. # reserva} other {Máx. # reservas}} por unidade por mês"
     }
   },
   "assets": {
