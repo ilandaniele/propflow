@@ -13,13 +13,15 @@ export interface AssemblyRow {
   quorumPercent: number;
   status: string;
   closedAt: Date | null;
+  /** Property weight frozen at close; null while the assembly is still live. */
+  totalWeight: number | null;
   minutesDocumentId: string | null;
 }
 
 export interface AssemblyRelations {
   agendaItems: { id: string; assemblyId: string; position: number; title: string }[];
-  attendance: { assemblyId: string; unitId: string }[];
-  votes: { agendaItemId: string; unitId: string; choice: string }[];
+  attendance: { assemblyId: string; unitId: string; weight: number }[];
+  votes: { agendaItemId: string; unitId: string; choice: string; weight: number }[];
   units: { id: string; propertyId: string; label: string; coefficient: string | null }[];
 }
 
@@ -53,23 +55,26 @@ function asStatus(value: string): AssemblyStatus {
 
 export function buildAssemblySummary(row: AssemblyRow, relations: AssemblyRelations): AssemblySummary {
   const propertyUnits = relations.units.filter((unit) => unit.propertyId === row.propertyId);
-  const weights = resolveUnitWeights(propertyUnits);
-  const presentIds = new Set(relations.attendance.filter((entry) => entry.assemblyId === row.id).map((entry) => entry.unitId));
-  const totalWeight = sumWeights(weights, weights.keys());
-  const attendedWeight = sumWeights(weights, [...presentIds].filter((unitId) => weights.has(unitId)));
+  const liveWeights = resolveUnitWeights(propertyUnits);
+  // Attendance and votes carry the weight recorded when they were cast, so closed results never follow later coefficient edits.
+  const attended = new Map(
+    relations.attendance.filter((entry) => entry.assemblyId === row.id && liveWeights.has(entry.unitId)).map((entry) => [entry.unitId, entry.weight]),
+  );
+  const totalWeight = row.totalWeight ?? sumWeights(liveWeights, liveWeights.keys());
+  const attendedWeight = sumWeights(attended, attended.keys());
 
   const agenda = relations.agendaItems
     .filter((item) => item.assemblyId === row.id)
     .sort((a, b) => a.position - b.position)
     .map((item) => {
       const itemVotes = relations.votes
-        .filter((vote) => vote.agendaItemId === item.id && weights.has(vote.unitId))
-        .map((vote) => ({ unitId: vote.unitId, choice: vote.choice as VoteChoice }));
+        .filter((vote) => vote.agendaItemId === item.id && liveWeights.has(vote.unitId));
+      const voteWeights = new Map(itemVotes.map((vote) => [vote.unitId, vote.weight]));
       return {
         id: item.id,
         title: item.title,
-        tally: tallyVotes(itemVotes, weights),
-        votesByUnit: Object.fromEntries(itemVotes.map((vote) => [vote.unitId, vote.choice])),
+        tally: tallyVotes(itemVotes.map((vote) => ({ unitId: vote.unitId, choice: vote.choice as VoteChoice })), voteWeights),
+        votesByUnit: Object.fromEntries(itemVotes.map((vote) => [vote.unitId, vote.choice as VoteChoice])),
       };
     });
 
@@ -80,7 +85,7 @@ export function buildAssemblySummary(row: AssemblyRow, relations: AssemblyRelati
     attendedWeight,
     quorum: computeQuorum(attendedWeight, totalWeight, row.quorumPercent),
     units: propertyUnits
-      .map((unit) => ({ id: unit.id, label: unit.label, coefficient: unit.coefficient, weight: weights.get(unit.id) ?? 0, present: presentIds.has(unit.id) }))
+      .map((unit) => ({ id: unit.id, label: unit.label, coefficient: unit.coefficient, weight: attended.get(unit.id) ?? liveWeights.get(unit.id) ?? 0, present: attended.has(unit.id) }))
       .sort((a, b) => a.label.localeCompare(b.label, 'es', { numeric: true })),
     agenda,
   };

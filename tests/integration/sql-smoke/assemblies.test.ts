@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import { eq } from 'drizzle-orm';
 import * as schema from '@/lib/db/schema';
 import { createSmokeDb, seedOrg, seedProfile, seedProperty, seedUnit, type SmokeDb } from './setup';
 import {
+  attachMinutes,
   castAssemblyVote,
   insertAssembly,
   loadAssemblies,
@@ -33,7 +35,8 @@ afterAll(async () => {
 
 async function seedResident(orgId: string, unitId: string, label: string) {
   const profile = await seedProfile(smoke.db, orgId, { role: 'tenant', email: `${label}-${crypto.randomUUID()}@example.com` });
-  await smoke.db.insert(schema.tenants).values({ orgId, fullName: `Resident ${label}`, unitId, profileId: profile.id });
+  const [tenant] = await smoke.db.insert(schema.tenants).values({ orgId, fullName: `Resident ${label}`, unitId, profileId: profile.id }).returning();
+  await smoke.db.insert(schema.contracts).values({ orgId, tenantId: tenant.id, unitId, startDate: '2024-01-01', monthlyRent: '850.00', status: 'active' });
   return profile;
 }
 
@@ -138,6 +141,91 @@ describe('assemblies (real SQL)', () => {
     expect(await castAssemblyVote({ orgId: org.id, assemblyId, agendaItemId: assembly.agenda[0].id, unitId: big.id, profileId: midResident.id, choice: 'yes' }))
       .toBe('forbidden_unit');
     expect(await residentCheckIn({ orgId: org.id, assemblyId, unitId: big.id, profileId: midResident.id })).toBe('forbidden_unit');
+  });
+
+  it('requires an active contract on the unit to vote or check in', async () => {
+    const { org, assemblyId, assembly, big, bigResident } = await seedAssemblyScenario();
+    await setAssemblyStatus(org.id, assemblyId, 'open');
+    await smoke.db.update(schema.contracts).set({ status: 'terminated' }).where(eq(schema.contracts.unitId, big.id));
+
+    expect(await residentUnits(org.id, bigResident.id)).toEqual([]);
+    expect(await residentCheckIn({ orgId: org.id, assemblyId, unitId: big.id, profileId: bigResident.id })).toBe('forbidden_unit');
+    expect(await castAssemblyVote({ orgId: org.id, assemblyId, agendaItemId: assembly.agenda[0].id, unitId: big.id, profileId: bigResident.id, choice: 'yes' }))
+      .toBe('forbidden_unit');
+  });
+
+  it('freezes closed results against later coefficient edits', async () => {
+    const { org, admin, property, assemblyId, assembly, big, mid, small, bigResident, midResident } = await seedAssemblyScenario();
+    await setAssemblyStatus(org.id, assemblyId, 'open');
+    const itemId = assembly.agenda[0].id;
+    await castAssemblyVote({ orgId: org.id, assemblyId, agendaItemId: itemId, unitId: big.id, profileId: bigResident.id, choice: 'no' });
+    await castAssemblyVote({ orgId: org.id, assemblyId, agendaItemId: itemId, unitId: mid.id, profileId: midResident.id, choice: 'yes' });
+    await setAssemblyStatus(org.id, assemblyId, 'closed');
+
+    await saveUnitCoefficients(org.id, property.id, { [big.id]: '0.01', [mid.id]: '5', [small.id]: '5' });
+    expect(await setAttendance({ orgId: org.id, assemblyId, unitId: small.id, present: true, recordedBy: admin.id })).toBe('closed');
+
+    const closed = await loadAssembly(org.id, assemblyId);
+    expect(closed?.totalWeight).toBeCloseTo(1);
+    expect(closed?.attendedWeight).toBeCloseTo(0.9);
+    expect(closed?.quorum).toEqual({ percent: 90, reached: true });
+    expect(closed?.agenda[0].tally.weights.no).toBeCloseTo(0.6);
+    expect(closed?.agenda[0].tally.weights.yes).toBeCloseTo(0.3);
+  });
+
+  it('drops a vote that races with the assembly closing', async () => {
+    const { org, assemblyId, assembly, big, bigResident } = await seedAssemblyScenario();
+    await setAssemblyStatus(org.id, assemblyId, 'open');
+    const batch = smoke.db.batch.bind(smoke.db);
+    const spy = vi.spyOn(smoke.db, 'batch').mockImplementationOnce(async (statements) => {
+      await setAssemblyStatus(org.id, assemblyId, 'closed');
+      return batch(statements);
+    });
+
+    const outcome = await castAssemblyVote({ orgId: org.id, assemblyId, agendaItemId: assembly.agenda[0].id, unitId: big.id, profileId: bigResident.id, choice: 'yes' });
+    spy.mockRestore();
+    expect(outcome).toBe('not_open');
+    expect(await smoke.db.select().from(schema.assemblyVotes).where(eq(schema.assemblyVotes.orgId, org.id))).toHaveLength(0);
+    expect(await smoke.db.select().from(schema.assemblyAttendance).where(eq(schema.assemblyAttendance.assemblyId, assemblyId))).toHaveLength(0);
+  });
+
+  it('stores the unit weight on attendance and votes when unit coefficients are unset', async () => {
+    const org = await seedOrg(smoke.db);
+    const admin = await seedProfile(smoke.db, org.id, { role: 'admin', email: `admin-${crypto.randomUUID()}@example.com` });
+    const property = await seedProperty(smoke.db, org.id);
+    const unit = await seedUnit(smoke.db, org.id, property.id, { label: 'B-1' });
+    await seedUnit(smoke.db, org.id, property.id, { label: 'B-2' });
+    const resident = await seedResident(org.id, unit.id, 'flat');
+    const assemblyId = (await insertAssembly({
+      orgId: org.id, createdBy: admin.id, propertyId: property.id, title: 'Flat', scheduledAt: new Date(), meetingUrl: undefined, quorumPercent: 50, agenda: ['x'],
+    }))!;
+    const assembly = (await loadAssembly(org.id, assemblyId))!;
+    await setAssemblyStatus(org.id, assemblyId, 'open');
+    expect(await castAssemblyVote({ orgId: org.id, assemblyId, agendaItemId: assembly.agenda[0].id, unitId: unit.id, profileId: resident.id, choice: 'yes' })).toBe('saved');
+
+    const [attendance] = await smoke.db.select().from(schema.assemblyAttendance).where(eq(schema.assemblyAttendance.assemblyId, assemblyId));
+    const [vote] = await smoke.db.select().from(schema.assemblyVotes).where(eq(schema.assemblyVotes.orgId, org.id));
+    expect([attendance.weight, vote.weight]).toEqual([1, 1]);
+    expect((await loadAssembly(org.id, assemblyId))?.quorum).toEqual({ percent: 50, reached: true });
+  });
+
+  it('attaches minutes only to closed assemblies and drops the document otherwise', async () => {
+    const { org, property, assemblyId } = await seedAssemblyScenario();
+    const minutes = () => ({
+      id: crypto.randomUUID(), orgId: org.id, propertyId: property.id, name: 'Acta', category: 'other', storagePath: `${org.id}/documents/acta.pdf`,
+      mimeType: 'application/pdf', sizeBytes: 10,
+    });
+    const documentsOf = () => smoke.db.select().from(schema.documents).where(eq(schema.documents.orgId, org.id));
+
+    expect(await attachMinutes(org.id, assemblyId, minutes())).toBe(false);
+    await setAssemblyStatus(org.id, assemblyId, 'open');
+    expect(await attachMinutes(org.id, assemblyId, minutes())).toBe(false);
+    expect(await documentsOf()).toHaveLength(0);
+
+    await setAssemblyStatus(org.id, assemblyId, 'closed');
+    expect(await attachMinutes(org.id, assemblyId, minutes())).toBe(true);
+    expect(await attachMinutes(org.id, assemblyId, minutes())).toBe(false);
+    expect(await documentsOf()).toHaveLength(1);
   });
 
   it('isolates assemblies across orgs (IDOR)', async () => {

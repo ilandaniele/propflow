@@ -18951,6 +18951,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "total_weight": {
+          "name": "total_weight",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "minutes_document_id": {
           "name": "minutes_document_id",
           "type": "text",
@@ -19142,6 +19149,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "weight": {
+          "name": "weight",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
         "recorded_by": {
           "name": "recorded_by",
           "type": "text",
@@ -19252,6 +19266,13 @@
         "unit_id": {
           "name": "unit_id",
           "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "weight": {
+          "name": "weight",
+          "type": "real",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false

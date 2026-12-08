@@ -1,8 +1,10 @@
-import { and, desc, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { assemblies, assemblyAgendaItems, assemblyAttendance, assemblyVotes, documents, properties, tenants, units } from '@/lib/db/schema';
+import { insertWhere } from '@/lib/db/insert-where';
+import { assemblies, assemblyAgendaItems, assemblyAttendance, assemblyVotes, contracts, documents, properties, tenants, units } from '@/lib/db/schema';
 import { buildAssemblySummary } from './summary';
 import type { AssemblySummary } from './summary';
+import { resolveUnitWeights, sumWeights } from './tally';
 import type { VoteChoice } from './tally';
 
 const RECENT_ASSEMBLIES_LIMIT = 30;
@@ -28,6 +30,7 @@ export async function loadAssemblies(orgId: string, filter: AssemblyFilter = {})
       quorumPercent: assemblies.quorumPercent,
       status: assemblies.status,
       closedAt: assemblies.closedAt,
+      totalWeight: assemblies.totalWeight,
       minutesDocumentId: assemblies.minutesDocumentId,
     })
     .from(assemblies)
@@ -45,11 +48,11 @@ export async function loadAssemblies(orgId: string, filter: AssemblyFilter = {})
       .from(assemblyAgendaItems)
       .where(inArray(assemblyAgendaItems.assemblyId, assemblyIds)),
     db
-      .select({ assemblyId: assemblyAttendance.assemblyId, unitId: assemblyAttendance.unitId })
+      .select({ assemblyId: assemblyAttendance.assemblyId, unitId: assemblyAttendance.unitId, weight: assemblyAttendance.weight })
       .from(assemblyAttendance)
       .where(and(eq(assemblyAttendance.orgId, orgId), inArray(assemblyAttendance.assemblyId, assemblyIds))),
     db
-      .select({ agendaItemId: assemblyVotes.agendaItemId, unitId: assemblyVotes.unitId, choice: assemblyVotes.choice })
+      .select({ agendaItemId: assemblyVotes.agendaItemId, unitId: assemblyVotes.unitId, choice: assemblyVotes.choice, weight: assemblyVotes.weight })
       .from(assemblyVotes)
       .innerJoin(assemblyAgendaItems, eq(assemblyAgendaItems.id, assemblyVotes.agendaItemId))
       .where(and(eq(assemblyVotes.orgId, orgId), inArray(assemblyAgendaItems.assemblyId, assemblyIds))),
@@ -105,11 +108,40 @@ export async function insertAssembly(input: {
   return assemblyId;
 }
 
+/** Voting weight each unit of the property carries right now (coefficient, or one unit one vote when none is set). */
+async function propertyUnitWeights(orgId: string, propertyId: string): Promise<Map<string, number>> {
+  const rows = await db
+    .select({ id: units.id, coefficient: units.coefficient })
+    .from(units)
+    .where(and(eq(units.orgId, orgId), eq(units.propertyId, propertyId)));
+  return resolveUnitWeights(rows);
+}
+
+/** SQL guard for writes that must only land while the assembly is still in one of the given statuses. */
+function assemblyHasStatus(orgId: string, assemblyId: string, statuses: ('scheduled' | 'open')[]) {
+  return sql`EXISTS ${db
+    .select({ one: sql`1` })
+    .from(assemblies)
+    .where(and(eq(assemblies.id, assemblyId), eq(assemblies.orgId, orgId), inArray(assemblies.status, statuses)))}`;
+}
+
 export async function setAssemblyStatus(orgId: string, assemblyId: string, status: 'open' | 'closed'): Promise<boolean> {
   const fromStatus = status === 'open' ? 'scheduled' : 'open';
+  let closing: { closedAt: Date; totalWeight: number } | undefined;
+  if (status === 'closed') {
+    // Freeze the property's total weight so the quorum percent survives later coefficient edits.
+    const [assembly] = await db
+      .select({ propertyId: assemblies.propertyId })
+      .from(assemblies)
+      .where(and(eq(assemblies.id, assemblyId), eq(assemblies.orgId, orgId)))
+      .limit(1);
+    if (!assembly) return false;
+    const weights = await propertyUnitWeights(orgId, assembly.propertyId);
+    closing = { closedAt: new Date(), totalWeight: sumWeights(weights, weights.keys()) };
+  }
   const rows = await db
     .update(assemblies)
-    .set(status === 'closed' ? { status, closedAt: new Date() } : { status })
+    .set(closing ? { status, ...closing } : { status })
     .where(and(eq(assemblies.id, assemblyId), eq(assemblies.orgId, orgId), eq(assemblies.status, fromStatus)))
     .returning({ id: assemblies.id });
   return rows.length > 0;
@@ -119,7 +151,7 @@ export type AttendanceOutcome = 'saved' | 'not_found' | 'closed';
 
 async function assemblyUnitTarget(orgId: string, assemblyId: string, unitId: string) {
   const [target] = await db
-    .select({ status: assemblies.status })
+    .select({ status: assemblies.status, propertyId: assemblies.propertyId })
     .from(assemblies)
     .innerJoin(units, and(eq(units.propertyId, assemblies.propertyId), eq(units.orgId, orgId)))
     .where(and(eq(assemblies.id, assemblyId), eq(assemblies.orgId, orgId), eq(units.id, unitId)))
@@ -132,33 +164,43 @@ export async function setAttendance(input: { orgId: string; assemblyId: string; 
   if (!target) return 'not_found';
   if (target.status === 'closed') return 'closed';
 
+  const notClosed = assemblyHasStatus(input.orgId, input.assemblyId, ['scheduled', 'open']);
   if (input.present) {
-    await db
-      .insert(assemblyAttendance)
-      .values({ orgId: input.orgId, assemblyId: input.assemblyId, unitId: input.unitId, recordedBy: input.recordedBy })
-      .onConflictDoNothing();
+    const weight = (await propertyUnitWeights(input.orgId, target.propertyId)).get(input.unitId) ?? 0;
+    await insertWhere(
+      assemblyAttendance,
+      { id: crypto.randomUUID(), orgId: input.orgId, assemblyId: input.assemblyId, unitId: input.unitId, weight, recordedBy: input.recordedBy, createdAt: Date.now() },
+      notClosed,
+    ).onConflictDoNothing();
   } else {
     await db
       .delete(assemblyAttendance)
-      .where(and(eq(assemblyAttendance.orgId, input.orgId), eq(assemblyAttendance.assemblyId, input.assemblyId), eq(assemblyAttendance.unitId, input.unitId)));
+      .where(and(
+        eq(assemblyAttendance.orgId, input.orgId),
+        eq(assemblyAttendance.assemblyId, input.assemblyId),
+        eq(assemblyAttendance.unitId, input.unitId),
+        notClosed,
+      ));
   }
   return 'saved';
 }
 
-/** Units the resident is linked to through their tenant records in this org. */
+/** Units the resident currently lives in: their tenant record needs an active contract on the unit. */
 export async function residentUnits(orgId: string, profileId: string) {
   return db
     .selectDistinct({ id: units.id, label: units.label, propertyId: units.propertyId })
     .from(tenants)
-    .innerJoin(units, and(eq(units.id, tenants.unitId), eq(units.orgId, orgId)))
-    .where(and(eq(tenants.orgId, orgId), eq(tenants.profileId, profileId), isNotNull(tenants.unitId)));
+    .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.status, 'active')))
+    .innerJoin(units, and(eq(units.id, contracts.unitId), eq(units.orgId, orgId)))
+    .where(and(eq(tenants.orgId, orgId), eq(tenants.profileId, profileId)));
 }
 
 async function residentOwnsUnit(orgId: string, profileId: string, unitId: string): Promise<boolean> {
   const [row] = await db
     .select({ id: tenants.id })
     .from(tenants)
-    .where(and(eq(tenants.orgId, orgId), eq(tenants.profileId, profileId), eq(tenants.unitId, unitId)))
+    .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.status, 'active')))
+    .where(and(eq(tenants.orgId, orgId), eq(tenants.profileId, profileId), eq(contracts.unitId, unitId)))
     .limit(1);
   return Boolean(row);
 }
@@ -181,7 +223,7 @@ export async function castAssemblyVote(input: {
   if (!(await residentOwnsUnit(input.orgId, input.profileId, input.unitId))) return 'forbidden_unit';
 
   const [target] = await db
-    .select({ status: assemblies.status })
+    .select({ status: assemblies.status, propertyId: assemblies.propertyId })
     .from(assemblyAgendaItems)
     .innerJoin(assemblies, eq(assemblies.id, assemblyAgendaItems.assemblyId))
     .innerJoin(units, and(eq(units.propertyId, assemblies.propertyId), eq(units.orgId, input.orgId)))
@@ -195,18 +237,32 @@ export async function castAssemblyVote(input: {
   if (!target) return 'not_found';
   if (target.status !== 'open') return 'not_open';
 
+  // Both inserts re-check "open" in SQL, so a close landing after the read above cannot be outvoted.
+  const weight = (await propertyUnitWeights(input.orgId, target.propertyId)).get(input.unitId) ?? 0;
+  const now = Date.now();
+  const isOpen = assemblyHasStatus(input.orgId, input.assemblyId, ['open']);
   const [, inserted] = await db.batch([
-    db
-      .insert(assemblyAttendance)
-      .values({ orgId: input.orgId, assemblyId: input.assemblyId, unitId: input.unitId, recordedBy: input.profileId })
-      .onConflictDoNothing(),
-    db
-      .insert(assemblyVotes)
-      .values({ orgId: input.orgId, agendaItemId: input.agendaItemId, unitId: input.unitId, choice: input.choice, profileId: input.profileId })
+    insertWhere(
+      assemblyAttendance,
+      { id: crypto.randomUUID(), orgId: input.orgId, assemblyId: input.assemblyId, unitId: input.unitId, weight, recordedBy: input.profileId, createdAt: now },
+      isOpen,
+    ).onConflictDoNothing(),
+    insertWhere(
+      assemblyVotes,
+      { id: crypto.randomUUID(), orgId: input.orgId, agendaItemId: input.agendaItemId, unitId: input.unitId, weight, choice: input.choice, profileId: input.profileId, createdAt: now },
+      isOpen,
+    )
       .onConflictDoNothing()
       .returning({ id: assemblyVotes.id }),
   ]);
-  return inserted.length > 0 ? 'saved' : 'already_voted';
+  if (inserted.length > 0) return 'saved';
+
+  const [current] = await db
+    .select({ status: assemblies.status })
+    .from(assemblies)
+    .where(and(eq(assemblies.id, input.assemblyId), eq(assemblies.orgId, input.orgId)))
+    .limit(1);
+  return current?.status === 'open' ? 'already_voted' : 'not_open';
 }
 
 export async function saveUnitCoefficients(orgId: string, propertyId: string, coefficients: Record<string, string>): Promise<number> {
@@ -242,14 +298,17 @@ export async function minutesTarget(orgId: string, assemblyId: string): Promise<
   return { propertyId: row.propertyId, title: row.title };
 }
 
+/** Links the minutes to a closed assembly; if it cannot be linked, the just-inserted document row is removed again. */
 export async function attachMinutes(orgId: string, assemblyId: string, document: typeof documents.$inferInsert & { id: string }): Promise<boolean> {
   const [, updated] = await db.batch([
     db.insert(documents).values(document),
     db
       .update(assemblies)
       .set({ minutesDocumentId: document.id })
-      .where(and(eq(assemblies.id, assemblyId), eq(assemblies.orgId, orgId), isNull(assemblies.minutesDocumentId), ne(assemblies.status, 'scheduled')))
+      .where(and(eq(assemblies.id, assemblyId), eq(assemblies.orgId, orgId), isNull(assemblies.minutesDocumentId), eq(assemblies.status, 'closed')))
       .returning({ id: assemblies.id }),
   ]);
-  return updated.length > 0;
+  if (updated.length > 0) return true;
+  await db.delete(documents).where(and(eq(documents.id, document.id), eq(documents.orgId, orgId)));
+  return false;
 }

@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index, uniqueIndex, check } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, index, uniqueIndex, check } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 import { id, ts } from './columns';
 import { organizations, profiles, properties, units } from './core';
@@ -15,6 +15,8 @@ export const assemblies = sqliteTable('assemblies', {
   quorumPercent:      integer('quorum_percent').notNull().default(50),
   status:             text('status').notNull().default('scheduled'),
   closedAt:           ts('closed_at'),
+  /** Total voting weight of the property, frozen when the assembly closes. */
+  totalWeight:        real('total_weight'),
   minutesDocumentId:  text('minutes_document_id').references(() => documents.id, { onDelete: 'set null' }),
   createdAt:          ts('created_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
@@ -38,6 +40,8 @@ export const assemblyAttendance = sqliteTable('assembly_attendance', {
   orgId:       text('org_id').notNull().references(() => organizations.id, { onDelete: 'cascade' }),
   assemblyId:  text('assembly_id').notNull().references(() => assemblies.id, { onDelete: 'cascade' }),
   unitId:      text('unit_id').notNull().references(() => units.id, { onDelete: 'cascade' }),
+  /** Unit voting weight at check-in, so closed results do not follow later coefficient edits. */
+  weight:      real('weight').notNull(),
   recordedBy:  text('recorded_by').references(() => profiles.id, { onDelete: 'set null' }),
   createdAt:   ts('created_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
@@ -49,6 +53,8 @@ export const assemblyVotes = sqliteTable('assembly_votes', {
   orgId:         text('org_id').notNull().references(() => organizations.id, { onDelete: 'cascade' }),
   agendaItemId:  text('agenda_item_id').notNull().references(() => assemblyAgendaItems.id, { onDelete: 'cascade' }),
   unitId:        text('unit_id').notNull().references(() => units.id, { onDelete: 'cascade' }),
+  /** Unit voting weight when the vote was cast. */
+  weight:        real('weight').notNull(),
   choice:        text('choice').notNull(),
   profileId:     text('profile_id').references(() => profiles.id, { onDelete: 'set null' }),
   createdAt:     ts('created_at').notNull().$defaultFn(() => new Date()),

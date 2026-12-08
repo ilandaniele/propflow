@@ -7,7 +7,8 @@ import type { ActionResult } from '@/lib/errors';
 import { generatePdfRateLimit, mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
 import { hasPdfSignature } from '@/lib/contracts/pdf-bytes';
-import { storeDocumentFile } from '@/lib/documents/upload';
+import { DOCUMENTS_BUCKET, storeDocumentFile } from '@/lib/documents/upload';
+import { deleteImage } from '@/lib/storage';
 import {
   AssemblyIdSchema,
   AssemblyStatusSchema,
@@ -227,6 +228,7 @@ export async function saveAssemblyMinutes(_prev: ActionResult, formData: FormDat
     );
     if ('error' in stored) return Errors.INTERNAL();
     if (!(await attachMinutes(ctx.orgId, parsed.data.assembly_id, { ...stored.row, id: stored.row.id! }))) {
+      await deleteImage(DOCUMENTS_BUCKET, stored.row.storagePath).catch(() => undefined);
       return Errors.CONFLICT('Minutes were already generated.');
     }
 

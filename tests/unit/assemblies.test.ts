@@ -71,7 +71,7 @@ describe('tallyVotes', () => {
 describe('buildAssemblySummary', () => {
   const row = {
     id: 'as1', propertyId: 'p1', propertyName: 'Torre', title: 'Ordinaria', scheduledAt: new Date('2026-12-15T00:00:00Z'),
-    meetingUrl: null, quorumPercent: 60, status: 'open', closedAt: null, minutesDocumentId: null,
+    meetingUrl: null, quorumPercent: 60, status: 'open', closedAt: null, totalWeight: null, minutesDocumentId: null,
   };
   const relations = {
     agendaItems: [
@@ -79,8 +79,8 @@ describe('buildAssemblySummary', () => {
       { id: 'i1', assemblyId: 'as1', position: 0, title: 'First' },
       { id: 'other', assemblyId: 'as2', position: 0, title: 'Other assembly' },
     ],
-    attendance: [{ assemblyId: 'as1', unitId: 'u1' }, { assemblyId: 'as2', unitId: 'u2' }],
-    votes: [{ agendaItemId: 'i1', unitId: 'u1', choice: 'yes' }, { agendaItemId: 'i1', unitId: 'foreign', choice: 'no' }],
+    attendance: [{ assemblyId: 'as1', unitId: 'u1', weight: 0.6 }, { assemblyId: 'as2', unitId: 'u2', weight: 0.4 }],
+    votes: [{ agendaItemId: 'i1', unitId: 'u1', choice: 'yes', weight: 0.6 }, { agendaItemId: 'i1', unitId: 'foreign', choice: 'no', weight: 5 }],
     units: [
       { id: 'u2', propertyId: 'p1', label: 'A-10', coefficient: '0.4' },
       { id: 'u1', propertyId: 'p1', label: 'A-2', coefficient: '0.6' },
@@ -96,6 +96,25 @@ describe('buildAssemblySummary', () => {
     expect(summary.quorum).toEqual({ percent: 60, reached: true });
     expect(summary.agenda[0].tally.unitsVoted).toBe(1);
     expect(summary.agenda[0].votesByUnit).toEqual({ u1: 'yes' });
+  });
+
+  it('tallies and measures quorum from stored weights, not from live coefficients', () => {
+    const frozen = {
+      ...relations,
+      attendance: [{ assemblyId: 'as1', unitId: 'u1', weight: 0.25 }],
+      votes: [{ agendaItemId: 'i1', unitId: 'u1', choice: 'yes', weight: 0.25 }],
+    };
+    const summary = buildAssemblySummary({ ...row, status: 'closed', totalWeight: 1 }, frozen);
+    expect(summary.attendedWeight).toBeCloseTo(0.25);
+    expect(summary.quorum).toEqual({ percent: 25, reached: false });
+    expect(summary.agenda[0].tally.weights.yes).toBeCloseTo(0.25);
+    expect(summary.units.find((unit) => unit.id === 'u1')?.weight).toBeCloseTo(0.25);
+  });
+
+  it('uses the frozen total weight when the assembly closed', () => {
+    const summary = buildAssemblySummary({ ...row, status: 'closed', totalWeight: 2 }, relations);
+    expect(summary.totalWeight).toBe(2);
+    expect(summary.quorum).toEqual({ percent: 30, reached: false });
   });
 
   it('serializes a minutes source with ISO dates', () => {
