@@ -17,6 +17,8 @@ import { MonthExpensesPicker } from './MonthExpensesPicker';
 type PropertyOption = { id: string; name: string };
 type ActionError = NonNullable<ActionResult['error']>;
 
+const RESETS_TOTAL: ReadonlySet<keyof CommonChargeInput> = new Set(['property_id', 'month']);
+
 const emptyInput = (propertyId: string, month: string): CommonChargeInput => ({
   property_id: propertyId,
   description: '',
@@ -36,7 +38,7 @@ export function CommonChargeForm({ properties, defaultMonth }: { properties: Pro
   const [pending, startTransition] = useTransition();
 
   const update = (field: keyof CommonChargeInput) => (event: { target: { value: string } }) => {
-    setInput((current) => ({ ...current, [field]: event.target.value }));
+    setInput((current) => ({ ...current, [field]: event.target.value, ...(RESETS_TOTAL.has(field) && { total_amount: '' }) }));
     setPreview(null);
     setError(null);
     setDone(null);

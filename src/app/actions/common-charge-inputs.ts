@@ -6,6 +6,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, ok } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import type { ActionResult } from '@/lib/errors';
 import {
   MonthExpensesSchema,
@@ -67,7 +68,9 @@ export async function updateUnitAreas(input: SaveUnitAreasInput): Promise<Action
   if (outcome.error) return { error: outcome.error };
   if (outcome.data === 'not_found') return Errors.NOT_FOUND();
 
-  log.adminAction(auth.userId, 'update_unit_areas', 'unit');
+  log.adminAction(auth.userId, 'update_unit_areas', 'unit', property_id);
+  await recordActivity({ orgId: auth.orgId, actorId: auth.userId, action: 'unit_areas_updated', resourceType: 'property', resourceId: property_id, summary: `units: ${units.length}` });
   revalidatePath('/dashboard/units');
+  revalidatePath('/dashboard/additional-charges');
   return ok({ saved: units.length });
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CURRENCIES } from '@/lib/finance/currency';
+import { money } from './payables';
 
 export const EXPENSE_KINDS = ['ordinary', 'extraordinary'] as const;
 export type ExpenseKind = (typeof EXPENSE_KINDS)[number];
@@ -19,7 +20,7 @@ export const CreateExpenseSchema = z.object({
   category_id: optionalGuid,
   fund_id: optionalGuid,
   kind: z.enum(EXPENSE_KINDS).default('ordinary'),
-  amount: z.coerce.number().positive().max(999_999_99),
+  amount: money,
   currency: z.enum(CURRENCIES).optional(),
   description: z.string().min(1).max(500),
   incurred_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -33,7 +34,7 @@ export const UpdateExpenseSchema = z.object({
   category_id: optionalGuid,
   fund_id: optionalGuid,
   kind: z.enum(EXPENSE_KINDS).optional(),
-  amount: z.coerce.number().positive().max(999_999_99).optional(),
+  amount: money.optional(),
   currency: z.enum(CURRENCIES).optional(),
   description: z.string().min(1).max(500).optional(),
   incurred_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),

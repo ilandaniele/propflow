@@ -6,10 +6,11 @@ import { loadMonthExpenses } from '@/app/actions/common-charge-inputs';
 import { actionErrorMessage, type ActionResult } from '@/lib/errors';
 import { centsToAmount } from '@/lib/finance/common-charge-split';
 import { sumCents, type ExpenseCategoryTotal, type MonthExpenseBreakdown } from '@/lib/finance/common-expense-breakdown';
+import { BASE_CURRENCY } from '@/lib/finance/currency';
 import { formatAmount } from '@/lib/finance/month';
 import { Button } from '@/components/ui/Button';
 
-const money = (cents: number) => formatAmount('PEN', cents / 100);
+const money = (cents: number) => formatAmount(BASE_CURRENCY, cents / 100);
 const keyOf = (category: ExpenseCategoryTotal) => category.categoryId ?? 'none';
 
 type Props = { propertyId: string; month: string; onTotal: (amount: string) => void };
@@ -23,7 +24,7 @@ export function MonthExpensesPicker({ propertyId, month, onTotal }: Props) {
 
   const applySelection = (categories: ExpenseCategoryTotal[], skip: ReadonlySet<string>) => {
     const cents = sumCents(categories.filter((category) => !skip.has(keyOf(category))));
-    if (cents > 0) onTotal(centsToAmount(cents));
+    onTotal(cents > 0 ? centsToAmount(cents) : '');
   };
 
   const load = () => {

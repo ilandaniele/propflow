@@ -3934,6 +3934,7 @@
       "payment_rejected": "Rejeitou um pagamento",
       "payments_imported": "Importou pagamentos",
       "charge_created": "Criou uma cobrança",
+      "unit_areas_updated": "Atualizou as áreas das unidades",
       "late_fee_waived": "Perdoou uma multa",
       "statements_generated": "Gerou extratos",
       "statement_sent": "Enviou um extrato",

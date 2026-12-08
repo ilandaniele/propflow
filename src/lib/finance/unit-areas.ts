@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { asBatch } from '@/lib/db/batch';
+import { asBatch, chunk } from '@/lib/db/batch';
 import { units } from '@/lib/db/schema';
 import { MAX_UNITS_PER_PROPERTY } from '@/lib/schemas/common-charge-inputs';
 import { labelCollator } from './common-charge-split';
@@ -15,6 +15,9 @@ export interface UnitAreaUpdate {
   unitId: string;
   areaM2: number | null;
 }
+
+/** Ids per ownership lookup: with the org and property binds they stay under D1's 100 bound-parameter cap. */
+const OWNERSHIP_IDS_PER_QUERY = 90;
 
 const propertyUnits = (orgId: string, propertyId: string) => and(eq(units.orgId, orgId), eq(units.propertyId, propertyId));
 
@@ -31,11 +34,12 @@ export async function listUnitAreas(orgId: string, propertyId: string): Promise<
 /** Writes every unit's m² in one atomic batch; refuses the whole update if any unit is outside the org's property. */
 export async function saveUnitAreas(orgId: string, propertyId: string, updates: readonly UnitAreaUpdate[]): Promise<'not_found' | 'saved'> {
   const unitIds = updates.map((update) => update.unitId);
-  const owned = await db
+  const ownedPerChunk = await Promise.all(chunk(unitIds, OWNERSHIP_IDS_PER_QUERY).map((ids) => db
     .select({ id: units.id })
     .from(units)
-    .where(and(propertyUnits(orgId, propertyId), inArray(units.id, unitIds)));
-  if (owned.length !== unitIds.length) return 'not_found';
+    .where(and(propertyUnits(orgId, propertyId), inArray(units.id, ids)))));
+  const ownedCount = ownedPerChunk.reduce((sum, owned) => sum + owned.length, 0);
+  if (ownedCount !== unitIds.length) return 'not_found';
 
   const updatedAt = new Date();
   const statements = updates.map((update) => db

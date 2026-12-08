@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Input';
 
 type PropertyOption = { id: string; name: string };
-type AreaRow = { unitId: string; label: string; area: string };
+type AreaRow = { unitId: string; label: string; area: string; savedArea: string };
+
+const areaOf = (area: string) => (area.trim() === '' ? null : Number(area));
+const isChanged = (row: AreaRow) => areaOf(row.area) !== areaOf(row.savedArea);
 
 export function UnitAreaEditor({ properties }: { properties: PropertyOption[] }) {
   const t = useTranslations('commonCharges.areas');
@@ -31,7 +34,7 @@ export function UnitAreaEditor({ properties }: { properties: PropertyOption[] })
     startTransition(async () => {
       const result = await loadUnitAreas({ property_id: propertyId });
       setError(result.error ?? null);
-      setRows(result.data?.map((unit) => ({ unitId: unit.unitId, label: unit.label, area: unit.areaM2 ?? '' })) ?? null);
+      setRows(result.data?.map((unit) => ({ unitId: unit.unitId, label: unit.label, area: unit.areaM2 ?? '', savedArea: unit.areaM2 ?? '' })) ?? null);
     });
   };
 
@@ -43,13 +46,22 @@ export function UnitAreaEditor({ properties }: { properties: PropertyOption[] })
   const save = (event: React.FormEvent) => {
     event.preventDefault();
     if (!rows) return;
+    const changed = rows.filter(isChanged);
+    if (changed.length === 0) {
+      setSaved(0);
+      return;
+    }
     startTransition(async () => {
       const result = await updateUnitAreas({
         property_id: propertyId,
-        units: rows.map((row) => ({ unit_id: row.unitId, area_m2: row.area.trim() === '' ? null : Number(row.area) })),
+        units: changed.map((row) => ({ unit_id: row.unitId, area_m2: areaOf(row.area) })),
       });
       setError(result.error ?? null);
       setSaved(result.data?.saved ?? null);
+      if (result.data) {
+        const submitted = new Map(changed.map((row) => [row.unitId, row.area]));
+        setRows((current) => current?.map((row) => (submitted.has(row.unitId) ? { ...row, savedArea: submitted.get(row.unitId)! } : row)) ?? null);
+      }
     });
   };
 

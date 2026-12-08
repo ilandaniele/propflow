@@ -3934,6 +3934,7 @@
       "payment_rejected": "Rejected a payment",
       "payments_imported": "Imported payments",
       "charge_created": "Created a charge",
+      "unit_areas_updated": "Updated unit areas",
       "late_fee_waived": "Waived a late fee",
       "statements_generated": "Generated statements",
       "statement_sent": "Sent a statement",

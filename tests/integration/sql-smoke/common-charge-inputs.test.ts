@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import * as schema from '@/lib/db/schema';
 import { createSmokeDb, seedOrg, seedProfile, seedProperty, seedUnit, seedContract, type SmokeDb } from './setup';
 
@@ -145,6 +145,58 @@ describe('unit coefficients (real SQL)', () => {
     expect(rows).toEqual([{ id: victimUnit.id, areaM2: '40' }]);
     const [own] = await db.select({ areaM2: schema.units.areaM2 }).from(schema.units).where(eq(schema.units.id, ownUnit.id));
     expect(own.areaM2).not.toBe('10');
+  });
+
+  it('refuses a unit of another property in the same org without writing', async () => {
+    const { updateUnitAreas } = await import('@/app/actions/common-charge-inputs');
+    const { org, property } = await seedAdminOrg();
+    const otherProperty = await seedProperty(db, org.id);
+    const ownUnit = await seedUnit(db, org.id, property.id, { areaM2: '10' });
+    const foreignUnit = await seedUnit(db, org.id, otherProperty.id, { areaM2: '40' });
+
+    const result = await updateUnitAreas({
+      property_id: property.id,
+      units: [{ unit_id: ownUnit.id, area_m2: 20 }, { unit_id: foreignUnit.id, area_m2: 1 }],
+    });
+    expect(result.error?.code).toBe('NOT_FOUND');
+    const rows = await db.select({ id: schema.units.id, areaM2: schema.units.areaM2 }).from(schema.units)
+      .where(inArray(schema.units.id, [ownUnit.id, foreignUnit.id]));
+    expect(Object.fromEntries(rows.map((row) => [row.id, row.areaM2]))).toEqual({ [ownUnit.id]: '10', [foreignUnit.id]: '40' });
+  });
+
+  it('saves more units than one D1 statement can bind, all or nothing', async () => {
+    const { updateUnitAreas } = await import('@/app/actions/common-charge-inputs');
+    const { org, property } = await seedAdminOrg();
+    const other = await seedProperty(db, org.id);
+    const buildingUnits = [];
+    for (let index = 1; index <= 150; index += 1) buildingUnits.push(await seedUnit(db, org.id, property.id, { label: `Dpto ${index}`, areaM2: null }));
+    const foreignUnit = await seedUnit(db, org.id, other.id, { areaM2: '40' });
+    const areaOfUnit = async (id: string) => (await db.select({ areaM2: schema.units.areaM2 }).from(schema.units).where(eq(schema.units.id, id)))[0].areaM2;
+
+    const refused = await updateUnitAreas({
+      property_id: property.id,
+      units: [...buildingUnits.map((unit) => ({ unit_id: unit.id, area_m2: 30 })), { unit_id: foreignUnit.id, area_m2: 1 }],
+    });
+    expect(refused.error?.code).toBe('NOT_FOUND');
+    expect(await areaOfUnit(buildingUnits[0].id)).toBeNull();
+    expect(await areaOfUnit(foreignUnit.id)).toBe('40');
+
+    const saved = await updateUnitAreas({ property_id: property.id, units: buildingUnits.map((unit) => ({ unit_id: unit.id, area_m2: 30 })) });
+    expect(saved).toEqual({ data: { saved: 150 } });
+    const areas = await db.select({ areaM2: schema.units.areaM2 }).from(schema.units).where(eq(schema.units.propertyId, property.id));
+    expect(areas).toHaveLength(150);
+    expect(areas.every((row) => row.areaM2 === '30')).toBe(true);
+  });
+
+  it('records the update in the activity log with the property id', async () => {
+    const { updateUnitAreas } = await import('@/app/actions/common-charge-inputs');
+    const { org, property } = await seedAdminOrg();
+    const unit = await seedUnit(db, org.id, property.id);
+
+    await updateUnitAreas({ property_id: property.id, units: [{ unit_id: unit.id, area_m2: 55 }] });
+    const events = await db.select().from(schema.activityEvents).where(eq(schema.activityEvents.orgId, org.id));
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ action: 'unit_areas_updated', module: 'charges', resourceType: 'property', resourceId: property.id, summary: 'units: 1' });
   });
 
   it('rejects negative, duplicate or overly precise areas', async () => {

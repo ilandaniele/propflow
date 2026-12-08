@@ -3934,6 +3934,7 @@
       "payment_rejected": "Rechazó un pago",
       "payments_imported": "Importó pagos",
       "charge_created": "Creó un cargo",
+      "unit_areas_updated": "Actualizó las superficies de unidades",
       "late_fee_waived": "Condonó una mora",
       "statements_generated": "Generó estados de cuenta",
       "statement_sent": "Envió un estado de cuenta",
