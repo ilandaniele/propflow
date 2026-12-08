@@ -29,6 +29,8 @@ export * from './branding';
 export * from './custom-fields';
 export * from './concierge';
 export * from './maintenance';
+export * from './funds';
 export * from './team';
+export * from './accounting';
 export * from './access-control';
 export * from './relations';
