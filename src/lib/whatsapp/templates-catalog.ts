@@ -93,6 +93,14 @@ export const WHATSAPP_TEMPLATE_CATALOG: TemplateDefinition[] = [
     bodyExamples: ['María', 'Corte de agua programado', 'El jueves 10 no habrá agua de 9:00 a 13:00.'],
     usedBy: 'src/lib/announcements/delivery.ts (ANNOUNCEMENT_TEMPLATE)',
   },
+  {
+    name: 'encomienda_recibida',
+    category: 'UTILITY',
+    language: 'es',
+    body: 'Hola {{1}}, recibimos en conserjería una encomienda de *{{2}}* para {{3}}. Puedes retirarla cuando quieras.',
+    bodyExamples: ['María', 'Olva Courier', 'Depto 302'],
+    usedBy: 'src/lib/concierge/notify.ts (PACKAGE_TEMPLATE)',
+  },
 ];
 
 /** Number of `{{n}}` placeholders referenced in a template body. */

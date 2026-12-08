@@ -35,11 +35,15 @@ describe('DEFAULT_EMAIL_PREFERENCES', () => {
 
 describe('EmailPreferencesFormSchema', () => {
   it('maps checked boxes to true and missing boxes to false', () => {
-    expect(EmailPreferencesFormSchema.parse({ lease_renewal: 'on', announcements: 'on' })).toEqual({ lease_renewal: true, payment_due: false, announcements: true });
+    expect(EmailPreferencesFormSchema.parse({ lease_renewal: 'on', announcements: 'on' })).toEqual({ lease_renewal: true, payment_due: false, announcements: true, packages: false });
   });
 
   it('ignores unrelated form fields', () => {
-    expect(EmailPreferencesFormSchema.parse({ $ACTION_ID_x: '', payment_due: 'on' })).toEqual({ lease_renewal: false, payment_due: true, announcements: false });
+    expect(EmailPreferencesFormSchema.parse({ $ACTION_ID_x: '', payment_due: 'on' })).toEqual({ lease_renewal: false, payment_due: true, announcements: false, packages: false });
+  });
+
+  it('maps the packages checkbox', () => {
+    expect(EmailPreferencesFormSchema.parse({ packages: 'on' }).packages).toBe(true);
   });
 
   it('rejects an unexpected checkbox value', () => {

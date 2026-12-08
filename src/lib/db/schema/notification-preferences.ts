@@ -9,6 +9,7 @@ export const notificationPreferences = sqliteTable('notification_preferences', {
   leaseRenewalEmail: bool('lease_renewal_email').notNull().default(true),
   paymentDueEmail:   bool('payment_due_email').notNull().default(true),
   announcementsEmail: bool('announcements_email').notNull().default(true),
+  packagesEmail:     bool('packages_email').notNull().default(true),
   updatedAt:         updatedAt(),
 }, (t) => [
   index('idx_notification_preferences_org').on(t.orgId),

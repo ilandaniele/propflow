@@ -12,6 +12,7 @@ const LABEL_KEYS: Record<EmailCategory, { label: string; hint: string }> = {
   lease_renewal: { label: 'leaseRenewal', hint: 'leaseRenewalHint' },
   payment_due:   { label: 'paymentDue',   hint: 'paymentDueHint' },
   announcements: { label: 'announcements', hint: 'announcementsHint' },
+  packages:      { label: 'packages',      hint: 'packagesHint' },
 };
 
 function SaveButton({ label }: { label: string }) {
