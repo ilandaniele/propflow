@@ -153,7 +153,8 @@
     "managerPerformance": "Rendimiento de gestores",
     "customFields": "Campos personalizados",
     "maintenance": "Mantenimiento",
-    "concierge": "Conserjería"
+    "concierge": "Conserjería",
+    "accounting": "Contabilidad"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1430,9 +1431,9 @@
         "90_plus": "90+ días"
       }
     },
-    "accountingExportTitle": "Exportar libro diario (CSV)",
+    "accountingExportTitle": "Exportar libro contable (CSV)",
     "accountingExportButton": "Descargar",
-    "accountingExportHint": "Asientos de cobros aprobados y gastos del mes con cuentas PCGE sugeridas (1011/1041, 7542, 639), listo para importar en Contasis o Siscont. Revisá las cuentas con tu contador.",
+    "accountingExportHint": "Libro diario, mayor o balance de comprobación del mes según tu plan de cuentas. Revisá las cuentas con tu contador.",
     "expensesLink": "Gastos",
     "recurringExpensesLink": "Gastos recurrentes",
     "payablesLink": "Cuentas por pagar: {amount}",
@@ -1494,6 +1495,13 @@
       "next": "Siguiente",
       "noData": "No hay habitaciones registradas.",
       "pageInfo": "Página {page} de {total}"
+    },
+    "accountingBookLabel": "Libro",
+    "accountingOpenBooks": "Ver libros contables",
+    "accountingBooks": {
+      "journal": "Libro diario",
+      "ledger": "Libro mayor",
+      "trialBalance": "Balance de comprobación"
     }
   },
   "portal": {
@@ -4548,5 +4556,105 @@
     "portalCollectedEmpty": "Aún no retiraste encomiendas.",
     "receivedOn": "Recibida el {date}",
     "collectedOn": "Retirada el {date} por {name}"
+  },
+  "accounting": {
+    "title": "Contabilidad",
+    "subtitle": "Cada cobro aprobado y cada gasto genera un asiento balanceado. Un mes cerrado queda en solo lectura.",
+    "periodLabel": "Mes",
+    "show": "Ver",
+    "exportCsv": "Descargar CSV",
+    "periodClosed": "Mes cerrado: los asientos quedan bloqueados.",
+    "missingAccounts": "Asigná las cuentas de caja, banco, ingresos y gastos para generar los asientos automáticos.",
+    "tabs": {
+      "journal": "Libro diario",
+      "ledger": "Libro mayor",
+      "trialBalance": "Balance de comprobación",
+      "accounts": "Plan de cuentas"
+    },
+    "columns": {
+      "date": "Fecha",
+      "entryNo": "Asiento",
+      "account": "Cuenta",
+      "description": "Glosa",
+      "debit": "Debe",
+      "credit": "Haber",
+      "balance": "Saldo",
+      "currency": "Moneda",
+      "opening": "Saldo inicial",
+      "closingDebit": "Saldo deudor",
+      "closingCredit": "Saldo acreedor",
+      "source": "Origen"
+    },
+    "sources": {
+      "payment": "Cobro",
+      "expense": "Gasto",
+      "manual": "Manual"
+    },
+    "totals": "Totales",
+    "emptyTitle": "Sin asientos en este mes",
+    "emptyDesc": "Los cobros aprobados y gastos del mes aparecen acá automáticamente.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageLabel": "Página {page}",
+    "allAccounts": "Todas las cuentas",
+    "deleteEntry": "Eliminar asiento",
+    "errors": {
+      "generic": "No se pudo guardar. Intentá de nuevo.",
+      "ACCOUNT_IN_USE": "La cuenta tiene asientos: desactivala en vez de eliminarla.",
+      "CONFLICT": "Ya existe una cuenta con ese código o rol.",
+      "PERIOD_CLOSED": "El mes está cerrado.",
+      "INVALID_ACCOUNT": "Alguna cuenta no existe o está inactiva.",
+      "VALIDATION_ERROR": "Revisá los datos: el asiento debe cuadrar (debe = haber).",
+      "FORBIDDEN": "No tenés permiso para esta acción."
+    },
+    "accounts": {
+      "code": "Código",
+      "name": "Nombre",
+      "type": "Tipo",
+      "role": "Rol automático",
+      "status": "Estado",
+      "active": "Activa",
+      "inactive": "Inactiva",
+      "none": "Ninguno",
+      "add": "Agregar cuenta",
+      "delete": "Eliminar",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "seedTitle": "Cargar plantilla",
+      "seedButton": "Cargar",
+      "seedHint": "Agrega las cuentas de la plantilla que falten; no modifica las existentes.",
+      "emptyTitle": "Sin plan de cuentas",
+      "emptyDesc": "Cargá una plantilla o agregá cuentas a mano.",
+      "types": {
+        "asset": "Activo",
+        "liability": "Pasivo",
+        "equity": "Patrimonio",
+        "income": "Ingreso",
+        "expense": "Gasto"
+      },
+      "roles": {
+        "cash": "Caja",
+        "bank": "Banco",
+        "income": "Ingresos por alquiler",
+        "expense": "Gastos"
+      },
+      "templates": {
+        "pcge": "PCGE (Perú)",
+        "cl": "Plan de cuentas Chile"
+      }
+    },
+    "manual": {
+      "title": "Asiento manual",
+      "date": "Fecha",
+      "description": "Glosa",
+      "currency": "Moneda",
+      "account": "Cuenta",
+      "debit": "Debe",
+      "credit": "Haber",
+      "addLine": "Agregar línea",
+      "removeLine": "Quitar línea",
+      "submit": "Registrar asiento",
+      "difference": "Diferencia: {amount}"
+    }
   }
 }

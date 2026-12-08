@@ -26,7 +26,7 @@ export function isStaffRole(value: unknown): value is StaffRole {
   return typeof value === 'string' && (STAFF_ROLES as readonly string[]).includes(value);
 }
 
-const FINANCE_NAV = ['/dashboard/finance', '/dashboard/finance/utilities'];
+const FINANCE_NAV = ['/dashboard/finance', '/dashboard/finance/utilities', '/dashboard/finance/accounting'];
 const OPERATIONS_NAV = ['/dashboard/incidents', '/dashboard/maintenance', '/dashboard/concierge'];
 
 /** Sidebar links a restricted staff role may see; null means every link. */

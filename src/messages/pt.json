@@ -153,7 +153,8 @@
     "managerPerformance": "Desempenho dos gestores",
     "customFields": "Campos personalizados",
     "maintenance": "Manutenção",
-    "concierge": "Portaria"
+    "concierge": "Portaria",
+    "accounting": "Contabilidade"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1405,9 +1406,9 @@
         "90_plus": "90+ dias"
       }
     },
-    "accountingExportTitle": "Exportar livro diário (CSV)",
+    "accountingExportTitle": "Exportar livro contábil (CSV)",
     "accountingExportButton": "Baixar",
-    "accountingExportHint": "Lançamentos de recebimentos aprovados e despesas do mês com contas PCGE sugeridas (1011/1041, 7542, 639), prontos para importar no Contasis ou Siscont. Confira as contas com seu contador.",
+    "accountingExportHint": "Livro diário, razão ou balancete do mês conforme seu plano de contas. Revise as contas com seu contador.",
     "expensesLink": "Despesas",
     "recurringExpensesLink": "Despesas recorrentes",
     "payablesLink": "Contas a pagar: {amount}",
@@ -1469,6 +1470,13 @@
       "next": "Próximo",
       "noData": "Nenhum quarto registrado.",
       "pageInfo": "Página {page} de {total}"
+    },
+    "accountingBookLabel": "Livro",
+    "accountingOpenBooks": "Ver livros contábeis",
+    "accountingBooks": {
+      "journal": "Livro diário",
+      "ledger": "Livro razão",
+      "trialBalance": "Balancete de verificação"
     }
   },
   "portfolio": {
@@ -4548,5 +4556,105 @@
     "portalCollectedEmpty": "Você ainda não retirou encomendas.",
     "receivedOn": "Recebida em {date}",
     "collectedOn": "Retirada em {date} por {name}"
+  },
+  "accounting": {
+    "title": "Contabilidade",
+    "subtitle": "Cada recebimento aprovado e cada despesa gera um lançamento balanceado. Um mês fechado fica somente leitura.",
+    "periodLabel": "Mês",
+    "show": "Ver",
+    "exportCsv": "Baixar CSV",
+    "periodClosed": "Mês fechado: os lançamentos estão bloqueados.",
+    "missingAccounts": "Defina as contas de caixa, banco, receitas e despesas para gerar os lançamentos automáticos.",
+    "tabs": {
+      "journal": "Livro diário",
+      "ledger": "Livro razão",
+      "trialBalance": "Balancete",
+      "accounts": "Plano de contas"
+    },
+    "columns": {
+      "date": "Data",
+      "entryNo": "Lançamento",
+      "account": "Conta",
+      "description": "Histórico",
+      "debit": "Débito",
+      "credit": "Crédito",
+      "balance": "Saldo",
+      "currency": "Moeda",
+      "opening": "Saldo inicial",
+      "closingDebit": "Saldo devedor",
+      "closingCredit": "Saldo credor",
+      "source": "Origem"
+    },
+    "sources": {
+      "payment": "Recebimento",
+      "expense": "Despesa",
+      "manual": "Manual"
+    },
+    "totals": "Totais",
+    "emptyTitle": "Sem lançamentos neste mês",
+    "emptyDesc": "Os recebimentos aprovados e as despesas do mês aparecem aqui automaticamente.",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "pageLabel": "Página {page}",
+    "allAccounts": "Todas as contas",
+    "deleteEntry": "Excluir lançamento",
+    "errors": {
+      "generic": "Não foi possível salvar. Tente novamente.",
+      "ACCOUNT_IN_USE": "A conta tem lançamentos: desative-a em vez de excluí-la.",
+      "CONFLICT": "Já existe uma conta com esse código ou função.",
+      "PERIOD_CLOSED": "O mês está fechado.",
+      "INVALID_ACCOUNT": "Alguma conta não existe ou está inativa.",
+      "VALIDATION_ERROR": "Revise os dados: o lançamento deve fechar (débito = crédito).",
+      "FORBIDDEN": "Você não tem permissão para esta ação."
+    },
+    "accounts": {
+      "code": "Código",
+      "name": "Nome",
+      "type": "Tipo",
+      "role": "Função automática",
+      "status": "Situação",
+      "active": "Ativa",
+      "inactive": "Inativa",
+      "none": "Nenhuma",
+      "add": "Adicionar conta",
+      "delete": "Excluir",
+      "activate": "Ativar",
+      "deactivate": "Desativar",
+      "seedTitle": "Carregar modelo",
+      "seedButton": "Carregar",
+      "seedHint": "Adiciona as contas do modelo que faltam; não altera as existentes.",
+      "emptyTitle": "Sem plano de contas",
+      "emptyDesc": "Carregue um modelo ou adicione contas manualmente.",
+      "types": {
+        "asset": "Ativo",
+        "liability": "Passivo",
+        "equity": "Patrimônio",
+        "income": "Receita",
+        "expense": "Despesa"
+      },
+      "roles": {
+        "cash": "Caixa",
+        "bank": "Banco",
+        "income": "Receita de aluguel",
+        "expense": "Despesas"
+      },
+      "templates": {
+        "pcge": "PCGE (Peru)",
+        "cl": "Plano de contas Chile"
+      }
+    },
+    "manual": {
+      "title": "Lançamento manual",
+      "date": "Data",
+      "description": "Histórico",
+      "currency": "Moeda",
+      "account": "Conta",
+      "debit": "Débito",
+      "credit": "Crédito",
+      "addLine": "Adicionar linha",
+      "removeLine": "Remover linha",
+      "submit": "Registrar lançamento",
+      "difference": "Diferença: {amount}"
+    }
   }
 }
