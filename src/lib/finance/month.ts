@@ -9,8 +9,10 @@ export function shiftMonth(month: string, delta: number) {
 
 export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** 'YYYY-MM' of `now` in UTC, the Worker runtime's calendar (same as `isCurrentMonth`). */
-export const currentMonth = (now: Date) => now.toISOString().slice(0, 7);
+const LIMA_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+/** 'YYYY-MM' of `now` on the Lima calendar (UTC-5), where the landlords live. */
+export const currentMonth = (now: Date) => LIMA_DATE.format(now).slice(0, 7);
 
 /** Half-open 'YYYY-MM-DD' range [start, end) covering `month`, for TEXT date columns. */
 export function monthBounds(month: string) {

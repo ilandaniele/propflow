@@ -2,9 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { currentMonth, monthBounds, MONTH_PATTERN, shiftMonth } from '@/lib/finance/month';
 
 describe('month helpers', () => {
-  it('names the current month in UTC, not local time', () => {
-    expect(currentMonth(new Date('2026-12-01T00:30:00Z'))).toBe('2026-12');
-    expect(currentMonth(new Date('2026-11-30T23:59:59Z'))).toBe('2026-11');
+  it('names the current month on the Lima calendar (UTC-5)', () => {
+    expect(currentMonth(new Date('2026-12-01T04:59:59Z'))).toBe('2026-11');
+    expect(currentMonth(new Date('2026-12-01T05:00:00Z'))).toBe('2026-12');
+    expect(currentMonth(new Date('2027-01-01T03:00:00Z'))).toBe('2026-12');
   });
 
   it('returns half-open date bounds, rolling over the year', () => {
