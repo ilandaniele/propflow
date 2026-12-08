@@ -87,6 +87,7 @@ describe('sql-smoke harness (local D1)', () => {
       '0056_concierge',
       '0057_audit_log',
       '0058_team_members',
+      '0059_assemblies',
     ]);
   });
 
