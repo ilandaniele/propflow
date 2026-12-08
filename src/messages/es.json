@@ -150,7 +150,8 @@
     "payables": "Cuentas por pagar",
     "averageRent": "Renta media",
     "managerPerformance": "Rendimiento de gestores",
-    "customFields": "Campos personalizados"
+    "customFields": "Campos personalizados",
+    "maintenance": "Mantenimiento"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1076,7 +1077,8 @@
       "colActions": "Acciones",
       "floor": "Piso",
       "view": "Ver"
-    }
+    },
+    "maintenanceTab": "Mantenimiento"
   },
   "landing": {
     "nav": {
@@ -1300,7 +1302,20 @@
     "mcpConfigHint": "Ejemplo de configuración para clientes que aceptan encabezados (Claude Code, Cursor, VS Code). Reemplaza la clave por la tuya."
   },
   "adminImport": {
-    "months": ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
+    "months": [
+      "Enero",
+      "Febrero",
+      "Marzo",
+      "Abril",
+      "Mayo",
+      "Junio",
+      "Julio",
+      "Agosto",
+      "Septiembre",
+      "Octubre",
+      "Noviembre",
+      "Diciembre"
+    ],
     "accountMapping": {
       "addTitle": "Agregar mapeo de cuenta",
       "addSubtitle": "Vincula un codigo de cuenta externo con una categoria interna del plan de cuentas.",
@@ -4299,6 +4314,72 @@
       "MISSING_COLUMNS": "Faltan columnas: {columns}. Usá la plantilla.",
       "RATE_LIMITED": "Demasiados intentos. Esperá un minuto.",
       "GENERIC": "No se pudo procesar el archivo. Intentá de nuevo."
+    }
+  },
+  "maintenance": {
+    "title": "Mantenimiento",
+    "subtitle": "Solicitudes correctivas y órdenes preventivas por unidad o área común.",
+    "newRequest": "Nueva solicitud",
+    "back": "← Volver a mantenimiento",
+    "viewAll": "Ver todo",
+    "generate": "Generar órdenes preventivas",
+    "generated": "{count, plural, =0 {No hay órdenes vencidas} one {Se creó # orden} other {Se crearon # órdenes}}",
+    "planLink": "Plan preventivo",
+    "statsLink": "Estadísticas",
+    "emptyTitle": "Sin solicitudes de mantenimiento",
+    "emptyDesc": "Crea una solicitud o genera las órdenes de tu plan preventivo.",
+    "filters": {
+      "label": "Filtros",
+      "all": "Todos los estados",
+      "allKinds": "Todos los tipos"
+    },
+    "kinds": {
+      "preventive": "Preventivo",
+      "corrective": "Correctivo"
+    },
+    "status": {
+      "pending": "Abierto",
+      "in_progress": "En curso",
+      "solved": "Resuelto"
+    },
+    "moves": {
+      "pending_in_progress": "Iniciar",
+      "pending_solved": "Resolver",
+      "in_progress_pending": "Pausar",
+      "in_progress_solved": "Resolver",
+      "solved_in_progress": "Reabrir"
+    },
+    "col": {
+      "request": "Solicitud",
+      "location": "Ubicación",
+      "assignee": "Responsable",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "indicators": {
+      "open": "Abiertas",
+      "inProgress": "En curso",
+      "preventiveOverdue": "Preventivas vencidas",
+      "resolvedLast30": "Resueltas (30 días)"
+    },
+    "commonArea": "Áreas comunes · {property}",
+    "dueOn": "Vence {date}",
+    "withPhoto": "Con foto",
+    "unassigned": "Sin asignar",
+    "unitEmpty": "Esta unidad no tiene historial de mantenimiento.",
+    "form": {
+      "title": "Título",
+      "description": "Descripción",
+      "location": "Ubicación",
+      "locationPlaceholder": "Elige una unidad o área común",
+      "commonAreas": "Áreas comunes",
+      "category": "Categoría",
+      "priority": "Prioridad",
+      "assignee": "Responsable",
+      "unassigned": "Sin asignar",
+      "photo": "Foto",
+      "photoHint": "PNG, JPG o WebP, máximo 5 MB.",
+      "submit": "Crear solicitud"
     }
   }
 }
