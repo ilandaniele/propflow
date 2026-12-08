@@ -32,6 +32,7 @@ import { provisionOrgAndProfile, getExistingProfile, attemptAutoLink, attachToPr
 import { isAllowlistedAdmin } from './admin-allowlist';
 import { shouldUseSecureAuthCookies } from './secure-cookies';
 import { log } from '@/lib/log';
+import { toPublicSession } from './public-session';
 
 export const authConfig: NextAuthConfig = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -103,7 +104,7 @@ export const authConfig: NextAuthConfig = {
       // Ensure id is always set
       session.user.id = user.id;
 
-      return session;
+      return toPublicSession(session);
     },
   },
 
