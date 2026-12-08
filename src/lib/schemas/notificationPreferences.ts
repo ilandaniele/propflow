@@ -7,4 +7,5 @@ export const EmailPreferencesFormSchema = z.object({
   lease_renewal: checkbox,
   payment_due:   checkbox,
   announcements: checkbox,
+  packages:      checkbox,
 });

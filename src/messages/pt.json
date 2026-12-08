@@ -152,7 +152,8 @@
     "averageRent": "Aluguel médio",
     "managerPerformance": "Desempenho dos gestores",
     "customFields": "Campos personalizados",
-    "maintenance": "Manutenção"
+    "maintenance": "Manutenção",
+    "concierge": "Portaria"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -4177,7 +4178,9 @@
     "alwaysSent": "E-mails essenciais são sempre enviados: convites para o portal e solicitações de assinatura de contrato. Você continuará vendo os avisos nas notificações do portal.",
     "save": "Salvar",
     "saved": "Preferências salvas",
-    "error": "Não foi possível salvar suas preferências. Tente novamente."
+    "error": "Não foi possível salvar suas preferências. Tente novamente.",
+    "packages": "Encomendas",
+    "packagesHint": "Aviso quando a portaria recebe uma encomenda para sua unidade."
   },
   "payables": {
     "title": "Contas a pagar",
@@ -4357,7 +4360,8 @@
     },
     "yes": "Sim",
     "no": "Não",
-    "formSection": "Campos personalizados"
+    "formSection": "Campos personalizados",
+    "remove": "Excluir"
   },
   "bulkImport": {
     "downloadTemplate": "Baixar modelo",
@@ -4468,5 +4472,81 @@
       "photoHint": "PNG, JPG ou WebP, até 5 MB.",
       "submit": "Criar solicitação"
     }
+  },
+  "packageNotification": {
+    "inboxTitle": "Você tem uma encomenda na portaria",
+    "inboxBody": "Chegou um pacote de {carrier} para {unit}.",
+    "subject": "Você tem uma encomenda na portaria",
+    "greeting": "Olá {name},",
+    "body": "A portaria recebeu uma encomenda de {carrier} para {unit}. Você pode retirá-la quando quiser.",
+    "cta": "Ver minhas encomendas"
+  },
+  "concierge": {
+    "title": "Portaria",
+    "openLogbook": "Livro de turnos",
+    "registerTitle": "Registrar encomenda",
+    "unitLabel": "Unidade",
+    "unitPlaceholder": "Escolha a unidade",
+    "carrierLabel": "Transportadora ou remetente",
+    "carrierPlaceholder": "Ex. Olva Courier",
+    "descriptionLabel": "Descrição",
+    "photoLabel": "Foto",
+    "registerSubmit": "Registrar e avisar",
+    "registered": "Encomenda registrada. Avisamos o morador.",
+    "saving": "Salvando…",
+    "pendingTitle": "Para retirar ({count})",
+    "pendingEmptyTitle": "Nenhuma encomenda para retirar",
+    "pendingEmptyDesc": "As encomendas registradas aparecem aqui até serem retiradas.",
+    "colUnit": "Unidade",
+    "colCarrier": "Transportadora",
+    "colReceived": "Recebida",
+    "colWaiting": "Espera",
+    "colPhoto": "Foto",
+    "colPickup": "Entrega",
+    "colPickedUpAt": "Retirada",
+    "colPickedUpBy": "Retirou",
+    "daysWaiting": "{days, plural, =0 {Hoje} one {# dia} other {# dias}}",
+    "viewPhoto": "Ver foto",
+    "pickedUpByLabel": "Quem retira",
+    "pickupSubmit": "Marcar retirada",
+    "recentPickupsTitle": "Últimas entregas",
+    "recentPickupsEmpty": "Nenhuma encomenda foi retirada ainda.",
+    "logbookTitle": "Livro da portaria",
+    "backToPackages": "Voltar às encomendas",
+    "newLogEntry": "Nova anotação",
+    "shiftLabel": "Turno",
+    "shift": {
+      "morning": "Manhã",
+      "afternoon": "Tarde",
+      "night": "Noite"
+    },
+    "dateLabel": "Data",
+    "propertyLabel": "Propriedade",
+    "allProperties": "Todas as propriedades",
+    "bodyLabel": "Anotação",
+    "bodyPlaceholder": "O que aconteceu no turno",
+    "attachmentLabel": "Anexo",
+    "attachmentHint": "Imagem ou PDF, até 5 MB.",
+    "logSubmit": "Salvar anotação",
+    "logSaved": "Anotação salva.",
+    "filterLabel": "Filtrar livro",
+    "filterFrom": "De",
+    "filterTo": "Até",
+    "allShifts": "Todos os turnos",
+    "applyFilter": "Filtrar",
+    "clearFilter": "Limpar filtro",
+    "logEmptyTitle": "O livro está vazio",
+    "logEmptyDesc": "As anotações de cada turno aparecem aqui.",
+    "logNoMatchTitle": "Sem anotações nesse período",
+    "logNoMatchDesc": "Tente outras datas ou outro turno.",
+    "attachmentLink": "Anexo: {name}",
+    "portalTitle": "Encomendas",
+    "portalNoUnit": "Você não tem uma unidade com contrato ativo.",
+    "portalPending": "Para retirar",
+    "portalPendingEmpty": "Você não tem encomendas esperando na portaria.",
+    "portalCollected": "Retiradas",
+    "portalCollectedEmpty": "Você ainda não retirou encomendas.",
+    "receivedOn": "Recebida em {date}",
+    "collectedOn": "Retirada em {date} por {name}"
   }
 }

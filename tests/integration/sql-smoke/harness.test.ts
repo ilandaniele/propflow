@@ -84,6 +84,7 @@ describe('sql-smoke harness (local D1)', () => {
       '0053_late_fees',
       '0054_amenity_booking_charges',
       '0055_custom_fields_archive_list',
+      '0056_concierge',
     ]);
   });
 

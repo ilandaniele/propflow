@@ -27,7 +27,7 @@ export function isStaffRole(value: unknown): value is StaffRole {
 }
 
 const FINANCE_NAV = ['/dashboard/finance', '/dashboard/finance/utilities'];
-const OPERATIONS_NAV = ['/dashboard/incidents', '/dashboard/maintenance'];
+const OPERATIONS_NAV = ['/dashboard/incidents', '/dashboard/maintenance', '/dashboard/concierge'];
 
 /** Sidebar links a restricted staff role may see; null means every link. */
 export function navHrefsFor(role: StaffRole | null): string[] | null {

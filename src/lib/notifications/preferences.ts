@@ -7,6 +7,7 @@ const COLUMN_BY_CATEGORY = {
   lease_renewal: notificationPreferences.leaseRenewalEmail,
   payment_due:   notificationPreferences.paymentDueEmail,
   announcements: notificationPreferences.announcementsEmail,
+  packages:      notificationPreferences.packagesEmail,
 } as const;
 
 /** Profile ids in the org that opted out of `category`. One query per org and category, no IN list. */
@@ -29,6 +30,7 @@ export async function getEmailPreferences(orgId: string, profileId: string): Pro
       lease_renewal: notificationPreferences.leaseRenewalEmail,
       payment_due:   notificationPreferences.paymentDueEmail,
       announcements: notificationPreferences.announcementsEmail,
+      packages:      notificationPreferences.packagesEmail,
     })
     .from(notificationPreferences)
     .where(and(eq(notificationPreferences.profileId, profileId), eq(notificationPreferences.orgId, orgId)))
@@ -52,6 +54,7 @@ export async function saveEmailPreferences(orgId: string, profileId: string, pre
           leaseRenewalEmail: sql<boolean>`${prefs.lease_renewal ? 1 : 0}`.as('lease_renewal_email'),
           paymentDueEmail:   sql<boolean>`${prefs.payment_due ? 1 : 0}`.as('payment_due_email'),
           announcementsEmail: sql<boolean>`${prefs.announcements ? 1 : 0}`.as('announcements_email'),
+          packagesEmail:     sql<boolean>`${prefs.packages ? 1 : 0}`.as('packages_email'),
           updatedAt:         sql<Date>`${now.getTime()}`.as('updated_at'),
         })
         .from(profiles)
@@ -63,6 +66,7 @@ export async function saveEmailPreferences(orgId: string, profileId: string, pre
         leaseRenewalEmail: prefs.lease_renewal,
         paymentDueEmail: prefs.payment_due,
         announcementsEmail: prefs.announcements,
+        packagesEmail: prefs.packages,
         updatedAt: now,
       },
       setWhere: eq(notificationPreferences.orgId, orgId),

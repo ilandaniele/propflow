@@ -152,7 +152,8 @@
     "averageRent": "Average rent",
     "managerPerformance": "Manager performance",
     "customFields": "Custom fields",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "concierge": "Concierge"
   },
   "tenants": {
     "title": "Tenants",
@@ -4177,7 +4178,9 @@
     "alwaysSent": "Essential emails are always sent: portal invitations and contract signature requests. You will still see notices in your portal notifications.",
     "save": "Save",
     "saved": "Preferences saved",
-    "error": "Your preferences could not be saved. Please try again."
+    "error": "Your preferences could not be saved. Please try again.",
+    "packages": "Packages",
+    "packagesHint": "Notice when the concierge receives a package for your unit."
   },
   "payables": {
     "title": "Accounts payable",
@@ -4357,7 +4360,8 @@
     },
     "yes": "Yes",
     "no": "No",
-    "formSection": "Custom fields"
+    "formSection": "Custom fields",
+    "remove": "Delete"
   },
   "bulkImport": {
     "downloadTemplate": "Download template",
@@ -4468,5 +4472,81 @@
       "photoHint": "PNG, JPG or WebP, up to 5 MB.",
       "submit": "Create request"
     }
+  },
+  "packageNotification": {
+    "inboxTitle": "You have a package at the concierge",
+    "inboxBody": "A package from {carrier} arrived for {unit}.",
+    "subject": "You have a package at the concierge",
+    "greeting": "Hi {name},",
+    "body": "The concierge received a package from {carrier} for {unit}. You can pick it up anytime.",
+    "cta": "View my packages"
+  },
+  "concierge": {
+    "title": "Concierge",
+    "openLogbook": "Shift logbook",
+    "registerTitle": "Register package",
+    "unitLabel": "Unit",
+    "unitPlaceholder": "Choose the unit",
+    "carrierLabel": "Carrier or sender",
+    "carrierPlaceholder": "e.g. Olva Courier",
+    "descriptionLabel": "Description",
+    "photoLabel": "Photo",
+    "registerSubmit": "Register and notify",
+    "registered": "Package registered. The resident was notified.",
+    "saving": "Saving…",
+    "pendingTitle": "Awaiting pickup ({count})",
+    "pendingEmptyTitle": "No packages awaiting pickup",
+    "pendingEmptyDesc": "Packages you register show up here until they are picked up.",
+    "colUnit": "Unit",
+    "colCarrier": "Carrier",
+    "colReceived": "Received",
+    "colWaiting": "Waiting",
+    "colPhoto": "Photo",
+    "colPickup": "Pickup",
+    "colPickedUpAt": "Picked up",
+    "colPickedUpBy": "Picked up by",
+    "daysWaiting": "{days, plural, =0 {Today} one {# day} other {# days}}",
+    "viewPhoto": "View photo",
+    "pickedUpByLabel": "Picked up by",
+    "pickupSubmit": "Mark picked up",
+    "recentPickupsTitle": "Recent pickups",
+    "recentPickupsEmpty": "No packages have been picked up yet.",
+    "logbookTitle": "Concierge logbook",
+    "backToPackages": "Back to packages",
+    "newLogEntry": "New entry",
+    "shiftLabel": "Shift",
+    "shift": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "night": "Night"
+    },
+    "dateLabel": "Date",
+    "propertyLabel": "Property",
+    "allProperties": "All properties",
+    "bodyLabel": "Entry",
+    "bodyPlaceholder": "What happened during the shift",
+    "attachmentLabel": "Attachment",
+    "attachmentHint": "Image or PDF, up to 5 MB.",
+    "logSubmit": "Save entry",
+    "logSaved": "Entry saved.",
+    "filterLabel": "Filter logbook",
+    "filterFrom": "From",
+    "filterTo": "To",
+    "allShifts": "All shifts",
+    "applyFilter": "Filter",
+    "clearFilter": "Clear filter",
+    "logEmptyTitle": "The logbook is empty",
+    "logEmptyDesc": "Entries for each shift show up here.",
+    "logNoMatchTitle": "No entries in that range",
+    "logNoMatchDesc": "Try other dates or another shift.",
+    "attachmentLink": "Attachment: {name}",
+    "portalTitle": "Packages",
+    "portalNoUnit": "You do not have a unit with an active lease.",
+    "portalPending": "Awaiting pickup",
+    "portalPendingEmpty": "You have no packages waiting at the concierge.",
+    "portalCollected": "Picked up",
+    "portalCollectedEmpty": "You have not picked up any packages yet.",
+    "receivedOn": "Received {date}",
+    "collectedOn": "Picked up {date} by {name}"
   }
 }
