@@ -7,7 +7,7 @@ const PAYLOAD_LEN = UUID_LEN + ISSUED_LEN;
 const MAC_LEN = 16;
 const MINUTE_MS = 60_000;
 
-export const ACCESS_TOKEN_TTL_MS = 60 * MINUTE_MS;
+export const ACCESS_TOKEN_TTL_MS = 5 * MINUTE_MS;
 
 export type DecodedAccessToken =
   | { ok: true; contractId: string }

@@ -17,7 +17,7 @@ Estado: el QR de acceso está implementado como MVP. El resto es investigación;
 ### Diseño del QR (MVP de PF-MEJ-15)
 
 - **Código**: `pfa1_` + base64url(id de contrato, minuto de emisión, HMAC-SHA256 truncado a 128 bits). La firma usa `AUTH_SECRET` e incluye el `org_id`, así que un código de otra organización no valida. No se guarda nada en la base; no se puede adivinar sin el secreto.
-- **Vigencia corta**: cada código vence a los 60 minutos y la página del residente se refresca sola cada 15. Una captura de pantalla compartida deja de servir en una hora.
+- **Vigencia corta**: cada código vence a los 5 minutos y la página del residente se refresca sola cada ~75 segundos. Una captura de pantalla compartida deja de servir enseguida.
 - **Revocación automática**: al escanear se consulta el contrato. Solo pasa si `status = 'active'`, `start_date <= hoy` y `end_date` es nulo o `>= hoy` (hora de Lima). Si el contrato termina o se rescinde, el QR deja de valer sin hacer nada más.
 - **Escaneo**: el QR contiene la URL `/dashboard/concierge/access?code=…`. El conserje lo escanea con la cámara del teléfono (abre la página con el código precargado) o con un lector USB que "teclea" el texto. Después confirma con un botón; abrir la URL no registra nada por sí solo.
 - **Permisos**: verificar requiere `requireStaff('operations', 'write')` (administrador completo o rol operaciones). Ver el registro requiere lectura de operaciones. El residente solo ve su propio QR y sus ingresos.
