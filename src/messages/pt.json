@@ -408,7 +408,22 @@
       "methodOther": "Outro",
       "monthlyTrend": "Cobranças Mensais"
     },
-    "analytics": "Análise"
+    "analytics": "Análise",
+    "createPayment": {
+      "contractLabel": "Contrato",
+      "selectContract": "Selecionar contrato",
+      "proofLabel": "Comprovante (opcional)",
+      "cancel": "Cancelar",
+      "creating": "Salvando…"
+    },
+    "bulk": {
+      "selectAllPending": "Selecionar todos os pagamentos pendentes",
+      "selectRow": "Selecionar pagamento",
+      "selected": "{count} selecionados",
+      "approveSelected": "Aprovar selecionados",
+      "approving": "Aprovando…",
+      "clear": "Limpar"
+    }
   },
   "contractDetail": {
     "back": "Contratos",
