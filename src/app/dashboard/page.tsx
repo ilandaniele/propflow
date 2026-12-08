@@ -1,42 +1,70 @@
 import type { Metadata } from 'next';
-import { getProfile, requireAdmin, staffRoleOf } from '@/lib/auth/guards';
-import { homePathFor } from '@/lib/auth/permissions';
+import { requireUser } from '@/lib/auth/guards';
+import { canAccess } from '@/lib/auth/permissions';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
-import {
-  computeOccupancyRate,
-  computeOccupancy,
-  computePastDueBalance,
-  computeTrueNetProfit,
-} from '@/lib/finance/kpis';
+import { computeOccupancyRate } from '@/lib/finance/kpis';
 import { EmptyState } from '@/components/ui/EmptyState';
 import Link from 'next/link';
 import { entityLabel } from '@/lib/dashboard/health';
 import { getDashboardKpis } from '@/lib/dashboard/queries';
-import { rentCollectedDetailHref, resolveRentCollectedFilter } from '@/lib/dashboard/rent-collected';
-import { RentCollectedFilterForm } from '@/components/finance/RentCollectedFilterForm';
-import { RentCollectedByUnit } from '@/components/finance/RentCollectedByUnit';
+import { resolveRentCollectedFilter } from '@/lib/dashboard/rent-collected';
 import { ExpiringDocumentsBanner } from '@/components/document-expirations/ExpiringDocumentsBanner';
 import { maintenanceIndicators } from '@/lib/maintenance/queries';
 import { MaintenanceDashboardSection } from '@/components/maintenance/MaintenanceDashboardSection';
+import { FinanceIndicatorsSection } from '@/components/dashboard/FinanceIndicatorsSection';
+import { KpiCard } from '@/components/dashboard/KpiCard';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const staffRole = staffRoleOf(await getProfile());
-  if (staffRole) redirect(homePathFor(staffRole));
+type SearchParams = Record<string, string | string[] | undefined>;
 
+async function loadFinance(orgId: string, params: SearchParams, now: Date) {
+  const { filter, properties, showUnits } = await resolveRentCollectedFilter(orgId, params, now);
+  const kpis = await getDashboardKpis(orgId, now, filter);
+  return { filter, properties, showUnits, kpis };
+}
+
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   let ctx;
-  try { ctx = await requireAdmin(); } catch { redirect('/login'); }
+  try { ctx = await requireUser(); } catch { redirect('/login'); }
+  if (ctx.role !== 'admin') redirect('/login');
 
-  const t = await getTranslations('adminDashboard');
+  const isFullAdmin = ctx.staffRole === null;
+  const showFinance = canAccess(ctx.staffRole, 'finance', 'read');
+  const showMaintenance = canAccess(ctx.staffRole, 'operations', 'read');
+  const now = new Date();
 
-  const { filter: rentFilter, properties, showUnits } = await resolveRentCollectedFilter(ctx.orgId, await searchParams);
-  const [kpis, maintenance] = await Promise.all([
-    getDashboardKpis(ctx.orgId, new Date(), rentFilter),
-    maintenanceIndicators(ctx.orgId, new Date()),
+  const [t, params] = await Promise.all([getTranslations('adminDashboard'), searchParams]);
+  const [finance, maintenance] = await Promise.all([
+    showFinance ? loadFinance(ctx.orgId, params, now) : null,
+    showMaintenance ? maintenanceIndicators(ctx.orgId, now) : null,
   ]);
+
+  if (!finance) {
+    return (
+      <div className="space-y-6 max-w-5xl">
+        <DashboardHeader title={t('title')} subtitle={t('subtitle')} />
+        {maintenance && <MaintenanceDashboardSection indicators={maintenance} />}
+      </div>
+    );
+  }
+
+  const { kpis, filter: rentFilter, properties, showUnits } = finance;
+  const financeSection = (
+    <FinanceIndicatorsSection orgId={ctx.orgId} kpis={kpis} filter={rentFilter} properties={properties} showUnits={showUnits} linkAdminPages={isFullAdmin} />
+  );
+
+  if (!isFullAdmin) {
+    return (
+      <div className="space-y-6 max-w-5xl">
+        <DashboardHeader title={t('title')} subtitle={t('subtitle')} />
+        {financeSection}
+        {maintenance && <MaintenanceDashboardSection indicators={maintenance} />}
+      </div>
+    );
+  }
 
   // Entity health — derived from counts
   type EntityName = 'tenants' | 'properties' | 'payments' | 'contracts';
@@ -52,14 +80,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         .map(([entity]) => ({ entity, count: 0, error: null }))
     : [];
 
-  // Operational KPIs
-  const { totalUnits, occupiedUnits, rentCollected, overdueCount, avgFeedback, pendingStatements } = kpis;
+  const { totalUnits, occupiedUnits, avgFeedback, pendingStatements } = kpis;
   const occupancyRate = computeOccupancyRate(occupiedUnits, totalUnits);
-
-  // Financial KPIs
-  const pastDueKpi = computePastDueBalance([kpis.pastDue]);
-  const netProfitKpi = computeTrueNetProfit(kpis.mtdIncome, kpis.mtdExpenses);
-  const occupancyKpi = computeOccupancy(occupiedUnits, totalUnits);
 
   const totalAdditionalCharges = kpis.additionalChargesTotal;
   const contractTypeData = kpis.contractTypes;
@@ -69,10 +91,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{t('title')}</h1>
-        <p className="text-sm text-slate-500 mt-1">{t('subtitle')}</p>
-      </div>
+      <DashboardHeader title={t('title')} subtitle={t('subtitle')} />
 
       {/* Diagnostic banner */}
       {unhealthyEntities.length > 0 && (
@@ -87,8 +106,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       <ExpiringDocumentsBanner orgId={ctx.orgId} />
-
-      {hasData && <MaintenanceDashboardSection indicators={maintenance} />}
 
       {!hasData ? (
         <Card>
@@ -105,36 +122,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       ) : (
         <>
-          <RentCollectedFilterForm filter={rentFilter} properties={properties} keepDetail={showUnits} />
+          {financeSection}
+          {maintenance && <MaintenanceDashboardSection indicators={maintenance} />}
 
-          {/* Row 1 — Operational KPIs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <section aria-labelledby="general-indicators" className="space-y-3">
+            <h2 id="general-indicators" className="text-sm font-semibold text-slate-700">{t('sections.general')}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <KpiCard title={t('kpis.occupancy')} value={`${occupancyRate}%`} sub={t('kpis.occupancySub', { occupied: occupiedUnits, total: totalUnits })} color="text-green-600"
               icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>}
-            />
-            <KpiCard title={t('kpis.rentCollected')} value={`S/ ${rentCollected.toLocaleString('es-PE', { minimumFractionDigits: 2 })}`} sub={t('kpis.rentCollectedSub', { month: rentFilter.month })} color="text-brand-600"
-              href={rentCollectedDetailHref(rentFilter)}
-              icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>}
             />
             <KpiCard title={t('kpis.openIncidents')} value={String(kpis.openIncidents)} sub={t('kpis.openIncidentsSub')} color={kpis.openIncidents > 0 ? 'text-amber-600' : 'text-slate-600'}
               icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/></svg>}
             />
-            <KpiCard title={t('kpis.overdueTenants')} value={String(overdueCount)} sub={t('kpis.overdueTenantsSubSingle')} color={overdueCount > 0 ? 'text-red-600' : 'text-slate-600'}
-              icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>}
-            />
-          </div>
-
-          {showUnits && <RentCollectedByUnit orgId={ctx.orgId} filter={rentFilter} />}
-
-          {/* Row 2 — Financial KPIs */}
-          <div>
-            <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">{t('kpis.financialTitle')}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <FinKpiCard title={t('kpis.trueNetProfit')} value={netProfitKpi.formatted} rawValue={netProfitKpi.value} sub={t('kpis.trueNetProfitSub')} positiveIsGood />
-              <FinKpiCard title={t('kpis.pastDueBalance')} value={pastDueKpi.formatted} rawValue={pastDueKpi.value} sub={t('kpis.pastDueBalanceSub')} positiveIsGood={false} />
-              <FinKpiCard title={t('kpis.occupancyFinancial')} value={occupancyKpi.formatted} rawValue={occupancyKpi.value} sub={t('kpis.occupancyFinancialSub', { occupied: occupiedUnits, total: totalUnits })} positiveIsGood />
             </div>
-          </div>
+          </section>
 
           {/* Row 4 — Contract Analytics */}
           <div>
@@ -203,35 +204,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   );
 }
 
-function KpiCard({ title, value, sub, color, icon, href }: {
-  title: string; value: string; sub: string; color: string; icon: React.ReactNode; href?: string;
-}) {
-  const card = (
-    <Card className={href ? 'h-full transition-shadow group-hover:shadow-md' : ''}>
-      <div className="flex items-start justify-between mb-3">
-        <div className={`p-2 rounded-lg bg-slate-50 ${color}`}>{icon}</div>
-      </div>
-      <p className={`text-2xl font-bold ${color} mb-0.5`}>{value}</p>
-      <p className="text-xs font-medium text-slate-700 mb-0.5">{title}</p>
-      <p className="text-xs text-slate-400">{sub}</p>
-    </Card>
-  );
-  return href ? <Link href={href} className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-brand-600">{card}</Link> : card;
-}
-
-function FinKpiCard({ title, value, rawValue, sub, positiveIsGood }: {
-  title: string; value: string; rawValue: number; sub: string; positiveIsGood: boolean;
-}) {
-  const valueColor =
-    rawValue > 0 && positiveIsGood ? 'text-green-700'
-    : rawValue < 0 || (!positiveIsGood && rawValue > 0) ? 'text-red-600'
-    : 'text-slate-700';
+function DashboardHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <article className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">{title}</p>
-      <p className={`text-2xl font-bold mb-1 ${valueColor}`}>{value}</p>
-      <p className="text-xs text-slate-400">{sub}</p>
-    </article>
+    <div>
+      <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+      <p className="text-sm text-slate-500 mt-1">{subtitle}</p>
+    </div>
   );
 }
 

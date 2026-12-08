@@ -1828,9 +1828,6 @@
       "rentCollectedSub": "Approved in {month} · by unit",
       "openIncidents": "Open Incidents",
       "openIncidentsSub": "Not yet solved",
-      "overdueTenants": "Overdue Tenants",
-      "overdueTenantsSubSingle": "Negative balance + past due",
-      "financialTitle": "Financial KPIs (MTD)",
       "additionalChargesTitle": "Additional Billing",
       "totalAdditionalCharges": "Additional Charges",
       "totalAdditionalChargesSub": "This year",
@@ -1840,10 +1837,10 @@
       "avgFeedbackSub": "Tenant satisfaction",
       "trueNetProfit": "True Net Profit",
       "trueNetProfitSub": "Income − expenses (MTD)",
-      "pastDueBalance": "Past Due Balance",
-      "pastDueBalanceSub": "Total overdue across all tenants",
-      "occupancyFinancial": "Occupancy",
-      "occupancyFinancialSub": "{occupied} of {total} units"
+      "delinquency": "Delinquency",
+      "delinquencySub": "{count} overdue tenants · {amount}",
+      "pendingApproval": "Payments to approve",
+      "pendingApprovalSub": "{amount} under review"
     },
     "quickActions": {
       "title": "Quick Actions",
@@ -1857,6 +1854,10 @@
       "statementsSub": "Review monthly billing statements",
       "feedback": "Tenant Feedback",
       "feedbackSub": "View tenant satisfaction ratings"
+    },
+    "sections": {
+      "finance": "Finance",
+      "general": "General"
     }
   },
   "rentCollected": {
@@ -4451,7 +4452,9 @@
       "open": "Open",
       "inProgress": "In progress",
       "preventiveOverdue": "Overdue preventive",
-      "resolvedLast30": "Resolved (30 days)"
+      "resolvedLast30": "Resolved (30 days)",
+      "avgResolution": "Avg. resolution (30 days)",
+      "days": "{days} days"
     },
     "commonArea": "Common areas · {property}",
     "dueOn": "Due {date}",
