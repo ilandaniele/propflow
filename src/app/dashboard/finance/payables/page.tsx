@@ -7,7 +7,8 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
 import { expenseCategories, properties } from '@/lib/db/schema';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card } from '@/components/ui/Card';
+import { FormDialog } from '@/components/ui/FormDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PayableFiltersSchema } from '@/lib/schemas/payables';
 import { listPayables, payablesSummary, PAYABLES_PAGE_SIZE } from '@/lib/finance/payables/queries';
@@ -61,7 +62,12 @@ export default async function PayablesPage({
     <div className="max-w-6xl space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-slate-900">{t('title')}</h1>
-        <Link href="/dashboard/finance" className="text-sm text-brand-600 hover:underline">{t('back')}</Link>
+        <div className="flex items-center gap-3">
+          <Link href="/dashboard/finance" className="text-sm text-brand-600 hover:underline">{t('back')}</Link>
+          <FormDialog title={t('form.title')}>
+            <CreatePayableForm properties={propertyOptions} categories={categoryOptions} today={today} />
+          </FormDialog>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -74,11 +80,6 @@ export default async function PayablesPage({
           <p className="mt-1 text-2xl font-semibold text-red-600" data-testid="payables-total-overdue">{formatSolesCents(summary.overdueCents)}</p>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader><CardTitle>{t('form.title')}</CardTitle></CardHeader>
-        <CreatePayableForm properties={propertyOptions} categories={categoryOptions} today={today} />
-      </Card>
 
       <form method="get" className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">

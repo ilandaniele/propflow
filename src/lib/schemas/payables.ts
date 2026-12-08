@@ -4,17 +4,17 @@ import { PAYABLE_STATUSES } from '@/lib/finance/payables/status';
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_AMOUNT = 99_999_999;
 
-const isoDate = z.string().regex(DATE);
+export const isoDate = z.string().regex(DATE);
 
-const money = z.coerce.number().positive().max(MAX_AMOUNT).refine(
+export const money = z.coerce.number().positive().max(MAX_AMOUNT).refine(
   (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6,
   { message: 'At most two decimals' },
 );
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((value) => value || undefined);
 
-const optionalId = z.union([z.literal(''), z.string().guid()]).optional().transform((value) => value || undefined);
+export const optionalId = z.union([z.literal(''), z.string().guid()]).optional().transform((value) => value || undefined);
 
 export const CreatePayableSchema = z.object({
   property_id: optionalId,

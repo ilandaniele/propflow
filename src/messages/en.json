@@ -2580,6 +2580,21 @@
       "byTenant": "By Tenant",
       "noDescription": "No description",
       "unknown": "Unknown"
+    },
+    "form": {
+      "title": "New additional charge",
+      "unit": "Property · Unit — Tenant",
+      "selectUnit": "Select an active contract",
+      "concept": "Concept",
+      "none": "None",
+      "description": "Description",
+      "descriptionHint": "Required if you do not pick a concept",
+      "amount": "Amount (S/)",
+      "period": "Period",
+      "dueDate": "Due date",
+      "create": "Add charge",
+      "saving": "Saving…",
+      "created": "Charge added. It now shows in the unit statement."
     }
   },
   "taxReceipts": {
@@ -3085,6 +3100,21 @@
       "hint": "Only the amount above the cap is split among the property contracts active that month.",
       "noAmount": "No amount recorded for that month.",
       "done": "{created} charge(s) created, {skipped} already existed."
+    },
+    "form": {
+      "title": "New utility payment",
+      "property": "Property",
+      "selectProperty": "Select a property",
+      "serviceType": "Service",
+      "supplyNumber": "Supply number",
+      "amount": "Amount (S/)",
+      "period": "Period",
+      "paidOn": "Payment date",
+      "tope": "Monthly limit (S/)",
+      "topeHint": "Optional. Replaces the current limit of the service.",
+      "create": "Add payment",
+      "saving": "Saving…",
+      "created": "Utility payment recorded"
     }
   },
   "responsables": {

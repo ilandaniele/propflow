@@ -2580,6 +2580,21 @@
       "byTenant": "Por Inquilino",
       "noDescription": "Sin descripción",
       "unknown": "Desconocido"
+    },
+    "form": {
+      "title": "Nuevo cargo adicional",
+      "unit": "Propiedad · Unidad — Inquilino",
+      "selectUnit": "Selecciona un contrato activo",
+      "concept": "Concepto",
+      "none": "Ninguno",
+      "description": "Descripción",
+      "descriptionHint": "Obligatoria si no eliges un concepto",
+      "amount": "Monto (S/)",
+      "period": "Período",
+      "dueDate": "Fecha de vencimiento",
+      "create": "Agregar cargo",
+      "saving": "Guardando…",
+      "created": "Cargo agregado. Ya figura en el estado de cuenta de la unidad."
     }
   },
   "taxReceipts": {
@@ -3085,6 +3100,21 @@
       "hint": "Se reparte solo el exceso sobre el tope entre los contratos de la propiedad que ocuparon ese mes.",
       "noAmount": "Ese mes no tiene monto registrado.",
       "done": "{created} cargo(s) creados, {skipped} ya existían."
+    },
+    "form": {
+      "title": "Nuevo pago de servicio",
+      "property": "Propiedad",
+      "selectProperty": "Selecciona una propiedad",
+      "serviceType": "Servicio",
+      "supplyNumber": "N.º de suministro",
+      "amount": "Monto (S/)",
+      "period": "Período",
+      "paidOn": "Fecha de pago",
+      "tope": "Tope mensual (S/)",
+      "topeHint": "Opcional. Reemplaza el tope actual del servicio.",
+      "create": "Agregar pago",
+      "saving": "Guardando…",
+      "created": "Pago de servicio registrado"
     }
   },
   "responsables": {

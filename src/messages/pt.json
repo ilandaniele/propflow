@@ -2580,6 +2580,21 @@
       "byTenant": "Por Inquilino",
       "noDescription": "Sem descrição",
       "unknown": "Desconhecido"
+    },
+    "form": {
+      "title": "Nova cobrança adicional",
+      "unit": "Imóvel · Unidade — Inquilino",
+      "selectUnit": "Selecione um contrato ativo",
+      "concept": "Conceito",
+      "none": "Nenhum",
+      "description": "Descrição",
+      "descriptionHint": "Obrigatória se você não escolher um conceito",
+      "amount": "Valor (S/)",
+      "period": "Período",
+      "dueDate": "Data de vencimento",
+      "create": "Adicionar cobrança",
+      "saving": "Salvando…",
+      "created": "Cobrança adicionada. Já aparece no extrato da unidade."
     }
   },
   "taxReceipts": {
@@ -3085,6 +3100,21 @@
       "hint": "Só o excedente sobre o teto é dividido entre os contratos do imóvel ativos naquele mês.",
       "noAmount": "Esse mês não tem valor registrado.",
       "done": "{created} cobrança(s) criadas, {skipped} já existiam."
+    },
+    "form": {
+      "title": "Novo pagamento de serviço",
+      "property": "Imóvel",
+      "selectProperty": "Selecione um imóvel",
+      "serviceType": "Serviço",
+      "supplyNumber": "N.º de fornecimento",
+      "amount": "Valor (S/)",
+      "period": "Período",
+      "paidOn": "Data de pagamento",
+      "tope": "Limite mensal (S/)",
+      "topeHint": "Opcional. Substitui o limite atual do serviço.",
+      "create": "Adicionar pagamento",
+      "saving": "Salvando…",
+      "created": "Pagamento de serviço registrado"
     }
   },
   "responsables": {
