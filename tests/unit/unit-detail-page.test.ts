@@ -97,6 +97,14 @@ vi.mock('@/components/unit-beds/UnitBedsSection', () => ({
   UnitBedsSection: () => null,
 }));
 
+vi.mock('@/lib/maintenance/queries', () => ({
+  listMaintenanceOrders: vi.fn(async () => []),
+}));
+
+vi.mock('@/components/maintenance/MaintenanceUnitHistory', () => ({
+  MaintenanceUnitHistory: () => null,
+}));
+
 vi.mock('@/components/custom-fields/CustomFieldsCard', () => ({
   CustomFieldsCard: () => null,
 }));
