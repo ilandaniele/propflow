@@ -3,12 +3,12 @@ import { z } from 'zod';
 export const DATA_IMPORT_KINDS = ['properties', 'units', 'owners'] as const;
 export type DataImportKind = (typeof DATA_IMPORT_KINDS)[number];
 
-const blankToUndefined = (value: unknown) =>
+export const blankToUndefined = (value: unknown) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
 
-const required = (max: number) => z.string().trim().min(1).max(max);
-const optional = <T extends z.ZodType>(schema: T) => z.preprocess(blankToUndefined, schema.optional());
-const optionalText = (max: number) => optional(z.string().trim().max(max));
+export const required = (max: number) => z.string().trim().min(1).max(max);
+export const optional = <T extends z.ZodType>(schema: T) => z.preprocess(blankToUndefined, schema.optional());
+export const optionalText = (max: number) => optional(z.string().trim().max(max));
 
 export const PropertyRowSchema = z.object({
   name:     required(200),

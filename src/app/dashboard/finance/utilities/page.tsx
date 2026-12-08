@@ -11,6 +11,7 @@ import { FormDialog } from '@/components/ui/FormDialog';
 import { currentMonth as limaCurrentMonth } from '@/lib/finance/month';
 import { limaToday } from '@/lib/document-expirations/status';
 import { SplitUtilityForm } from './SplitUtilityForm';
+import { BulkImportButtons } from '@/components/bulk-import/BulkImportButtons';
 import { CreateServicePaymentForm } from './CreateServicePaymentForm';
 
 export const metadata: Metadata = { title: 'Utility Payments' };
@@ -116,6 +117,7 @@ export default async function UtilitiesPage() {
           </FormDialog>
         )}
       </div>
+      {ctx.staffRole === null && <BulkImportButtons entity="service-payments" />}
 
       {/* KPI tiles — current month per service type */}
       {services.length > 0 && (

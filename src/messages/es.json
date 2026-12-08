@@ -4256,5 +4256,49 @@
       "boolean": "Sí/No",
       "select": "Lista de opciones"
     }
+  },
+  "bulkImport": {
+    "downloadTemplate": "Descargar plantilla",
+    "importCsv": "Importar CSV",
+    "title": "Importar {entity}",
+    "entities": {
+      "properties": "propiedades",
+      "units": "unidades",
+      "additional-charges": "cargos adicionales",
+      "service-payments": "pagos de servicios",
+      "payables": "cuentas por pagar"
+    },
+    "excelHint": "¿Tenés un Excel? Guardá como CSV desde Excel (Archivo › Guardar como › CSV UTF-8) y subí ese archivo.",
+    "limits": "Hasta {rows} filas y {mb} MB por archivo. Las filas que coinciden con un registro existente se actualizan.",
+    "chooseFile": "Elegir archivo CSV",
+    "validate": "Validar",
+    "previewIntro": "Revisá el resultado antes de guardar. Nada se guardó todavía.",
+    "nothingToImport": "No hay filas válidas para importar.",
+    "confirm": "Importar {count, plural, one {# fila} other {# filas}}",
+    "back": "Volver",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "doneTitle": "Importación terminada",
+    "errorsTitle": "Filas con error",
+    "row": "Fila {row}",
+    "summary": {
+      "created": "Creadas",
+      "updated": "Actualizadas",
+      "failed": "Con error"
+    },
+    "issue": {
+      "invalid": "{field}: valor inválido",
+      "not_found": "{field}: no existe en tu organización",
+      "duplicate": "{field}: repetido en el archivo"
+    },
+    "error": {
+      "MISSING_FILE": "Elegí un archivo CSV.",
+      "FILE_TOO_LARGE": "El archivo es demasiado grande.",
+      "EMPTY": "El archivo está vacío.",
+      "TOO_MANY_ROWS": "El archivo tiene demasiadas filas. Dividilo en varios archivos.",
+      "MISSING_COLUMNS": "Faltan columnas: {columns}. Usá la plantilla.",
+      "RATE_LIMITED": "Demasiados intentos. Esperá un minuto.",
+      "GENERIC": "No se pudo procesar el archivo. Intentá de nuevo."
+    }
   }
 }

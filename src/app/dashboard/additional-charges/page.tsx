@@ -9,6 +9,7 @@ import { computeChargeKpis } from '@/lib/finance/charge-kpis';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { BulkImportButtons } from '@/components/bulk-import/BulkImportButtons';
 import { CommonChargeSection } from './CommonChargeSection';
 import { FormDialog } from '@/components/ui/FormDialog';
 import { currentMonth } from '@/lib/finance/month';
@@ -70,6 +71,7 @@ export default async function AdditionalChargesPage() {
           />
         </FormDialog>
       </div>
+      <BulkImportButtons entity="additional-charges" />
 
       <CommonChargeSection orgId={ctx.orgId} />
 

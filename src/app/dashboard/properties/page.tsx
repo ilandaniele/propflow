@@ -9,6 +9,7 @@ import { eq, desc } from 'drizzle-orm';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AddPropertyButton } from './AddPropertyButton';
+import { BulkImportButtons } from '@/components/bulk-import/BulkImportButtons';
 
 export const metadata: Metadata = { title: 'Properties' };
 
@@ -71,6 +72,7 @@ export default async function PropertiesPage() {
               {t('compare')}
             </Link>
           )}
+          <BulkImportButtons entity="properties" />
           <AddPropertyButton />
         </div>
       </div>

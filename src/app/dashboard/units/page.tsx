@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { ClickableRow } from '@/components/ui/ClickableRow';
 import { computeOccupancy } from '@/lib/finance/kpis';
 import { CreateUnitForm } from './CreateUnitForm';
+import { BulkImportButtons } from '@/components/bulk-import/BulkImportButtons';
 
 export const metadata: Metadata = { title: 'Units' };
 
@@ -77,7 +78,10 @@ export default async function UnitsPage() {
           <h1 className="text-2xl font-bold text-slate-900">{t('title')}</h1>
           <p className="text-sm text-slate-500 mt-1">{units.length} total</p>
         </div>
-        <CreateUnitForm properties={propertyRows} />
+        <div className="flex items-center gap-2">
+          <BulkImportButtons entity="units" />
+          <CreateUnitForm properties={propertyRows} />
+        </div>
       </div>
 
       {totalUnits > 0 && (
