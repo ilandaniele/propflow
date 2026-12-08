@@ -4,10 +4,15 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
 import { additionalCharges, contracts, tenants } from '@/lib/db/schema';
 import { eq, desc, and } from 'drizzle-orm';
+import { loadAdditionalChargeFormOptions } from '@/lib/finance/additional-charge-options';
 import { computeChargeKpis } from '@/lib/finance/charge-kpis';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { FormDialog } from '@/components/ui/FormDialog';
+import { currentMonth } from '@/lib/finance/month';
+import { limaToday } from '@/lib/document-expirations/status';
+import { CreateAdditionalChargeForm } from './CreateAdditionalChargeForm';
 
 export const metadata: Metadata = { title: 'Additional Charges' };
 
@@ -17,7 +22,7 @@ export default async function AdditionalChargesPage() {
 
   const t = await getTranslations('additionalCharges');
 
-  const rows = await db
+  const rowsQuery = db
     .select({
       id:          additionalCharges.id,
       contractId:  additionalCharges.contractId,
@@ -35,6 +40,7 @@ export default async function AdditionalChargesPage() {
     .orderBy(desc(additionalCharges.anio), desc(additionalCharges.mes));
   // No .limit() here: the KPI totals below (total, by-concept, by-month, by-tenant)
   // must cover every charge. The table render is sliced to 200 for DOM size.
+  const [rows, formOptions] = await Promise.all([rowsQuery, loadAdditionalChargeFormOptions(ctx.orgId)]);
 
   const { totalAmount, byDescription, byMonth, byTenant } = computeChargeKpis(rows, {
     noDescription: t('kpi.noDescription'),
@@ -47,11 +53,21 @@ export default async function AdditionalChargesPage() {
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{t('title')}</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          {t('subtitle', { count: rows.length, total: totalAmount.toLocaleString('es-PE', { minimumFractionDigits: 2 }) })}
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{t('title')}</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            {t('subtitle', { count: rows.length, total: totalAmount.toLocaleString('es-PE', { minimumFractionDigits: 2 }) })}
+          </p>
+        </div>
+        <FormDialog title={t('form.title')}>
+          <CreateAdditionalChargeForm
+            contracts={formOptions.contracts}
+            concepts={formOptions.concepts}
+            defaultMonth={currentMonth(new Date())}
+            today={limaToday()}
+          />
+        </FormDialog>
       </div>
 
       {rows.length > 0 && (
