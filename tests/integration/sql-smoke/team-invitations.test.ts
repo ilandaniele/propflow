@@ -36,7 +36,7 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 vi.mock('@/lib/auth/session', () => ({ createUserSession: vi.fn(async () => undefined) }));
-vi.mock('@/lib/notifications/email', () => ({ sendEmail: vi.fn(async () => ({ ok: true })) }));
+vi.mock('@/lib/notifications/email', () => ({ sendEmail: vi.fn(async () => ({ success: true })) }));
 vi.mock('@/lib/ratelimit', () => ({
   mutationRateLimit: vi.fn(() => ({ success: true })),
   checkRateLimit: vi.fn(() => ({ success: true })),
@@ -95,9 +95,11 @@ const roleOf = async (profileId: string) =>
 
 describe('inviteTeamMemberAction', () => {
   it('stores only the token hash and lists the pending invitation', async () => {
+    vi.stubEnv('RESEND_API_KEY', '');
     const { org } = await seedTeam();
     const email = uniqueEmail('new');
     const { token, emailSent } = await invite(email.toUpperCase(), 'finance');
+    vi.unstubAllEnvs();
     const { listPendingInvitations } = await import('@/lib/team/invitations');
 
     expect(emailSent).toBe(false);
