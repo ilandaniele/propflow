@@ -1,6 +1,8 @@
 import { and, asc, eq, gt } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { CSV_BOM, toCsvLine } from '@/lib/csv/write';
+import { listEntityDefinitions, listValuesInIdRange, type CustomFieldDefinition } from '@/lib/custom-fields/queries';
+import type { CustomFieldEntityType } from '@/lib/custom-fields/schemas';
 import { EXPORT_TABLES, type ExportTable } from './tables';
 import { zipStore, type ZipEntry } from './zip';
 
@@ -29,10 +31,31 @@ async function fetchPage(orgId: string, spec: ExportTable, afterId: string | nul
   return rows as Record<string, unknown>[];
 }
 
+const customFieldHeader = (definition: CustomFieldDefinition) => `cf_${definition.key}`;
+
+/** Adds `cf_<key>` cells to a page, reading its values with one id-range query (no IN list). */
+async function withCustomFields(
+  orgId: string,
+  entityType: CustomFieldEntityType,
+  definitions: CustomFieldDefinition[],
+  afterId: string | null,
+  page: Record<string, unknown>[],
+): Promise<Record<string, unknown>[]> {
+  if (definitions.length === 0) return page;
+  const values = await listValuesInIdRange(orgId, entityType, afterId, String(page[page.length - 1].id));
+  const byCell = new Map(values.map((v) => [`${v.entityId}:${v.definitionId}`, v.value]));
+  return page.map((row) => ({
+    ...row,
+    ...Object.fromEntries(definitions.map((d) => [customFieldHeader(d), byCell.get(`${row.id}:${d.id}`)])),
+  }));
+}
+
 /** Keyset-paginated CSV for one org-scoped table; memory stays at one page. */
 async function* tableCsv(orgId: string, spec: ExportTable, count: TableCount): AsyncGenerator<Uint8Array> {
   const encoder = new TextEncoder();
-  const headers = Object.keys(spec.columns);
+  const entityType = spec.customFieldEntity;
+  const definitions = entityType ? await listEntityDefinitions(orgId, entityType) : [];
+  const headers = [...Object.keys(spec.columns), ...definitions.map(customFieldHeader)];
   yield encoder.encode(CSV_BOM + toCsvLine(headers));
 
   let afterId: string | null = null;
@@ -41,7 +64,8 @@ async function* tableCsv(orgId: string, spec: ExportTable, count: TableCount): A
     const rows = await fetchPage(orgId, spec, afterId, limit + 1);
     const page = rows.slice(0, limit);
     if (page.length === 0) return;
-    yield encoder.encode(page.map((row) => rowToCsvLine(row, headers)).join(''));
+    const lines = entityType ? await withCustomFields(orgId, entityType, definitions, afterId, page) : page;
+    yield encoder.encode(lines.map((row) => rowToCsvLine(row, headers)).join(''));
     count.rows += page.length;
     afterId = String(page[page.length - 1].id);
     if (rows.length <= limit) return;

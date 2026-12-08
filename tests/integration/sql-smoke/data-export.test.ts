@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import * as schema from '@/lib/db/schema';
 import { createSmokeDb, seedContract, seedOrg, seedProperty, seedUnit, type SmokeDb } from './setup';
 import { collectBytes, readStoredZip } from '../../fixtures/zip-reader';
 
@@ -47,6 +48,18 @@ beforeAll(async () => {
     .bind(BULK_UNITS, orgA.id, propertyA.id)
     .run();
 
+  const [view, archived, foreign] = await db.insert(schema.customFieldDefinitions).values([
+    { orgId: orgA.id, entityType: 'unit', key: 'vista', label: 'Vista', fieldType: 'text', sortOrder: 1 },
+    { orgId: orgA.id, entityType: 'unit', key: 'viejo', label: 'Viejo', fieldType: 'text', sortOrder: 2, archived: true },
+    { orgId: orgB.id, entityType: 'unit', key: 'ajeno', label: 'Ajeno', fieldType: 'text' },
+  ]).returning();
+  await db.insert(schema.customFieldValues).values([
+    { orgId: orgA.id, definitionId: view.id, entityId: 'bulk-0001', value: 'Mar' },
+    { orgId: orgA.id, definitionId: view.id, entityId: `bulk-${String(BULK_UNITS).padStart(4, '0')}`, value: 'Parque' },
+    { orgId: orgA.id, definitionId: archived.id, entityId: 'bulk-0002', value: 'oculto' },
+    { orgId: orgB.id, definitionId: foreign.id, entityId: unitB.id, value: 'secreto-b' },
+  ]);
+
   files = readStoredZip(await collectBytes(orgDataZip(orgA.id, new Date('2026-01-01T00:00:00Z'))));
 }, 60_000);
 
@@ -76,5 +89,19 @@ describe('orgDataZip (real D1)', () => {
     expect(new Set(unitLines).size).toBe(unitLines.length);
     expect(files.get('resumen.csv')).toContain(`unidades.csv,${BULK_UNITS + 1},no`);
     expect(files.get('resumen.csv')).toContain('propiedades.csv,1,no');
+  });
+
+  it('appends active custom fields as cf_ columns on every page', () => {
+    const unitLines = files.get('unidades.csv')!.trim().split('\r\n');
+    const header = unitLines[0].split(',');
+    expect(header.at(-1)).toBe('cf_vista');
+    expect(header).not.toContain('cf_viejo');
+    expect(header).not.toContain('cf_ajeno');
+    expect(unitLines.find((l) => l.startsWith('bulk-0001,'))).toMatch(/,Mar$/);
+    expect(unitLines.find((l) => l.startsWith(`bulk-${String(BULK_UNITS).padStart(4, '0')},`))).toMatch(/,Parque$/);
+    expect(unitLines.find((l) => l.startsWith('bulk-0003,'))).toMatch(/,$/);
+    expect(files.get('unidades.csv')).not.toContain('oculto');
+    expect([...files.values()].join('\n')).not.toContain('secreto-b');
+    expect(files.get('propiedades.csv')!.split('\r\n')[0]).not.toContain('cf_');
   });
 });

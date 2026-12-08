@@ -4323,6 +4323,7 @@
     "keyHint": "Minúsculas, números y guion bajo. No se puede cambiar.",
     "label": "Etiqueta",
     "required": "Obligatorio",
+    "showInList": "Mostrar como columna en el listado",
     "sortOrder": "Orden",
     "options": "Opciones",
     "optionsHint": "Una opción por línea.",
@@ -4330,7 +4331,9 @@
     "save": "Guardar",
     "saved": "Guardado",
     "edit": "Editar",
-    "remove": "Eliminar",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "archived": "Archivado",
     "emptyEntity": "Sin campos definidos.",
     "cardTitle": "Campos personalizados",
     "cardEmpty": "No hay campos personalizados para esta entidad.",
@@ -4351,7 +4354,10 @@
       "date": "Fecha",
       "boolean": "Sí/No",
       "select": "Lista de opciones"
-    }
+    },
+    "yes": "Sí",
+    "no": "No",
+    "formSection": "Campos personalizados"
   },
   "bulkImport": {
     "downloadTemplate": "Descargar plantilla",

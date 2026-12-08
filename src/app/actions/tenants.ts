@@ -10,6 +10,7 @@ import { CreateTenantSchema, UpdateTenantSchema, AssignTenantToUnitSchema } from
 import { LinkTenantPortalAccountSchema, SearchAuthUserByEmailSchema } from '@/lib/schemas/tenants';
 import { mutationRateLimit, actionRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { batchWithFieldValues, parseEntityFieldValues } from '@/lib/custom-fields/queries';
 import { z } from 'zod';
 import type { ActionResult } from '@/lib/errors';
 import {
@@ -50,15 +51,19 @@ export async function createTenant(
 
   const parsed = CreateTenantSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
+  const fields = await parseEntityFieldValues(ctx.orgId, 'tenant', formData);
+  if (!fields.ok) return Errors.VALIDATION_ERROR({ fieldErrors: fields.fieldErrors });
 
   try {
-    await db.insert(tenants).values({
+    const id = crypto.randomUUID();
+    await batchWithFieldValues(db.insert(tenants).values({
+      id,
       fullName: parsed.data.full_name,
       orgId: ctx.orgId,
       email: parsed.data.email || null,
       phone: parsed.data.phone || null,
       notes: parsed.data.notes || null,
-    });
+    }), ctx.orgId, id, fields.values);
   } catch (e) {
     log.error('[createTenant] db error', { code: e instanceof Error ? e.message : String(e) });
     return Errors.INTERNAL();

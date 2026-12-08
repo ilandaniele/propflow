@@ -13,6 +13,8 @@ export const customFieldDefinitions = sqliteTable('custom_field_definitions', {
   options:    json<string[]>('options'),
   required:   bool('required').notNull().default(false),
   sortOrder:  integer('sort_order').notNull().default(0),
+  showInList: bool('show_in_list').notNull().default(false),
+  archived:   bool('archived').notNull().default(false),
   createdAt:  ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt:  ts('updated_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
