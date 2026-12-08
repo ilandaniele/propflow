@@ -1828,9 +1828,6 @@
       "rentCollectedSub": "Aprobado en {month} · por unidad",
       "openIncidents": "Incidentes Abiertos",
       "openIncidentsSub": "Sin resolver",
-      "overdueTenants": "Inquilinos Vencidos",
-      "overdueTenantsSubSingle": "Saldo negativo + vencido",
-      "financialTitle": "KPIs Financieros (MTD)",
       "additionalChargesTitle": "Facturación adicional",
       "totalAdditionalCharges": "Cargos Adicionales",
       "totalAdditionalChargesSub": "Este año",
@@ -1840,10 +1837,10 @@
       "avgFeedbackSub": "Calificación de inquilinos",
       "trueNetProfit": "Ganancia Neta Real",
       "trueNetProfitSub": "Ingresos − gastos (mes actual)",
-      "pastDueBalance": "Saldo Vencido",
-      "pastDueBalanceSub": "Total vencido de todos los inquilinos",
-      "occupancyFinancial": "Ocupación",
-      "occupancyFinancialSub": "{occupied} de {total} unidades"
+      "delinquency": "Morosidad",
+      "delinquencySub": "{count} inquilinos vencidos · {amount}",
+      "pendingApproval": "Pagos por aprobar",
+      "pendingApprovalSub": "{amount} en revisión"
     },
     "quickActions": {
       "title": "Acciones Rápidas",
@@ -1857,6 +1854,10 @@
       "statementsSub": "Revisar estados de cuenta mensuales",
       "feedback": "Feedback de Inquilinos",
       "feedbackSub": "Ver calificaciones de satisfacción"
+    },
+    "sections": {
+      "finance": "Finanzas",
+      "general": "General"
     }
   },
   "rentCollected": {
@@ -4451,7 +4452,9 @@
       "open": "Abiertas",
       "inProgress": "En curso",
       "preventiveOverdue": "Preventivas vencidas",
-      "resolvedLast30": "Resueltas (30 días)"
+      "resolvedLast30": "Resueltas (30 días)",
+      "avgResolution": "Resolución promedio (30 días)",
+      "days": "{days} días"
     },
     "commonArea": "Áreas comunes · {property}",
     "dueOn": "Vence {date}",
