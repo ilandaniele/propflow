@@ -11,25 +11,35 @@
  */
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
-import { AdminSidebar } from './AdminSidebar';
+import { usePathname } from 'next/navigation';
+import { AdminSidebar, type AdminSidebarProps } from './AdminSidebar';
 import { AdminTopbar } from './AdminTopbar';
 import type { Locale } from '@/i18n/config';
 
-interface AdminShellClientProps {
-  orgName:      string;
-  userName:     string;
+type SidebarDataProps = Pick<AdminSidebarProps, 'orgName' | 'logoUrl' | 'communitySwitcher' | 'allowedHrefs'>;
+
+interface AdminShellClientProps extends SidebarDataProps {
+  userName?:     string | null;
   currentLocale?: Locale;
   children:     ReactNode;
 }
 
 export function AdminShellClient({
-  orgName,
   userName,
   currentLocale = 'es',
   children,
+  ...sidebarProps
 }: AdminShellClientProps) {
   const [open, setOpen]     = useState(false);
   const hamburgerRef        = useRef<HTMLButtonElement>(null);
+  const pathname            = usePathname();
+  const [lastPathname, setLastPathname] = useState(pathname);
+
+  // Navigating from the mobile drawer closes it
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpen(false);
+  }
 
   // Close sidebar and return focus to hamburger button
   const closeAndFocus = () => {
@@ -64,7 +74,7 @@ export function AdminShellClient({
 
       {/* Sidebar */}
       <AdminSidebar
-        orgName={orgName}
+        {...sidebarProps}
         open={open}
         onClose={closeAndFocus}
       />
