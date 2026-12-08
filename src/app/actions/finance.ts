@@ -20,6 +20,7 @@ import {
 import { isUniqueViolation } from '@/lib/db/errors';
 import { closedPeriodError } from '@/lib/period-close/guard';
 import { findExpenseCategory } from '@/lib/expenses/queries';
+import { findFund } from '@/lib/funds/queries';
 
 export async function createExpenseCategory(
   _prev: ActionResult,
@@ -92,6 +93,7 @@ export async function createExpense(
       .where(and(eq(expenseCategories.id, parsed.data.category_id), eq(expenseCategories.orgId, ctx.orgId))).limit(1);
     if (!rows[0]) return Errors.NOT_FOUND();
   }
+  if (parsed.data.fund_id && !(await findFund(ctx.orgId, parsed.data.fund_id))) return Errors.NOT_FOUND();
 
   try {
     await db.insert(expenses).values({
@@ -99,6 +101,7 @@ export async function createExpense(
       propertyId: parsed.data.property_id ?? null,
       unitId: parsed.data.unit_id ?? null,
       categoryId: parsed.data.category_id ?? null,
+      fundId: parsed.data.fund_id ?? null,
       kind: parsed.data.kind,
       amount: String(parsed.data.amount),
       currency: parsed.data.currency,
@@ -143,6 +146,7 @@ export async function updateExpense(
 
   const closed = await closedPeriodError(ctx.orgId, [existing[0].incurredOn, parsed.data.incurred_on]);
   if (closed) return closed;
+  if (parsed.data.fund_id && !(await findFund(ctx.orgId, parsed.data.fund_id))) return Errors.NOT_FOUND();
 
   const { id, ...updates } = parsed.data;
   try {
@@ -152,6 +156,7 @@ export async function updateExpense(
         propertyId: updates.property_id ?? undefined,
         unitId: updates.unit_id ?? undefined,
         categoryId: updates.category_id ?? undefined,
+        fundId: updates.fund_id ?? undefined,
         kind: updates.kind,
         amount: updates.amount != null ? String(updates.amount) : undefined,
         currency: updates.currency,

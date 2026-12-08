@@ -149,6 +149,7 @@ export default async function FinancePage() {
           <Link href="/dashboard/finance/expenses" className="text-sm text-brand-600 hover:underline ml-4">{t('expensesLink')}</Link>
           <Link href="/dashboard/finance/expenses/categories" className="text-sm text-brand-600 hover:underline ml-4">{t('categories')}</Link>
           <Link href="/dashboard/finance/expenses/recurring" className="text-sm text-brand-600 hover:underline ml-4">{t('recurringExpensesLink')}</Link>
+          <Link href="/dashboard/finance/funds" className="text-sm text-brand-600 hover:underline ml-4">{t('fundsLink')}</Link>
           <Link href="/dashboard/finance/payables" className="text-sm text-brand-600 hover:underline ml-4" data-testid="finance-payables-link">{t('payablesLink', { amount: formatSolesCents(payablesTotals.pendingCents) })}</Link>
         </div>
       </div>
@@ -158,7 +159,16 @@ export default async function FinancePage() {
           <label htmlFor="accounting-month" className="block text-sm font-medium text-slate-700">{t('accountingExportTitle')}</label>
           <input id="accounting-month" type="month" name="month" required defaultValue={priorMonthStart.slice(0, 7)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
         </div>
+        <div className="space-y-1">
+          <label htmlFor="accounting-book" className="block text-sm font-medium text-slate-700">{t('accountingBookLabel')}</label>
+          <select id="accounting-book" name="book" defaultValue="journal" className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+            <option value="journal">{t('accountingBooks.journal')}</option>
+            <option value="ledger">{t('accountingBooks.ledger')}</option>
+            <option value="trial-balance">{t('accountingBooks.trialBalance')}</option>
+          </select>
+        </div>
         <button type="submit" className="px-4 py-2 text-sm font-medium border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50">{t('accountingExportButton')}</button>
+        <Link href="/dashboard/finance/accounting" className="px-2 py-2 text-sm text-brand-600 hover:underline">{t('accountingOpenBooks')}</Link>
         <p className="basis-full text-xs text-slate-500">{t('accountingExportHint')}</p>
       </form>
 
