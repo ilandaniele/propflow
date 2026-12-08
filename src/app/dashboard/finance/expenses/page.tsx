@@ -11,6 +11,7 @@ import { EXPENSE_KINDS } from '@/lib/schemas/finance';
 import { listExpenseCategories, listMonthExpenses } from '@/lib/expenses/queries';
 import { categoryOptions, totalsByKind } from '@/lib/expenses/categories';
 import { resolveKind, resolveMonth } from '@/lib/expenses/filters';
+import { fundOptions } from '@/lib/funds/queries';
 import { CreateExpenseForm } from './CreateExpenseForm';
 import { formatDate } from '@/lib/format-date';
 
@@ -36,11 +37,12 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
   const month = resolveMonth(params.month, today);
   const kind = resolveKind(params.kind);
 
-  const [categoryRows, propertyRows, rows] = await Promise.all([
+  const [categoryRows, propertyRows, rows, fundRows] = await Promise.all([
     listExpenseCategories(ctx.orgId),
     db.select({ id: properties.id, label: properties.name }).from(properties)
       .where(eq(properties.orgId, ctx.orgId)).orderBy(asc(properties.name)),
     listMonthExpenses(ctx.orgId, month, kind),
+    fundOptions(ctx.orgId),
   ]);
   const totals = totalsByKind(rows);
 
@@ -53,7 +55,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
 
       <Card padding="md">
         <h2 className="text-base font-medium text-slate-800 mb-4">{t('addExpense')}</h2>
-        <CreateExpenseForm categories={categoryOptions(categoryRows)} properties={propertyRows} today={today.toISOString().slice(0, 10)} />
+        <CreateExpenseForm categories={categoryOptions(categoryRows)} properties={propertyRows} funds={fundRows} today={today.toISOString().slice(0, 10)} />
       </Card>
 
       <form method="get" className="flex flex-wrap items-end gap-3">

@@ -1495,7 +1495,8 @@
       "next": "Siguiente",
       "noData": "No hay habitaciones registradas.",
       "pageInfo": "Página {page} de {total}"
-    }
+    },
+    "fundsLink": "Fondos de reserva"
   },
   "portal": {
     "gallery": {
@@ -1841,7 +1842,14 @@
       "delinquency": "Morosidad",
       "delinquencySub": "{count} inquilinos vencidos · {amount}",
       "pendingApproval": "Pagos por aprobar",
-      "pendingApprovalSub": "{amount} en revisión"
+      "pendingApprovalSub": "{amount} en revisión",
+      "overdueTenants": "Inquilinos Vencidos",
+      "overdueTenantsSubSingle": "Saldo negativo + vencido",
+      "financialTitle": "KPIs Financieros (MTD)",
+      "pastDueBalance": "Saldo Vencido",
+      "pastDueBalanceSub": "Total vencido de todos los inquilinos",
+      "occupancyFinancial": "Ocupación",
+      "occupancyFinancialSub": "{occupied} de {total} unidades"
     },
     "quickActions": {
       "title": "Acciones Rápidas",
@@ -3851,7 +3859,8 @@
     "kind": {
       "ordinary": "Ordinario",
       "extraordinary": "Extraordinario"
-    }
+    },
+    "fundLabel": "Fondo"
   },
   "visitorAccess": {
     "portalTitle": "Visitas",
@@ -4633,5 +4642,76 @@
     "rateLimited": "Demasiados intentos. Esperá unos segundos.",
     "validation": "Revisá el nombre y la contraseña.",
     "error": "No pudimos crear tu cuenta. Intentá de nuevo."
+  },
+  "funds": {
+    "title": "Fondos de reserva y obras",
+    "subtitle": "Aportes, cuotas extraordinarias y saldo de cada fondo",
+    "back": "Volver a finanzas",
+    "balanceNote": "Saldo = aportes cobrados − gastos imputados. Los cobros se asignan a las deudas más antiguas de cada inquilino.",
+    "rulePercent": "{percent}% del gasto común",
+    "kind": {
+      "reserve": "Reserva",
+      "works": "Obras"
+    },
+    "rule": {
+      "percent": "% del gasto común",
+      "installments": "Cuota extraordinaria en cuotas"
+    },
+    "method": {
+      "equal": "Partes iguales",
+      "area": "Por m² (alícuota)"
+    },
+    "columns": {
+      "fund": "Fondo",
+      "rule": "Regla de aporte",
+      "billed": "Facturado",
+      "collected": "Cobrado",
+      "spent": "Gastado",
+      "balance": "Saldo"
+    },
+    "actions": {
+      "bill": "Facturar aporte",
+      "levy": "Emitir cuota",
+      "edit": "Editar",
+      "delete": "Eliminar"
+    },
+    "empty": {
+      "title": "Sin fondos",
+      "description": "Crea un fondo de reserva u obras para un edificio."
+    },
+    "form": {
+      "createTitle": "Nuevo fondo",
+      "editTitle": "Editar fondo",
+      "deleteTitle": "Eliminar fondo",
+      "billTitle": "Facturar aporte del mes",
+      "levyTitle": "Emitir cuota extraordinaria",
+      "property": "Edificio",
+      "chooseProperty": "Elige un edificio",
+      "name": "Nombre",
+      "kind": "Tipo",
+      "rule": "Regla de aporte",
+      "percent": "Porcentaje (%)",
+      "percentHint": "Porcentaje (%) — solo para % del gasto común",
+      "month": "Mes",
+      "dueDate": "Vencimiento",
+      "description": "Descripción",
+      "total": "Monto total (S/)",
+      "installments": "Número de cuotas",
+      "startMonth": "Primer mes",
+      "dueDay": "Día de vencimiento",
+      "method": "Reparto",
+      "contributionHint": "Se cobra el porcentaje sobre cada cargo de gasto común del edificio en ese mes.",
+      "deleteHint": "Solo se pueden eliminar fondos sin facturaciones ni gastos imputados.",
+      "create": "Crear fondo",
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "bill": "Facturar",
+      "levy": "Emitir cuotas",
+      "saving": "Guardando…",
+      "created": "Fondo creado",
+      "saved": "Cambios guardados",
+      "deleted": "Fondo eliminado",
+      "billed": "{created} cargos creados. Facturado: S/ {billed}. Sin facturar (unidades vacías): S/ {unbilled}."
+    }
   }
 }
