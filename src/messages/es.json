@@ -3150,7 +3150,9 @@
       "invalidTotal": "El total debe ser mayor a 0 y tener como máximo 2 decimales.",
       "duplicate": "Ya existe un cargo común con ese concepto para ese mes en esta propiedad.",
       "nothingToBill": "Ninguna unidad tiene un contrato vigente ese mes; no hay a quién cobrar.",
-      "payrollCurrency": "Hay remuneraciones en moneda distinta a soles ese mes; no se pueden sumar al reparto."
+      "payrollCurrency": "Hay remuneraciones en moneda distinta a soles ese mes; no se pueden sumar al reparto.",
+      "payrollDuplicate": "La remuneración de ese mes ya se cobró en otro gasto común de esta propiedad.",
+      "payrollChanged": "Las remuneraciones cambiaron desde la vista previa. Genera la vista previa de nuevo para revisar el nuevo monto."
     },
     "includePayroll": "Incluir remuneraciones del mes en el total",
     "previewPayroll": "Incluye remuneraciones por {payroll}. Total a repartir: {total}."

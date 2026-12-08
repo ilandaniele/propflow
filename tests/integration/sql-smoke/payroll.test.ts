@@ -11,12 +11,23 @@ vi.mock('@/lib/db', () => ({
 }));
 
 const auth = vi.hoisted(() => ({ ctx: { userId: '', orgId: '', role: 'admin', staffRole: null as string | null }, allowed: true }));
-vi.mock('@/lib/auth/guards', () => ({
-  requireStaff: vi.fn(async () => {
+const storage = vi.hoisted(() => ({ files: new Map<string, Buffer>(), deleted: [] as string[] }));
+vi.mock('@/lib/auth/guards', () => {
+  const guard = async () => {
     if (!auth.allowed) throw new Error('FORBIDDEN');
     return auth.ctx;
+  };
+  return { requireStaff: vi.fn(guard), requirePayrollStaff: vi.fn(guard), requireAdmin: vi.fn(async () => auth.ctx) };
+});
+vi.mock('@/lib/storage', () => ({
+  uploadFile: vi.fn(async (_bucket: string, path: string, bytes: Buffer) => {
+    storage.files.set(path, bytes);
   }),
-  requireAdmin: vi.fn(async () => auth.ctx),
+  deleteImage: vi.fn(async (_bucket: string, path: string) => {
+    storage.deleted.push(path);
+    storage.files.delete(path);
+  }),
+  getSignedUrl: vi.fn(async (_bucket: string, path: string) => `https://r2.test/${path}`),
 }));
 vi.mock('@/lib/ratelimit', () => ({ mutationRateLimit: vi.fn(() => ({ success: true })) }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
@@ -24,11 +35,14 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 import {
   createCollaborator,
   deletePayrollRecord,
+  getPayrollReceiptUrl,
   recordPayroll,
   setCollaboratorActive,
   updateCollaborator,
 } from '@/app/actions/payroll';
-import { previewCommonCharge } from '@/app/actions/common-charges';
+import { confirmCommonCharge, previewCommonCharge } from '@/app/actions/common-charges';
+import { updateExpense } from '@/app/actions/finance';
+import { isUniqueViolation } from '@/lib/db/errors';
 import { listCollaborators } from '@/lib/payroll/queries';
 
 let smoke: { db: SmokeDb; close: () => Promise<void> };
@@ -46,11 +60,17 @@ afterAll(async () => {
 
 beforeEach(() => {
   auth.allowed = true;
+  storage.files.clear();
+  storage.deleted.length = 0;
+  vi.restoreAllMocks();
 });
 
-function form(values: Record<string, string | number>) {
+const PDF = Buffer.from('%PDF-1.7 payroll receipt');
+const receiptFile = () => new File([PDF], 'boleta.pdf', { type: 'application/pdf' });
+
+function form(values: Record<string, string | number | File>) {
   const data = new FormData();
-  for (const [key, value] of Object.entries(values)) data.set(key, String(value));
+  for (const [key, value] of Object.entries(values)) data.set(key, value instanceof File ? value : String(value));
   return data;
 }
 
@@ -74,7 +94,7 @@ async function createAndFind(propertyId: string, overrides: Record<string, strin
   return row;
 }
 
-const record = (collaboratorId: string, values: Record<string, string> = {}) =>
+const record = (collaboratorId: string, values: Record<string, string | File> = {}) =>
   recordPayroll({}, form({ collaborator_id: collaboratorId, period: '2026-03', gross_amount: '1500', ...values }));
 
 const payrollState = async (orgId: string) => {
@@ -177,6 +197,145 @@ describe('payroll — common charge proration', () => {
     const usd = await createAndFind(property.id, { full_name: 'John Doe', currency: 'USD' });
     await record(usd.id, { gross_amount: '500' });
     expect((await previewCommonCharge(input(property.id, { include_payroll: true }) as never)).error?.code).toBe('PAYROLL_CURRENCY');
+  });
+
+  const confirmInput = (propertyId: string, payrollCents: number, overrides: Record<string, unknown> = {}) =>
+    input(propertyId, { include_payroll: true, expected_payroll_cents: payrollCents, ...overrides }) as never;
+
+  it('bills the month payroll once per property and period', async () => {
+    const { org, property } = await seedBuilding();
+    const collaborator = await createAndFind(property.id);
+    await record(collaborator.id);
+
+    const first = await confirmCommonCharge(confirmInput(property.id, 150000));
+    expect(first.error).toBeUndefined();
+    const [header] = await db.select().from(schema.commonCharges).where(eq(schema.commonCharges.orgId, org.id));
+    expect(header).toMatchObject({ payrollCents: 150000, totalAmount: '1800.00' });
+
+    const second = await confirmCommonCharge(confirmInput(property.id, 150000, { description: 'Otra descripcion' }));
+    expect(second.error?.code).toBe('PAYROLL_DUPLICATE');
+    expect(await db.select().from(schema.commonCharges).where(eq(schema.commonCharges.orgId, org.id))).toHaveLength(1);
+
+    const withoutPayroll = await confirmCommonCharge(input(property.id, { description: 'Sin remuneraciones' }) as never);
+    expect(withoutPayroll.error).toBeUndefined();
+  });
+
+  it('refuses to confirm when the payroll changed after the preview', async () => {
+    const { org, property } = await seedBuilding();
+    const collaborator = await createAndFind(property.id);
+    await record(collaborator.id);
+
+    expect((await confirmCommonCharge(confirmInput(property.id, 100000))).error?.code).toBe('PAYROLL_CHANGED');
+    expect((await confirmCommonCharge(input(property.id, { include_payroll: true }) as never)).error?.code).toBe('VALIDATION_ERROR');
+    expect(await db.select().from(schema.commonCharges).where(eq(schema.commonCharges.orgId, org.id))).toEqual([]);
+  });
+
+  it('enforces the one-payroll-per-period rule in the database', async () => {
+    const { org, property } = await seedBuilding();
+    const row = (description: string, payrollCents: number) => ({
+      orgId: org.id, propertyId: property.id, description, totalAmount: '10.00', method: 'equal', period: '2026-03-01', dueDate: '2026-04-10', payrollCents,
+    });
+
+    await db.insert(schema.commonCharges).values(row('a', 0));
+    await db.insert(schema.commonCharges).values(row('b', 0));
+    await db.insert(schema.commonCharges).values(row('c', 500));
+    const clash = await db.insert(schema.commonCharges).values(row('d', 700)).then(() => null, (error: unknown) => error);
+    expect(isUniqueViolation(clash)).toBe(true);
+  });
+});
+
+describe('payroll — receipts and failures', () => {
+  const documentsOf = (orgId: string) => db.select().from(schema.documents).where(eq(schema.documents.orgId, orgId));
+
+  it('replacing a receipt removes the previous document row and object', async () => {
+    const { org, property } = await seedBuilding();
+    const collaborator = await createAndFind(property.id);
+    expect((await record(collaborator.id, { receipt: receiptFile() })).error).toBeUndefined();
+    const [first] = await documentsOf(org.id);
+
+    expect((await record(collaborator.id, { gross_amount: '1600', receipt: receiptFile() })).error).toBeUndefined();
+    const rows = await documentsOf(org.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].id).not.toBe(first.id);
+    expect(storage.deleted).toEqual([first.storagePath]);
+    const { records } = await payrollState(org.id);
+    expect(records[0].documentId).toBe(rows[0].id);
+  });
+
+  it('deleting a record removes its receipt row and object', async () => {
+    const { org, property } = await seedBuilding();
+    const collaborator = await createAndFind(property.id);
+    await record(collaborator.id, { receipt: receiptFile() });
+    const [document] = await documentsOf(org.id);
+    const { records } = await payrollState(org.id);
+
+    expect((await deletePayrollRecord({}, form({ id: records[0].id }))).error).toBeUndefined();
+    expect(await documentsOf(org.id)).toEqual([]);
+    expect(storage.deleted).toEqual([document.storagePath]);
+  });
+
+  it('removes the uploaded receipt when posting fails', async () => {
+    const { org, property } = await seedBuilding();
+    const collaborator = await createAndFind(property.id);
+    vi.spyOn(db, 'batch').mockRejectedValueOnce(new Error('boom with Ana Pérez'));
+
+    expect((await record(collaborator.id, { receipt: receiptFile() })).error?.code).toBe('INTERNAL_ERROR');
+    expect(storage.files.size).toBe(0);
+    expect(storage.deleted).toHaveLength(1);
+    expect(await documentsOf(org.id)).toEqual([]);
+    expect(await payrollState(org.id)).toEqual({ records: [], expenses: [] });
+  });
+
+  it('answers CONFLICT and discards the receipt when the record vanished mid-update', async () => {
+    const { org, property } = await seedBuilding();
+    const collaborator = await createAndFind(property.id);
+    await record(collaborator.id);
+    const realBatch = db.batch.bind(db) as (batch: never) => Promise<unknown>;
+    vi.spyOn(db, 'batch').mockImplementationOnce((async (batch: never) => {
+      await db.delete(schema.payrollRecords).where(eq(schema.payrollRecords.orgId, org.id));
+      return realBatch(batch);
+    }) as never);
+
+    expect((await record(collaborator.id, { gross_amount: '1700', receipt: receiptFile() })).error?.code).toBe('CONFLICT');
+    expect(await documentsOf(org.id)).toEqual([]);
+    expect(storage.files.size).toBe(0);
+  });
+
+  it('signs receipt urls only for finance-capable staff', async () => {
+    const { org, property } = await seedBuilding();
+    const collaborator = await createAndFind(property.id);
+    await record(collaborator.id, { receipt: receiptFile() });
+    const { records } = await payrollState(org.id);
+
+    expect((await getPayrollReceiptUrl({}, form({ id: records[0].id }))).data?.url).toContain('https://r2.test/');
+    auth.allowed = false;
+    expect((await getPayrollReceiptUrl({}, form({ id: records[0].id }))).error?.code).toBe('UNAUTHORIZED');
+  });
+});
+
+describe('payroll — linked expense', () => {
+  it('cannot be edited from the generic expense form', async () => {
+    const { org, property } = await seedBuilding();
+    const collaborator = await createAndFind(property.id);
+    await record(collaborator.id);
+    const { expenses } = await payrollState(org.id);
+
+    const result = await updateExpense({}, form({ id: expenses[0].id, amount: '1', description: 'tampered' }));
+    expect(result.error?.code).toBe('PAYROLL_MANAGED');
+    expect((await payrollState(org.id)).expenses[0].amount).toBe('1500.00');
+  });
+
+  it('is checked against the closed period of its stored date when re-recording or deleting', async () => {
+    const { org, property } = await seedBuilding();
+    const collaborator = await createAndFind(property.id);
+    await record(collaborator.id);
+    const { records, expenses } = await payrollState(org.id);
+    await db.update(schema.expenses).set({ incurredOn: '2026-01-15' }).where(eq(schema.expenses.id, expenses[0].id));
+    await db.insert(schema.periodCloses).values({ orgId: org.id, period: '2026-01', closedBy: auth.ctx.userId });
+
+    expect((await record(collaborator.id, { gross_amount: '1700' })).error?.code).toBe('PERIOD_CLOSED');
+    expect((await deletePayrollRecord({}, form({ id: records[0].id }))).error?.code).toBe('PERIOD_CLOSED');
+    expect((await payrollState(org.id)).records).toHaveLength(1);
   });
 });
 

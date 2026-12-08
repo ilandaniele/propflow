@@ -5,7 +5,7 @@ import { and, eq } from 'drizzle-orm';
 import type { z } from 'zod';
 import { db } from '@/lib/db';
 import { payrollCollaborators, properties } from '@/lib/db/schema';
-import { requireStaff } from '@/lib/auth/guards';
+import { requirePayrollStaff } from '@/lib/auth/guards';
 import { Errors, err, ok, type ActionResult } from '@/lib/errors';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
@@ -15,8 +15,8 @@ import { closedPeriodError } from '@/lib/period-close/guard';
 import { DOCUMENTS_BUCKET, fileBaseName, storeDocumentFile } from '@/lib/documents/upload';
 import { centsToAmount, toCents } from '@/lib/finance/common-charge-split';
 import { payrollIncurredOn } from '@/lib/payroll/math';
-import { findCollaborator, findPayrollReceipt, findPayrollRecord } from '@/lib/payroll/queries';
-import { deletePayrollPosting, postPayroll } from '@/lib/payroll/posting';
+import { findCollaborator, findPayrollReceipt, findPayrollRecord, findPayrollRecordForPeriod } from '@/lib/payroll/queries';
+import { PayrollConflictError, deletePayrollPosting, discardReceiptObject, discardUploadedReceipt, postPayroll } from '@/lib/payroll/posting';
 import {
   CollaboratorActiveSchema,
   CreateCollaboratorSchema,
@@ -34,10 +34,9 @@ async function authorize<S extends z.ZodTypeAny>(
   schema: S,
   formData: FormData,
   action: string,
-  access: 'read' | 'write' = 'write',
 ): Promise<Authorized<z.infer<S>>> {
   let ctx;
-  try { ctx = await requireStaff('finance', access); } catch { return { ok: false, result: Errors.UNAUTHORIZED() }; }
+  try { ctx = await requirePayrollStaff(); } catch { return { ok: false, result: Errors.UNAUTHORIZED() }; }
 
   if (!mutationRateLimit(ctx.userId, action).success) return { ok: false, result: Errors.RATE_LIMITED() };
 
@@ -117,7 +116,8 @@ export async function recordPayroll(_prev: ActionResult, formData: FormData): Pr
   if (!collaborator) return Errors.NOT_FOUND();
   if (!collaborator.active) return err('INACTIVE', 'The collaborator is inactive');
 
-  const closed = await closedPeriodError(auth.orgId, [payrollIncurredOn(period)]);
+  const existing = await findPayrollRecordForPeriod(auth.orgId, collaborator.id, period);
+  const closed = await closedPeriodError(auth.orgId, [payrollIncurredOn(period), existing?.expenseIncurredOn]);
   if (closed) return closed;
 
   let document = null;
@@ -135,8 +135,9 @@ export async function recordPayroll(_prev: ActionResult, formData: FormData): Pr
     document = stored.row;
   }
 
+  let posted;
   try {
-    await postPayroll({
+    posted = await postPayroll({
       orgId: auth.orgId,
       userId: auth.userId,
       collaborator,
@@ -148,10 +149,12 @@ export async function recordPayroll(_prev: ActionResult, formData: FormData): Pr
       document,
     });
   } catch (e) {
-    if (isUniqueViolation(e)) return Errors.CONFLICT('This month was already recorded for the collaborator');
-    log.error('[recordPayroll] db error', { code: e instanceof Error ? e.message : String(e) });
+    if (document) await discardUploadedReceipt(auth.orgId, document);
+    if (isUniqueViolation(e) || e instanceof PayrollConflictError) return Errors.CONFLICT('This month was already recorded for the collaborator');
+    log.error('[recordPayroll] db error', { code: e instanceof Error ? e.name : 'unknown' });
     return Errors.INTERNAL();
   }
+  await discardReceiptObject(posted.replacedReceiptPath);
 
   log.adminAction(auth.userId, 'record_payroll', 'payroll_collaborator', collaborator.id);
   revalidatePayroll();
@@ -165,7 +168,7 @@ export async function deletePayrollRecord(_prev: ActionResult, formData: FormDat
   const record = await findPayrollRecord(auth.orgId, auth.data.id);
   if (!record) return Errors.NOT_FOUND();
 
-  const closed = await closedPeriodError(auth.orgId, [payrollIncurredOn(record.period)]);
+  const closed = await closedPeriodError(auth.orgId, [payrollIncurredOn(record.period), record.expenseIncurredOn]);
   if (closed) return closed;
 
   await deletePayrollPosting(auth.orgId, record);
@@ -176,7 +179,7 @@ export async function deletePayrollRecord(_prev: ActionResult, formData: FormDat
 }
 
 export async function getPayrollReceiptUrl(_prev: ActionResult, formData: FormData): Promise<ActionResult<{ url: string }>> {
-  const auth = await authorize(PayrollRecordIdSchema, formData, 'payroll-receipt-url', 'read');
+  const auth = await authorize(PayrollRecordIdSchema, formData, 'payroll-receipt-url');
   if (!auth.ok) return auth.result;
 
   const receipt = await findPayrollReceipt(auth.orgId, auth.data.id);

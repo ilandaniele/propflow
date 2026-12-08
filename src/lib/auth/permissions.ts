@@ -16,6 +16,11 @@ export function canAccess(role: StaffRole | null, area: StaffArea, access: Staff
   return WRITABLE_AREA[role] === area;
 }
 
+/** Payroll holds personal data, so only full admins and the finance role see it (not viewers). */
+export function canAccessPayroll(role: StaffRole | null): boolean {
+  return role === null || role === 'finance';
+}
+
 export function homePathFor(role: StaffRole | null): string {
   if (role === 'finance') return '/dashboard/finance';
   if (role === 'operations' || role === 'viewer') return '/dashboard/incidents';
@@ -27,13 +32,14 @@ export function isStaffRole(value: unknown): value is StaffRole {
 }
 
 const PANEL_HREF = '/dashboard';
-const FINANCE_NAV = ['/dashboard/finance', '/dashboard/finance/utilities', '/dashboard/finance/payroll'];
+const PAYROLL_HREF = '/dashboard/finance/payroll';
+const FINANCE_NAV = ['/dashboard/finance', '/dashboard/finance/utilities'];
 const OPERATIONS_NAV = ['/dashboard/incidents', '/dashboard/maintenance', '/dashboard/concierge'];
 
 /** Sidebar links a restricted staff role may see; null means every link. */
 export function navHrefsFor(role: StaffRole | null): string[] | null {
   if (role === null) return null;
-  if (role === 'finance') return [PANEL_HREF, ...FINANCE_NAV];
+  if (role === 'finance') return [PANEL_HREF, ...FINANCE_NAV, PAYROLL_HREF];
   if (role === 'operations') return [PANEL_HREF, ...OPERATIONS_NAV];
   return [PANEL_HREF, ...FINANCE_NAV, ...OPERATIONS_NAV];
 }

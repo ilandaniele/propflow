@@ -3150,7 +3150,9 @@
       "invalidTotal": "The total must be greater than 0 with at most 2 decimals.",
       "duplicate": "A common charge with that concept already exists for that month on this property.",
       "nothingToBill": "No unit has an active contract that month, so there is nobody to bill.",
-      "payrollCurrency": "Some payroll that month is not in soles, so it cannot be added to the split."
+      "payrollCurrency": "Some payroll that month is not in soles, so it cannot be added to the split.",
+      "payrollDuplicate": "This month's payroll was already billed in another common charge for this property.",
+      "payrollChanged": "The payroll changed since the preview. Preview again to review the new amount."
     },
     "includePayroll": "Include this month's payroll in the total",
     "previewPayroll": "Includes payroll of {payroll}. Total to split: {total}."

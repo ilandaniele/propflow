@@ -47,4 +47,6 @@ CREATE TABLE `payroll_records` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `uq_payroll_records_collaborator_period` ON `payroll_records` (`collaborator_id`,`period`);--> statement-breakpoint
-CREATE INDEX `idx_payroll_records_org_period` ON `payroll_records` (`org_id`,`period`);
+CREATE INDEX `idx_payroll_records_org_period` ON `payroll_records` (`org_id`,`period`);--> statement-breakpoint
+ALTER TABLE `common_charges` ADD `payroll_cents` integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX `uq_common_charges_payroll_property_period` ON `common_charges` (`org_id`,`property_id`,`period`) WHERE payroll_cents > 0;

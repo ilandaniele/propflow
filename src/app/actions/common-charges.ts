@@ -10,7 +10,7 @@ import type { ActionResult } from '@/lib/errors';
 import { CommonChargeSchema, type CommonChargeInput } from '@/lib/schemas/common-charge';
 import { createCommonCharge, planCommonCharge, type CommonChargeRequest, type CommonChargePreviewRow } from '@/lib/finance/common-charge';
 
-export type CommonChargePreview = { rows: CommonChargePreviewRow[]; payrollAmount: string; totalAmount: string; billedAmount: string; unbilledAmount: string };
+export type CommonChargePreview = { rows: CommonChargePreviewRow[]; payrollCents: number; payrollAmount: string; totalAmount: string; billedAmount: string; unbilledAmount: string };
 export type PreviewCommonChargeResult = ActionResult<CommonChargePreview>;
 export type ConfirmCommonChargeResult = ActionResult<{ created: number; billedAmount: string }>;
 
@@ -26,11 +26,11 @@ async function authorize(input: CommonChargeInput, action: string): Promise<Auth
   const parsed = CommonChargeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, result: Errors.VALIDATION_ERROR(parsed.error.flatten()) };
 
-  const { property_id, description, total_amount, method, month, due_date, include_payroll } = parsed.data;
+  const { property_id, description, total_amount, method, month, due_date, include_payroll, expected_payroll_cents } = parsed.data;
   return {
     ok: true,
     userId: ctx.userId,
-    request: { orgId: ctx.orgId, propertyId: property_id, description, totalAmount: total_amount, method, month, dueDate: due_date, includePayroll: include_payroll },
+    request: { orgId: ctx.orgId, propertyId: property_id, description, totalAmount: total_amount, method, month, dueDate: due_date, includePayroll: include_payroll, expectedPayrollCents: expected_payroll_cents },
   };
 }
 
@@ -48,7 +48,7 @@ export async function previewCommonCharge(input: CommonChargeInput): Promise<Pre
   try {
     const plan = await planCommonCharge(auth.request);
     if (plan.status !== 'ok') return splitError(plan);
-    return ok({ rows: plan.rows, payrollAmount: plan.payrollAmount, totalAmount: plan.totalAmount, billedAmount: plan.billedAmount, unbilledAmount: plan.unbilledAmount });
+    return ok({ rows: plan.rows, payrollCents: plan.payrollCents, payrollAmount: plan.payrollAmount, totalAmount: plan.totalAmount, billedAmount: plan.billedAmount, unbilledAmount: plan.unbilledAmount });
   } catch (e) {
     log.error('[previewCommonCharge] db error', { code: e instanceof Error ? e.message : String(e) });
     return Errors.INTERNAL();
@@ -58,6 +58,9 @@ export async function previewCommonCharge(input: CommonChargeInput): Promise<Pre
 export async function confirmCommonCharge(input: CommonChargeInput): Promise<ConfirmCommonChargeResult> {
   const auth = await authorize(input, 'confirm-common-charge');
   if (!auth.ok) return auth.result;
+  if (auth.request.includePayroll && auth.request.expectedPayrollCents === undefined) {
+    return Errors.VALIDATION_ERROR({ formErrors: [], fieldErrors: { expected_payroll_cents: ['Required when including payroll'] } });
+  }
 
   let outcome;
   try {
@@ -68,6 +71,8 @@ export async function confirmCommonCharge(input: CommonChargeInput): Promise<Con
   }
 
   if (outcome.status === 'duplicate') return err('DUPLICATE', 'A common charge with this description already exists for that month');
+  if (outcome.status === 'payroll_duplicate') return err('PAYROLL_DUPLICATE', 'The payroll of that month was already billed in another common charge');
+  if (outcome.status === 'payroll_changed') return err('PAYROLL_CHANGED', 'The payroll changed since the preview');
   if (outcome.status === 'nothing_to_bill') return err('NOTHING_TO_BILL', 'No unit has an active contract that month');
   if (outcome.status !== 'done') return splitError(outcome);
 

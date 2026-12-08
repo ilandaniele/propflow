@@ -4170,6 +4170,14 @@
           "notNull": true,
           "autoincrement": false
         },
+        "payroll_cents": {
+          "name": "payroll_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -4195,6 +4203,16 @@
             "description"
           ],
           "isUnique": true
+        },
+        "uq_common_charges_payroll_property_period": {
+          "name": "uq_common_charges_payroll_property_period",
+          "columns": [
+            "org_id",
+            "property_id",
+            "period"
+          ],
+          "isUnique": true,
+          "where": "payroll_cents > 0"
         }
       },
       "foreignKeys": {

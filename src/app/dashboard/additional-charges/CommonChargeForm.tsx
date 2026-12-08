@@ -54,6 +54,8 @@ export function CommonChargeForm({ properties, defaultMonth }: { properties: Pro
       DUPLICATE: t('errors.duplicate'),
       NOTHING_TO_BILL: t('errors.nothingToBill'),
       PAYROLL_CURRENCY: t('errors.payrollCurrency'),
+      PAYROLL_DUPLICATE: t('errors.payrollDuplicate'),
+      PAYROLL_CHANGED: t('errors.payrollChanged'),
     };
     return known[actionError.code] ?? actionErrorMessage(actionError);
   };
@@ -68,9 +70,11 @@ export function CommonChargeForm({ properties, defaultMonth }: { properties: Pro
   };
 
   const runConfirm = () => {
+    if (!preview) return;
     startTransition(async () => {
-      const result = await confirmCommonCharge(input);
+      const result = await confirmCommonCharge({ ...input, expected_payroll_cents: preview.payrollCents });
       setError(result.error ?? null);
+      if (result.error?.code === 'PAYROLL_CHANGED') setPreview(null);
       if (result.data) {
         setDone(result.data);
         setPreview(null);

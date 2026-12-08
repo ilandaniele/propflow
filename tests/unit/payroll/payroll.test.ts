@@ -50,6 +50,16 @@ describe('payroll schemas', () => {
     expect(RecordPayrollSchema.safeParse({ ...record, period: '2026-13' }).success).toBe(false);
   });
 
+  it('rejects impossible calendar dates and periods outside 2000-2100', () => {
+    expect(CreateCollaboratorSchema.safeParse({ ...collaborator, start_date: '2026-02-30' }).success).toBe(false);
+    expect(CreateCollaboratorSchema.safeParse({ ...collaborator, start_date: '2026-13-01' }).success).toBe(false);
+    expect(CreateCollaboratorSchema.safeParse({ ...collaborator, start_date: '2024-02-29' }).success).toBe(true);
+    expect(RecordPayrollSchema.safeParse({ ...record, paid_on: '2026-04-31' }).success).toBe(false);
+    expect(RecordPayrollSchema.safeParse({ ...record, period: '1999-12' }).success).toBe(false);
+    expect(RecordPayrollSchema.safeParse({ ...record, period: '2101-01' }).success).toBe(false);
+    expect(RecordPayrollSchema.safeParse({ ...record, period: '2100-12' }).success).toBe(true);
+  });
+
   it('falls back to safe paging values', () => {
     expect(PayrollPageSchema.parse({ month: 'bad', page: '-3' })).toEqual({ month: undefined, page: 1 });
   });

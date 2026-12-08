@@ -7,7 +7,19 @@ import { payrollTotalCents } from '@/lib/payroll/math';
 const blankToUndefined = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value);
 const hasAtMostTwoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const MIN_PERIOD_YEAR = 2000;
+const MAX_PERIOD_YEAR = 2100;
+
+const isRealDate = (value: string) => {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isRealDate, 'Invalid date');
+const period = z.string().regex(MONTH_PATTERN).refine(
+  (value) => Number(value.slice(0, 4)) >= MIN_PERIOD_YEAR && Number(value.slice(0, 4)) <= MAX_PERIOD_YEAR,
+  `Year must be between ${MIN_PERIOD_YEAR} and ${MAX_PERIOD_YEAR}`,
+);
 const salary = z.coerce.number().positive().max(10_000_000).refine(hasAtMostTwoDecimals, 'At most two decimals');
 const adjustment = z.preprocess(
   blankToUndefined,
@@ -39,7 +51,7 @@ export const CollaboratorActiveSchema = z.object({
 
 export const RecordPayrollSchema = z.object({
   collaborator_id: z.string().guid(),
-  period:          z.string().regex(MONTH_PATTERN),
+  period,
   gross_amount:    salary,
   bonuses:         adjustment,
   deductions:      adjustment,

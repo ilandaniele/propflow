@@ -1,6 +1,6 @@
-import { and, asc, count, eq, sql, type AnyColumn } from 'drizzle-orm';
+import { and, asc, count, eq, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { documents, payrollCollaborators, payrollRecords, properties } from '@/lib/db/schema';
+import { documents, expenses, payrollCollaborators, payrollRecords, properties } from '@/lib/db/schema';
 import { BASE_CURRENCY } from '@/lib/finance/currency';
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination';
 
@@ -23,13 +23,42 @@ export async function findCollaborator(orgId: string, collaboratorId: string) {
   return row ?? null;
 }
 
-export async function findPayrollRecord(orgId: string, recordId: string) {
-  const [row] = await db
-    .select({ id: payrollRecords.id, period: payrollRecords.period, expenseId: payrollRecords.expenseId })
+function selectPayrollRecord(orgId: string, condition: SQL | undefined) {
+  return db
+    .select({
+      id: payrollRecords.id,
+      period: payrollRecords.period,
+      expenseId: payrollRecords.expenseId,
+      expenseIncurredOn: expenses.incurredOn,
+      documentId: payrollRecords.documentId,
+      receiptPath: documents.storagePath,
+    })
     .from(payrollRecords)
-    .where(and(eq(payrollRecords.id, recordId), eq(payrollRecords.orgId, orgId)))
+    .leftJoin(expenses, and(eq(expenses.id, payrollRecords.expenseId), eq(expenses.orgId, orgId)))
+    .leftJoin(documents, and(eq(documents.id, payrollRecords.documentId), eq(documents.orgId, orgId)))
+    .where(and(eq(payrollRecords.orgId, orgId), condition))
     .limit(1);
+}
+
+export type PayrollRecordRef = NonNullable<Awaited<ReturnType<typeof findPayrollRecord>>>;
+
+export async function findPayrollRecord(orgId: string, recordId: string) {
+  const [row] = await selectPayrollRecord(orgId, eq(payrollRecords.id, recordId));
   return row ?? null;
+}
+
+export async function findPayrollRecordForPeriod(orgId: string, collaboratorId: string, period: string) {
+  const [row] = await selectPayrollRecord(orgId, and(eq(payrollRecords.collaboratorId, collaboratorId), eq(payrollRecords.period, period)));
+  return row ?? null;
+}
+
+export async function isPayrollExpense(orgId: string, expenseId: string) {
+  const [row] = await db
+    .select({ id: payrollRecords.id })
+    .from(payrollRecords)
+    .where(and(eq(payrollRecords.orgId, orgId), eq(payrollRecords.expenseId, expenseId)))
+    .limit(1);
+  return Boolean(row);
 }
 
 export async function findPayrollReceipt(orgId: string, recordId: string) {

@@ -3150,7 +3150,9 @@
       "invalidTotal": "O total deve ser maior que 0 e ter no máximo 2 casas decimais.",
       "duplicate": "Já existe um encargo comum com esse conceito para esse mês neste imóvel.",
       "nothingToBill": "Nenhuma unidade tem contrato vigente nesse mês; não há a quem cobrar.",
-      "payrollCurrency": "Há remunerações em moeda diferente de soles nesse mês; não podem ser somadas ao rateio."
+      "payrollCurrency": "Há remunerações em moeda diferente de soles nesse mês; não podem ser somadas ao rateio.",
+      "payrollDuplicate": "A remuneração desse mês já foi cobrada em outra despesa comum deste imóvel.",
+      "payrollChanged": "As remunerações mudaram desde a pré-visualização. Gere a pré-visualização novamente para revisar o novo valor."
     },
     "includePayroll": "Incluir as remunerações do mês no total",
     "previewPayroll": "Inclui remunerações de {payroll}. Total a ratear: {total}."

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { asc, eq } from 'drizzle-orm';
 import { getTranslations } from 'next-intl/server';
-import { canStaffWrite, requireStaff } from '@/lib/auth/guards';
+import { canStaffWrite, requirePayrollStaff } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
 import { properties } from '@/lib/db/schema';
 import { Badge } from '@/components/ui/Badge';
@@ -53,7 +53,7 @@ async function RecordCell({ row }: { row: CollaboratorRow }) {
 
 export default async function PayrollPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   let ctx;
-  try { ctx = await requireStaff('finance', 'read'); } catch { redirect('/login'); }
+  try { ctx = await requirePayrollStaff(); } catch { redirect('/login'); }
 
   const params = PayrollPageSchema.parse(await searchParams);
   const month = params.month ?? currentMonth(new Date());

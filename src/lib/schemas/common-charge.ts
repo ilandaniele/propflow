@@ -12,6 +12,7 @@ export const CommonChargeSchema = z.object({
   month: z.string().regex(MONTH_PATTERN),
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   include_payroll: z.boolean().default(false),
+  expected_payroll_cents: z.number().int().min(0).max(1_000_000_000_000).optional(),
 });
 
 export type CommonChargeInput = z.input<typeof CommonChargeSchema>;

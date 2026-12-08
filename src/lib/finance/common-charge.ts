@@ -1,6 +1,7 @@
-import { and, eq, gte, isNotNull, isNull, lte, ne, or } from 'drizzle-orm';
+import { and, eq, gt, gte, isNotNull, isNull, lte, ne, or } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { asBatch, chunk, rowsPerInsert } from '@/lib/db/batch';
+import { isUniqueViolation } from '@/lib/db/errors';
 import { charges, commonCharges, contracts, tenants, units } from '@/lib/db/schema';
 import { payrollMonthTotal } from '@/lib/payroll/queries';
 import { monthBounds } from './utility-split';
@@ -8,6 +9,7 @@ import {
   centsToAmount,
   chargesForShares,
   splitCommonCharge,
+  toCents,
   type CommonSplitMethod,
   type ContractCharge,
   type UnitOccupant,
@@ -22,6 +24,8 @@ export interface CommonChargeRequest {
   month: string;
   dueDate: string;
   includePayroll?: boolean;
+  /** Payroll total (cents) the admin saw in the preview; creation is refused if it changed since. */
+  expectedPayrollCents?: number;
 }
 
 export interface CommonChargePreviewRow {
@@ -38,6 +42,7 @@ export type CommonChargePlan =
     status: 'ok';
     rows: CommonChargePreviewRow[];
     charges: ContractCharge[];
+    payrollCents: number;
     payrollAmount: string;
     totalAmount: string;
     billedAmount: string;
@@ -94,7 +99,7 @@ export async function planCommonCharge(request: CommonChargeRequest): Promise<Co
   if (payroll.hasForeignCurrency) return { status: 'payroll_currency' };
 
   const grouped = groupRows(unitRows);
-  const split = splitCommonCharge(request.totalAmount + payroll.cents / 100, request.method, grouped.units);
+  const split = splitCommonCharge((toCents(request.totalAmount) + payroll.cents) / 100, request.method, grouped.units);
   if (!split.ok) return split.reason === 'missing_area' ? { status: 'missing_area', unitLabels: split.unitLabels } : { status: split.reason };
 
   const tenantsByUnit = new Map(grouped.units.map((unit) => [unit.unitId, unit.tenants]));
@@ -105,6 +110,7 @@ export async function planCommonCharge(request: CommonChargeRequest): Promise<Co
     status: 'ok',
     rows: split.shares.map((share) => ({ unitId: share.unitId, label: share.label, amount: centsToAmount(share.cents), tenants: tenantsByUnit.get(share.unitId) ?? [] })),
     charges: contractCharges,
+    payrollCents: payroll.cents,
     payrollAmount: centsToAmount(payroll.cents),
     totalAmount: centsToAmount(totalCents),
     billedAmount: centsToAmount(billedCents),
@@ -112,9 +118,33 @@ export async function planCommonCharge(request: CommonChargeRequest): Promise<Co
   };
 }
 
+async function findDuplicate(request: CommonChargeRequest, period: string, withPayroll: boolean): Promise<'duplicate' | 'payroll_duplicate' | null> {
+  const scope = and(
+    eq(commonCharges.orgId, request.orgId),
+    eq(commonCharges.propertyId, request.propertyId),
+    eq(commonCharges.period, period),
+  );
+  const [sameDescription] = await db
+    .select({ id: commonCharges.id })
+    .from(commonCharges)
+    .where(and(scope, eq(commonCharges.description, request.description)))
+    .limit(1);
+  if (sameDescription) return 'duplicate';
+  if (!withPayroll) return null;
+
+  const [billedPayroll] = await db
+    .select({ id: commonCharges.id })
+    .from(commonCharges)
+    .where(and(scope, gt(commonCharges.payrollCents, 0)))
+    .limit(1);
+  return billedPayroll ? 'payroll_duplicate' : null;
+}
+
 export type CreateCommonChargeOutcome =
   | Exclude<CommonChargePlan, { status: 'ok' }>
   | { status: 'duplicate' }
+  | { status: 'payroll_duplicate' }
+  | { status: 'payroll_changed' }
   | { status: 'nothing_to_bill' }
   | { status: 'done'; created: number; billedAmount: string };
 
@@ -122,19 +152,11 @@ export async function createCommonCharge(request: CommonChargeRequest, createdBy
   const plan = await planCommonCharge(request);
   if (plan.status !== 'ok') return plan;
   if (plan.charges.length === 0) return { status: 'nothing_to_bill' };
+  if (request.includePayroll && request.expectedPayrollCents !== plan.payrollCents) return { status: 'payroll_changed' };
 
   const period = monthBounds(request.month).first;
-  const [existing] = await db
-    .select({ id: commonCharges.id })
-    .from(commonCharges)
-    .where(and(
-      eq(commonCharges.orgId, request.orgId),
-      eq(commonCharges.propertyId, request.propertyId),
-      eq(commonCharges.period, period),
-      eq(commonCharges.description, request.description),
-    ))
-    .limit(1);
-  if (existing) return { status: 'duplicate' };
+  const duplicate = await findDuplicate(request, period, plan.payrollCents > 0);
+  if (duplicate) return { status: duplicate };
 
   const commonChargeId = crypto.randomUUID();
   const chargeRows = plan.charges.map((charge) => ({
@@ -156,11 +178,20 @@ export async function createCommonCharge(request: CommonChargeRequest, createdBy
     method: request.method,
     period,
     dueDate: request.dueDate,
+    payrollCents: plan.payrollCents,
     createdBy,
   });
   const inserts = chunk(chargeRows, rowsPerInsert(charges)).map((part) => db.insert(charges).values(part));
   const batch = asBatch([header, ...inserts]);
-  if (batch) await db.batch(batch);
+  try {
+    if (batch) await db.batch(batch);
+  } catch (e) {
+    if (!isUniqueViolation(e)) throw e;
+    // A concurrent request won the race; the batch is atomic, so nothing was written.
+    const raced = await findDuplicate(request, period, plan.payrollCents > 0);
+    if (raced) return { status: raced };
+    throw e;
+  }
 
   return { status: 'done', created: chargeRows.length, billedAmount: plan.billedAmount };
 }
