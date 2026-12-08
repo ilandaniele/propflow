@@ -11,6 +11,7 @@ import { UploadStatementForm } from './UploadStatementForm';
 import { ReconciliationTable, type ReconciliationRow } from './ReconciliationTable';
 import { RestoreLineButton } from './RestoreLineButton';
 import { formatSoles } from './format';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Bank reconciliation' };
 
@@ -58,7 +59,7 @@ export default async function ReconciliationPage() {
           <ul className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-sm">
             {matched.map((line) => (
               <li key={line.id} className="flex flex-wrap justify-between gap-2 px-4 py-2">
-                <span className="text-slate-600">{line.postedOn} · {line.description}</span>
+                <span className="text-slate-600">{formatDate(line.postedOn)} · {line.description}</span>
                 <span className="tabular-nums font-medium text-emerald-700">{formatSoles(line.amount)}</span>
               </li>
             ))}
@@ -72,7 +73,7 @@ export default async function ReconciliationPage() {
           <ul className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-sm">
             {ignored.map((line) => (
               <li key={line.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
-                <span className="text-slate-500">{line.postedOn} · {line.description} · {formatSoles(line.amount)}</span>
+                <span className="text-slate-500">{formatDate(line.postedOn)} · {line.description} · {formatSoles(line.amount)}</span>
                 <RestoreLineButton lineId={line.id} />
               </li>
             ))}

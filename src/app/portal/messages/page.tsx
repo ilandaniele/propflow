@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { MessageBadges } from '@/components/messages/MessageBadges';
 import { MessageAttachmentLink } from '@/components/messages/MessageAttachmentLink';
 import { SendMessageForm } from './SendMessageForm';
+import { formatDate } from '@/lib/format-date';
 
 export default async function PortalMessagesPage() {
   let ctx;
@@ -33,7 +34,7 @@ export default async function PortalMessagesPage() {
                 <h2 className="font-medium text-slate-900">{message.subject}</h2>
                 <MessageBadges kind={message.kind} status={message.status} />
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">{message.createdAt.toISOString().slice(0, 10)}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{formatDate(message.createdAt)}</p>
               <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{message.body}</p>
               <MessageAttachmentLink messageId={message.id} name={message.attachmentName} size={message.attachmentSize} />
               {message.reply && (

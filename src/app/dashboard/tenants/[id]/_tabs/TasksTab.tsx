@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { StatusPill } from '@/components/ui/Badge';
 import Link from 'next/link';
+import { formatDate } from '@/lib/format-date';
 
 interface Props {
   tenantId: string;
@@ -59,11 +60,11 @@ export async function TasksTab({ tenantId }: Props) {
                 <div>
                   <p className="text-sm font-medium text-slate-900">{task.title}</p>
                   <p className="text-xs text-slate-500">
-                    {task.taskType} · {t('due')} {task.dueAt ? new Date(task.dueAt).toLocaleDateString() : '—'}
+                    {task.taskType} · {t('due')} {task.dueAt ? formatDate(task.dueAt) : '—'}
                   </p>
                   {task.completedAt && (
                     <p className="text-xs text-green-600">
-                      {t('completed')} {new Date(task.completedAt).toLocaleDateString()}
+                      {t('completed')} {formatDate(task.completedAt)}
                     </p>
                   )}
                 </div>

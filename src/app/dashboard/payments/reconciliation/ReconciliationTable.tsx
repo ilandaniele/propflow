@@ -6,6 +6,7 @@ import { createPaymentFromBankLine, matchBankLine, setBankLineIgnored } from '@/
 import { actionErrorMessage, type ActionResult } from '@/lib/errors';
 import { Button } from '@/components/ui/Button';
 import { formatSoles } from './format';
+import { formatDate } from '@/lib/format-date';
 
 type Candidate = { id: string; amount: string; paidAt: string; tenantName: string | null };
 type ContractOption = { id: string; tenantName: string };
@@ -37,7 +38,7 @@ function MatchForm({ row }: { row: ReconciliationRow }) {
       <select name="payment_id" defaultValue={row.suggestedId ?? row.candidates[0].id} aria-label={t('actions.payment')} className={selectClass}>
         {row.candidates.map((candidate) => (
           <option key={candidate.id} value={candidate.id}>
-            {candidate.id === row.suggestedId ? '★ ' : ''}{candidate.tenantName ?? '—'} · {candidate.paidAt}
+            {candidate.id === row.suggestedId ? '★ ' : ''}{candidate.tenantName ?? '—'} · {formatDate(candidate.paidAt)}
           </option>
         ))}
       </select>
@@ -84,7 +85,7 @@ function LineRow({ row, contracts }: { row: ReconciliationRow; contracts: Contra
 
   return (
     <tr className="align-top">
-      <td className="px-4 py-3 whitespace-nowrap text-slate-600">{row.postedOn}</td>
+      <td className="px-4 py-3 whitespace-nowrap text-slate-600">{formatDate(row.postedOn)}</td>
       <td className="px-4 py-3 text-slate-900">
         {row.description}
         {row.reference && <span className="block text-xs text-slate-500">{row.reference}</span>}

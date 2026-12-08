@@ -1806,7 +1806,7 @@
       "occupancy": "Ocupación",
       "occupancySub": "{occupied} / {total} unidades",
       "rentCollected": "Renta Cobrada",
-      "rentCollectedSub": "Este mes (aprobado)",
+      "rentCollectedSub": "Aprobado en {month} · por unidad",
       "openIncidents": "Incidentes Abiertos",
       "openIncidentsSub": "Sin resolver",
       "overdueTenants": "Inquilinos Vencidos",
@@ -1839,6 +1839,16 @@
       "feedback": "Feedback de Inquilinos",
       "feedbackSub": "Ver calificaciones de satisfacción"
     }
+  },
+  "rentCollected": {
+    "title": "Renta cobrada por unidad · {month}",
+    "month": "Mes",
+    "property": "Propiedad",
+    "allProperties": "Todas las propiedades",
+    "apply": "Aplicar",
+    "colUnit": "Unidad",
+    "colCollected": "Cobrado",
+    "total": "Total"
   },
   "announcements": {
     "title": "Anuncios",
@@ -4028,8 +4038,8 @@
     "wholeProperty": "Toda la propiedad",
     "monthlyEstimate": "Estimado mensual (S/)",
     "perMonth": "/mes",
-    "startDate": "Fecha de inicio",
-    "since": "desde",
+    "startDate": "Fecha de solicitud",
+    "since": "Solicitud:",
     "notes": "Notas",
     "holder": "Titular",
     "holderKind": "Tipo de titular",

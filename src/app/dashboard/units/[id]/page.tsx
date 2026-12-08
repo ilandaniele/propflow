@@ -17,6 +17,7 @@ import { getUnitImagesAdmin } from '@/app/actions/unit-images';
 import { UnitBedsSection } from '@/components/unit-beds/UnitBedsSection';
 import { listTenantOptions, listUnitBeds } from '@/lib/unit-beds/queries';
 import { CustomFieldsCard } from '@/components/custom-fields/CustomFieldsCard';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Unit Details' };
 
@@ -62,7 +63,7 @@ export default async function UnitDetailPage({ params }: Props) {
   const tenant = tenantRows[0] ?? null;
 
   const createdDate = unit.createdAt
-    ? new Date(unit.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+    ? formatDate(unit.createdAt)
     : '—';
 
   const toiletLabel =

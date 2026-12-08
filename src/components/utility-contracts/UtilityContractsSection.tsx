@@ -3,20 +3,19 @@ import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input, Select, Textarea } from '@/components/ui/Input';
 import {
-  changeUtilityHolder,
   createUtilityContract,
   editUtilityContract,
   removeUtilityContract,
 } from '@/app/actions/utility-contracts';
-import { HOLDER_KINDS, UTILITY_TYPES } from '@/lib/utility-contracts/schemas';
+import { UTILITY_TYPES } from '@/lib/utility-contracts/schemas';
 import type { PropertyUtilities, UtilityContractRow } from '@/lib/utility-contracts/queries';
 import { ActionForm } from './ActionForm';
+import { formatDate } from '@/lib/format-date';
 
 type Props = PropertyUtilities & { page: number };
 type Translate = (key: string) => string;
 
 const formGrid = 'grid gap-3 sm:grid-cols-2 items-end';
-const today = () => new Date().toISOString().slice(0, 10);
 
 function ContractFields({ t, units, contract, prefix }: {
   t: Translate;
@@ -44,17 +43,6 @@ function ContractFields({ t, units, contract, prefix }: {
   );
 }
 
-function HolderFields({ t, prefix }: { t: Translate; prefix: string }) {
-  return (
-    <>
-      <Select id={`${prefix}_holder_kind`} name="holder_kind" label={t('holderKind')} defaultValue="owner" required>
-        {HOLDER_KINDS.map((kind) => <option key={kind} value={kind}>{t(`holderKinds.${kind}`)}</option>)}
-      </Select>
-      <Input id={`${prefix}_holder_name`} name="holder_name" label={t('holderName')} required maxLength={120} />
-    </>
-  );
-}
-
 function ContractItem({ t, contract, units }: { t: Translate; contract: UtilityContractRow; units: PropertyUtilities['units'] }) {
   const prefix = `uc_${contract.id}`;
   return (
@@ -66,10 +54,9 @@ function ContractItem({ t, contract, units }: { t: Translate; contract: UtilityC
             {contract.supplyNumber && <span className="text-slate-500"> · {t('supplyShort')} {contract.supplyNumber}</span>}
           </p>
           <p className="text-xs text-slate-500">
-            {t('holder')}: {contract.holderName} ({t(`holderKinds.${contract.holderKind}`)})
-            {' · '}{contract.unitLabel ?? t('wholeProperty')}
+            {contract.unitLabel ?? t('wholeProperty')}
             {contract.monthlyEstimate != null && <> · S/ {Number(contract.monthlyEstimate).toLocaleString('es-PE', { minimumFractionDigits: 2 })}{t('perMonth')}</>}
-            {contract.startDate && <> · {t('since')} {contract.startDate}</>}
+            {contract.startDate && <> · {t('since')} {formatDate(contract.startDate)}</>}
           </p>
           {contract.notes && <p className="mt-1 text-xs text-slate-600 whitespace-pre-line">{contract.notes}</p>}
         </div>
@@ -77,26 +64,6 @@ function ContractItem({ t, contract, units }: { t: Translate; contract: UtilityC
           <input type="hidden" name="id" value={contract.id} />
         </ActionForm>
       </div>
-
-      {contract.changes.length > 0 && (
-        <ul className="ml-3 border-l border-slate-200 pl-3 text-xs text-slate-500">
-          {contract.changes.map((change) => (
-            <li key={change.id}>
-              {change.changedOn}: {change.fromHolder} → {change.toHolder}{change.reason && ` (${change.reason})`}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <details className="text-sm">
-        <summary className="cursor-pointer text-blue-600">{t('changeHolder')}</summary>
-        <ActionForm action={changeUtilityHolder} submitLabel={t('saveChange')} pendingLabel={t('saving')} className={`${formGrid} mt-2`}>
-          <input type="hidden" name="id" value={contract.id} />
-          <HolderFields t={t} prefix={`${prefix}_change`} />
-          <Input id={`${prefix}_changed_on`} name="changed_on" label={t('changedOn')} type="date" defaultValue={today()} required />
-          <Input id={`${prefix}_reason`} name="reason" label={t('reason')} placeholder={t('reasonPlaceholder')} maxLength={300} />
-        </ActionForm>
-      </details>
 
       <details className="text-sm">
         <summary className="cursor-pointer text-blue-600">{t('edit')}</summary>
@@ -142,7 +109,6 @@ export async function UtilityContractsSection({ property, units, contracts, hasM
           <ActionForm action={createUtilityContract} submitLabel={t('add')} pendingLabel={t('saving')} className={`${formGrid} mt-3`}>
             <input type="hidden" name="property_id" value={property.id} />
             <ContractFields t={t} units={units} prefix="uc_new" />
-            <HolderFields t={t} prefix="uc_new" />
           </ActionForm>
         </details>
       </Card>

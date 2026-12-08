@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusPill } from '@/components/ui/Badge';
+import { formatDate } from '@/lib/format-date';
 
 interface Props {
   tenantId: string;
@@ -48,7 +49,7 @@ export async function ContractsTab({ tenantId }: Props) {
               <div key={c.id} className="py-4 flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-900">S/ {Number(c.monthlyRent).toLocaleString('es-PE', { minimumFractionDigits: 2 })}{t('perMonth')}</p>
-                  <p className="text-xs text-slate-500">{c.startDate} → {c.endDate ?? '—'}</p>
+                  <p className="text-xs text-slate-500">{formatDate(c.startDate)} → {c.endDate ? formatDate(c.endDate) : '—'}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <StatusPill status={c.status} />

@@ -6,6 +6,7 @@ import { db } from '@/lib/db';
 import { tenants, sanctions } from '@/lib/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import { Badge } from '@/components/ui/Badge';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'My Sanctions' };
 
@@ -57,7 +58,7 @@ export default async function PortalSanctionsPage() {
                   </div>
                   <p className="text-xs text-slate-600 mt-0.5">{s.reason}</p>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    {s.createdAt ? new Date(s.createdAt).toLocaleDateString() : '—'}
+                    {s.createdAt ? formatDate(s.createdAt) : '—'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">

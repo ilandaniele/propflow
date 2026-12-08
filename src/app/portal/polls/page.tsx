@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PollResults } from '@/components/polls/PollResults';
 import { VoteForm } from './VoteForm';
+import { formatDate } from '@/lib/format-date';
 
 export default async function PortalPollsPage() {
   let ctx;
@@ -26,7 +27,7 @@ export default async function PortalPollsPage() {
               <h2 className="font-medium text-slate-900">{poll.question}</h2>
               <p className="text-xs text-slate-500 mt-0.5 mb-3">
                 {poll.isOpen ? t('open') : t('closed')}
-                {poll.closesAt && poll.isOpen && ` · ${t('closesOn', { date: poll.closesAt.toISOString().slice(0, 10) })}`}
+                {poll.closesAt && poll.isOpen && ` · ${t('closesOn', { date: formatDate(poll.closesAt) })}`}
               </p>
               {poll.isOpen && !poll.viewerOptionId ? (
                 <VoteForm pollId={poll.id} options={poll.options} />

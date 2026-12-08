@@ -7,6 +7,7 @@ import { tenantTasks, tenants } from '@/lib/db/schema';
 import { eq, asc } from 'drizzle-orm';
 import { getTranslations } from 'next-intl/server';
 import { StatusPill } from '@/components/ui/Badge';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Tenant Tasks' };
 
@@ -58,7 +59,7 @@ export default async function TasksPage() {
                   <Link href={`/dashboard/tenants/${task.tenantId}`} className="text-brand-600 hover:underline">
                     {task.tenantFullName ?? 'Unknown'}
                   </Link>
-                  {' '}· {t('dueLabel')}: {new Date(task.dueAt!).toLocaleDateString()}
+                  {' '}· {t('dueLabel')}: {formatDate(task.dueAt!)}
                 </p>
               </div>
               <StatusPill status={task.status} />

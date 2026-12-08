@@ -6,6 +6,7 @@ import { db } from '@/lib/db';
 import { payments as paymentsTable, contracts, tenants, units, chargeConcepts } from '@/lib/db/schema';
 import { eq, desc, and, asc } from 'drizzle-orm';
 import { computePaymentKpis } from '@/lib/finance/payment-kpis';
+import { currentMonth, shiftMonth } from '@/lib/finance/month';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -19,6 +20,7 @@ import { ReceiptButton } from '@/components/payments/ReceiptButton';
 import { resolveStoredFileUrl } from '@/lib/storage/resolve';
 import { PAYMENT_PROOF_BUCKET } from '@/lib/finance/payment-proof';
 import { isSelectableStatus } from '@/lib/finance/payment-approval';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Payments' };
 
@@ -87,12 +89,8 @@ export default async function PaymentsPage() {
   const topMethods = Object.entries(byMethod).sort(([, a], [, b]) => b - a).slice(0, 4);
 
   // Monthly collected trend (last 6 months)
-  const now = new Date();
-  const last6months: string[] = [];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    last6months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
-  }
+  const thisMonth = currentMonth(new Date());
+  const last6months = [5, 4, 3, 2, 1, 0].map((monthsAgo) => shiftMonth(thisMonth, -monthsAgo));
   const maxMonthAmount = Math.max(1, ...last6months.map((k) => byMonth[k] ?? 0));
   const selectablePaymentIds = paymentRows.filter((p) => isSelectableStatus(p.status)).map((p) => p.id);
 
@@ -206,7 +204,7 @@ export default async function PaymentsPage() {
                   <td className="px-5 py-4 text-sm font-semibold text-slate-900">
                     S/ {Number(payment.amount).toLocaleString('es-PE', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="px-5 py-4 text-sm text-slate-500 hidden sm:table-cell">{payment.paidAt}</td>
+                  <td className="px-5 py-4 text-sm text-slate-500 hidden sm:table-cell">{formatDate(payment.paidAt)}</td>
                   <td className="px-5 py-4 text-sm text-slate-500 capitalize hidden md:table-cell">{payment.method}</td>
                   <td className="px-5 py-4"><StatusPill status={payment.status} /></td>
                   <td className="px-5 py-4 text-right space-x-3">

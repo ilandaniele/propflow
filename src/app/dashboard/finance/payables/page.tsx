@@ -15,6 +15,7 @@ import { PAYABLE_STATUSES, type PayableStatus } from '@/lib/finance/payables/sta
 import { formatSolesCents } from '@/lib/finance/payables/format';
 import { CreatePayableForm } from './CreatePayableForm';
 import { RegisterPaymentForm } from './RegisterPaymentForm';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Cuentas por pagar' };
 export const dynamic = 'force-dynamic';
@@ -121,7 +122,7 @@ export default async function PayablesPage({
             <tbody>
               {items.map((p) => (
                 <tr key={p.id} className="border-b border-slate-50 align-top hover:bg-slate-50">
-                  <td className="py-2 px-4 text-slate-700 whitespace-nowrap">{p.issuedOn}</td>
+                  <td className="py-2 px-4 text-slate-700 whitespace-nowrap">{formatDate(p.issuedOn)}</td>
                   <td className="py-2 px-4 text-slate-900">
                     {p.supplierName}
                     {(p.propertyName || p.categoryName) && (
@@ -132,7 +133,7 @@ export default async function PayablesPage({
                   <td className="py-2 px-4 text-slate-700">{p.documentRef ?? '—'}</td>
                   <td className="py-2 px-4 text-right text-slate-700 whitespace-nowrap">{formatSolesCents(p.amountCents)}</td>
                   <td className="py-2 px-4 text-right font-medium text-slate-900 whitespace-nowrap">{formatSolesCents(p.saldoCents)}</td>
-                  <td className="py-2 px-4 text-slate-700 whitespace-nowrap">{p.dueOn}</td>
+                  <td className="py-2 px-4 text-slate-700 whitespace-nowrap">{formatDate(p.dueOn)}</td>
                   <td className="py-2 px-4"><Badge variant={STATUS_BADGE[p.status]}>{t(`status.${p.status}`)}</Badge></td>
                   <td className="py-2 px-4">
                     {p.saldoCents > 0 && <RegisterPaymentForm payableId={p.id} saldoCents={p.saldoCents} today={today} />}

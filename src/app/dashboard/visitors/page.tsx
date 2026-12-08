@@ -9,6 +9,7 @@ import { AuthorizedVisitorsCard } from '@/components/visitors/AuthorizedVisitors
 import { PassphraseCheckForm } from '@/components/visitors/PassphraseCheckForm';
 import { listAuthorizedVisitors, listVisitorLogs } from '@/lib/visitors/queries';
 import { CreateVisitorForm } from './CreateVisitorForm';
+import { formatDate } from '@/lib/format-date';
 
 export default async function AdminVisitorsPage({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
   const ctx = await requireAdmin();
@@ -57,7 +58,7 @@ export default async function AdminVisitorsPage({ searchParams }: { searchParams
                 <tr key={v.id} className="border-b border-slate-50 hover:bg-slate-50">
                   <td className="py-2 pr-4 text-slate-900">{v.visitorName}</td>
                   <td className="py-2 pr-4 text-slate-600">{v.unitLabel ?? '—'}</td>
-                  <td className="py-2 pr-4 text-slate-600">{v.visitDate}</td>
+                  <td className="py-2 pr-4 text-slate-600">{formatDate(v.visitDate)}</td>
                   <td className="py-2 pr-4 text-slate-500">{v.entryTime ? new Date(v.entryTime).toLocaleTimeString() : '—'}</td>
                   <td className="py-2 pr-4 text-slate-500">{v.exitTime ? new Date(v.exitTime).toLocaleTimeString() : '—'}</td>
                   <td className="py-2 pr-4 text-slate-500">{v.purpose ?? '—'}</td>

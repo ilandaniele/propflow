@@ -2,6 +2,7 @@ import React from 'react';
 import { Document, Image, Page, Text, View, StyleSheet, pdf } from '@react-pdf/renderer';
 import type { PaymentReceipt } from './payment-receipt';
 import { formatReceiptAmount } from './format';
+import { formatDate } from '@/lib/format-date';
 
 export interface ReceiptLabels {
   title: string;
@@ -66,7 +67,7 @@ function ReceiptDocument({ receipt, labels, logoDataUrl }: ReceiptDocumentProps)
         <Row label={labels.receivedFrom} value={receipt.tenantName} />
         <Row label={labels.property} value={receipt.propertyName} />
         <Row label={labels.unit} value={receipt.unitLabel} />
-        <Row label={labels.date} value={receipt.paidAt} />
+        <Row label={labels.date} value={formatDate(receipt.paidAt)} />
         <Row label={labels.method} value={receipt.method} />
         <Row label={labels.concept} value={receipt.concept} />
         <Row label={labels.reference} value={receipt.reference} />

@@ -9,6 +9,7 @@ import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { GenerateStatementsForm } from './GenerateStatementsForm';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Account Statements' };
 
@@ -115,7 +116,7 @@ export default async function AccountStatementsPage() {
                   <ul className="space-y-0.5">
                     {overdue.slice(0, 5).map((r) => (
                       <li key={r.id} className="text-xs text-red-700">
-                        {r.tenantFullName ?? '—'} — {r.mes} {r.anio} ({t('kpi.dueOn')} {r.dueDate})
+                        {r.tenantFullName ?? '—'} — {r.mes} {r.anio} ({t('kpi.dueOn')} {formatDate(r.dueDate)})
                       </li>
                     ))}
                     {overdue.length > 5 && <li className="text-xs text-red-400">+{overdue.length - 5} {t('kpi.more')}</li>}

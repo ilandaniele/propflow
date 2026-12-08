@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { tenants, tenantTasks } from '@/lib/db/schema';
 import { eq, and, asc } from 'drizzle-orm';
 import { StatusPill } from '@/components/ui/Badge';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'My Tasks' };
 
@@ -53,11 +54,11 @@ export default async function PortalTasksPage() {
                   <p className="text-xs text-slate-600 mt-0.5">{task.description}</p>
                 )}
                 <p className="text-xs text-slate-400 mt-1">
-                  {task.taskType} · Due: {task.dueAt ? new Date(task.dueAt).toLocaleDateString() : '—'}
+                  {task.taskType} · Due: {task.dueAt ? formatDate(task.dueAt) : '—'}
                 </p>
                 {task.completedAt && (
                   <p className="text-xs text-green-600 mt-0.5">
-                    Completed: {new Date(task.completedAt).toLocaleDateString()}
+                    Completed: {formatDate(task.completedAt)}
                   </p>
                 )}
               </div>

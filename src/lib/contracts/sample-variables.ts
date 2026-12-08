@@ -9,8 +9,8 @@ export const SAMPLE_VARIABLES: Record<AllowedVariable, string> = {
   property_name: 'Casa Miraflores',
   property_address: 'Av. Ejemplo 123',
   property_district: 'Miraflores',
-  start_date: '2026-01-01',
-  end_date: '2026-12-31',
+  start_date: '01/01/2026',
+  end_date: '31/12/2026',
   duration_months: '12',
   monthly_rent: '1500',
   deposit: '1500',
@@ -19,5 +19,5 @@ export const SAMPLE_VARIABLES: Record<AllowedVariable, string> = {
   org_name: 'Inmobiliaria Ejemplo',
   landlord_name: 'Juan Gómez',
   landlord_document: '87654321',
-  generated_date: '2026-01-01',
+  generated_date: '01/01/2026',
 };

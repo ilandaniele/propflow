@@ -9,6 +9,7 @@ import { eq, and, desc, inArray } from 'drizzle-orm';
 import { Badge } from '@/components/ui/Badge';
 import { getOrCreateAgentConfig } from '@/lib/agent/config';
 import { LiveSettingsForm } from './_components/LiveSettingsForm';
+import { formatDateTime } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Bandeja del agente' };
 
@@ -105,7 +106,7 @@ export default async function AgentInboxPage() {
                   )}
                 </div>
                 {s.lastInboundAt && (
-                  <p className="text-xs text-slate-400 mt-1">{new Date(s.lastInboundAt).toLocaleString()}</p>
+                  <p className="text-xs text-slate-400 mt-1">{formatDateTime(s.lastInboundAt)}</p>
                 )}
               </div>
               {s.unreadCountAdmin != null && s.unreadCountAdmin > 0 && <Badge variant="danger">{s.unreadCountAdmin}</Badge>}

@@ -20,6 +20,7 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { disconnectCalendar, resyncCalendarNow, updateCalendarSettings } from '@/app/actions/calendar';
+import { formatDateTime } from '@/lib/format-date';
 
 export interface OwnConnection {
   googleEmail: string;
@@ -122,7 +123,7 @@ export function CalendarConnectionCard({ isAdvisor, own, orgConnections, calenda
           <p className="text-sm text-slate-700">{own.googleEmail}</p>
           {own.lastSyncedAt && (
             <p className="text-xs text-slate-500">
-              {t('lastSync')}: {new Date(own.lastSyncedAt).toLocaleString()}
+              {t('lastSync')}: {formatDateTime(own.lastSyncedAt)}
             </p>
           )}
 

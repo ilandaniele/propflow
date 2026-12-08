@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { redirect } from 'next/navigation';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { getPortalPreviewNotifications } from '@/lib/portal-preview/queries';
+import { formatDateTime } from '@/lib/format-date';
 
 const BODY_PREVIEW_LENGTH = 80;
 
@@ -46,7 +47,7 @@ export async function NotificationsSection({ profileId }: Props) {
                   {n.body.slice(0, BODY_PREVIEW_LENGTH)}{n.body.length > BODY_PREVIEW_LENGTH ? '…' : ''}
                 </p>
                 <p className="text-xs text-slate-400 mt-1">
-                  {t('portalPreview.notifications.sentAt')}: {new Date(n.created_at).toLocaleString()}
+                  {t('portalPreview.notifications.sentAt')}: {formatDateTime(n.created_at)}
                 </p>
               </div>
               <span
