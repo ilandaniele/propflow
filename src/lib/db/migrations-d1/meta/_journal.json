@@ -369,8 +369,36 @@
     {
       "idx": 52,
       "version": "6",
-      "when": 1796754413561,
-      "tag": "0052_concierge",
+      "when": 1796751992879,
+      "tag": "0052_maintenance_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "6",
+      "when": 1796756438684,
+      "tag": "0053_late_fees",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "6",
+      "when": 1796757164459,
+      "tag": "0054_amenity_booking_charges",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "6",
+      "when": 1796757855461,
+      "tag": "0055_custom_fields_archive_list",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "6",
+      "when": 1796758572623,
+      "tag": "0056_concierge",
       "breakpoints": true
     }
   ]

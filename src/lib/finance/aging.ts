@@ -5,17 +5,20 @@ export interface AgingCharge {
   tenantId: string;
   amount: number;
   dueDate: string;
+  isLateFee?: boolean;
 }
 
 export interface TenantAging {
   tenantId: string;
   buckets: Record<AgingBucket, number>;
+  capital: number;
+  interest: number;
   total: number;
 }
 
 const DAY_MS = 86_400_000;
 
-function daysBetween(from: string, to: string): number {
+export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 }
 
@@ -42,19 +45,29 @@ function groupByTenant(charges: AgingCharge[]): Map<string, AgingCharge[]> {
   return byTenant;
 }
 
+export function allocatePayments<T extends { amount: number; dueDate: string }>(charges: T[], paid: number) {
+  let credit = paid;
+  return [...charges]
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .map((charge) => {
+      const covered = Math.min(credit, charge.amount);
+      credit -= covered;
+      return { charge, unpaid: charge.amount - covered };
+    });
+}
+
 function agingForTenant(tenantId: string, charges: AgingCharge[], paid: number, today: string): TenantAging {
   const buckets = emptyBuckets();
-  let credit = paid;
-  for (const charge of [...charges].sort((a, b) => a.dueDate.localeCompare(b.dueDate))) {
-    const covered = Math.min(credit, charge.amount);
-    credit -= covered;
-    const unpaid = charge.amount - covered;
+  let interest = 0;
+  for (const { charge, unpaid } of allocatePayments(charges, paid)) {
     const daysLate = daysBetween(charge.dueDate, today);
-    if (unpaid > 0 && daysLate > 0) buckets[bucketFor(daysLate)] += unpaid;
+    if (unpaid <= 0 || daysLate <= 0) continue;
+    buckets[bucketFor(daysLate)] += unpaid;
+    if (charge.isLateFee) interest += unpaid;
   }
   for (const bucket of AGING_BUCKETS) buckets[bucket] = round2(buckets[bucket]);
   const total = round2(AGING_BUCKETS.reduce((sum, bucket) => sum + buckets[bucket], 0));
-  return { tenantId, buckets, total };
+  return { tenantId, buckets, capital: round2(total - interest), interest: round2(interest), total };
 }
 
 export function computeAging(charges: AgingCharge[], paidByTenant: Map<string, number>, today: string): TenantAging[] {

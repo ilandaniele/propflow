@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "bbeb1370-2085-4eb4-b45b-8b1c0211eb1f",
+  "id": "e34439e1-f303-4dfa-a7db-5384c8af0ab3",
   "prevId": "6c206043-7c58-4ef8-b06c-eb3b1dc86295",
   "tables": {
     "accounts": {
@@ -20895,14 +20895,6 @@
           "autoincrement": false,
           "default": true
         },
-        "packages_email": {
-          "name": "packages_email",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "integer",
@@ -21493,11 +21485,11 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "concierge_log_entries": {
-      "name": "concierge_log_entries",
+    "maintenance_orders": {
+      "name": "maintenance_orders",
       "columns": {
-        "id": {
-          "name": "id",
+        "incident_id": {
+          "name": "incident_id",
           "type": "text",
           "primaryKey": true,
           "notNull": true,
@@ -21510,60 +21502,18 @@
           "notNull": true,
           "autoincrement": false
         },
-        "property_id": {
-          "name": "property_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "shift": {
-          "name": "shift",
+        "task_id": {
+          "name": "task_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "entry_date": {
-          "name": "entry_date",
+        "due_on": {
+          "name": "due_on",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "body": {
-          "name": "body",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "attachment_path": {
-          "name": "attachment_path",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "attachment_name": {
-          "name": "attachment_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "attachment_mime": {
-          "name": "attachment_mime",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         },
         "created_at": {
@@ -21575,19 +21525,39 @@
         }
       },
       "indexes": {
-        "idx_concierge_log_org_date": {
-          "name": "idx_concierge_log_org_date",
+        "maintenance_orders_task_due_uniq": {
+          "name": "maintenance_orders_task_due_uniq",
           "columns": [
-            "org_id",
-            "entry_date"
+            "task_id",
+            "due_on"
+          ],
+          "isUnique": true
+        },
+        "idx_maintenance_orders_org": {
+          "name": "idx_maintenance_orders_org",
+          "columns": [
+            "org_id"
           ],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "concierge_log_entries_org_id_organizations_id_fk": {
-          "name": "concierge_log_entries_org_id_organizations_id_fk",
-          "tableFrom": "concierge_log_entries",
+        "maintenance_orders_incident_id_incidents_id_fk": {
+          "name": "maintenance_orders_incident_id_incidents_id_fk",
+          "tableFrom": "maintenance_orders",
+          "tableTo": "incidents",
+          "columnsFrom": [
+            "incident_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "maintenance_orders_org_id_organizations_id_fk": {
+          "name": "maintenance_orders_org_id_organizations_id_fk",
+          "tableFrom": "maintenance_orders",
           "tableTo": "organizations",
           "columnsFrom": [
             "org_id"
@@ -21598,205 +21568,17 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "concierge_log_entries_property_id_properties_id_fk": {
-          "name": "concierge_log_entries_property_id_properties_id_fk",
-          "tableFrom": "concierge_log_entries",
-          "tableTo": "properties",
+        "maintenance_orders_task_id_asset_tasks_id_fk": {
+          "name": "maintenance_orders_task_id_asset_tasks_id_fk",
+          "tableFrom": "maintenance_orders",
+          "tableTo": "asset_tasks",
           "columnsFrom": [
-            "property_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "concierge_log_entries_created_by_profiles_id_fk": {
-          "name": "concierge_log_entries_created_by_profiles_id_fk",
-          "tableFrom": "concierge_log_entries",
-          "tableTo": "profiles",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "concierge_log_entries_shift_check": {
-          "name": "concierge_log_entries_shift_check",
-          "value": "shift IN ('morning', 'afternoon', 'night')"
-        }
-      }
-    },
-    "packages": {
-      "name": "packages",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "unit_id": {
-          "name": "unit_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "carrier": {
-          "name": "carrier",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "photo_path": {
-          "name": "photo_path",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "received_at": {
-          "name": "received_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "received_by": {
-          "name": "received_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "picked_up_at": {
-          "name": "picked_up_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "picked_up_by": {
-          "name": "picked_up_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "pickup_recorded_by": {
-          "name": "pickup_recorded_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "idx_packages_org_pending": {
-          "name": "idx_packages_org_pending",
-          "columns": [
-            "org_id",
-            "picked_up_at"
-          ],
-          "isUnique": false
-        },
-        "idx_packages_unit": {
-          "name": "idx_packages_unit",
-          "columns": [
-            "unit_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "packages_org_id_organizations_id_fk": {
-          "name": "packages_org_id_organizations_id_fk",
-          "tableFrom": "packages",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
+            "task_id"
           ],
           "columnsTo": [
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "packages_unit_id_units_id_fk": {
-          "name": "packages_unit_id_units_id_fk",
-          "tableFrom": "packages",
-          "tableTo": "units",
-          "columnsFrom": [
-            "unit_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "packages_received_by_profiles_id_fk": {
-          "name": "packages_received_by_profiles_id_fk",
-          "tableFrom": "packages",
-          "tableTo": "profiles",
-          "columnsFrom": [
-            "received_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "packages_pickup_recorded_by_profiles_id_fk": {
-          "name": "packages_pickup_recorded_by_profiles_id_fk",
-          "tableFrom": "packages",
-          "tableTo": "profiles",
-          "columnsFrom": [
-            "pickup_recorded_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

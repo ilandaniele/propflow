@@ -8,6 +8,10 @@ import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusPill, Badge } from '@/components/ui/Badge';
 import { formatDate } from '@/lib/format-date';
+import { LATE_FEE_KIND } from '@/lib/finance/late-fee';
+import { listLateFeeWaivers } from '@/lib/finance/late-fee-waivers';
+import { WaiveLateFeeButton } from '@/components/late-fees/WaiveLateFeeButton';
+import { LateFeeWaiversCard } from '@/components/late-fees/LateFeeWaiversCard';
 
 interface Props {
   tenantId: string;
@@ -23,7 +27,7 @@ export async function PaymentsTab({ tenantId }: Props) {
   let ctx;
   try { ctx = await requireAdmin(); } catch { redirect('/login'); }
 
-  const [paymentsRows, chargesRows, statement, receiptsRows, t] = await Promise.all([
+  const [paymentsRows, chargesRows, statement, receiptsRows, t, waivers] = await Promise.all([
     db
       .select({
         id:        payments.id,
@@ -44,6 +48,7 @@ export async function PaymentsTab({ tenantId }: Props) {
         description: charges.description,
         period:      charges.period,
         dueDate:     charges.dueDate,
+        kind:        charges.kind,
       })
       .from(charges)
       .where(and(eq(charges.tenantId, tenantId), eq(charges.orgId, ctx.orgId)))
@@ -67,6 +72,7 @@ export async function PaymentsTab({ tenantId }: Props) {
       .orderBy(desc(paymentReceipts.createdAt))
       .limit(20),
     getTranslations('payments'),
+    listLateFeeWaivers(ctx.orgId, tenantId),
   ]);
 
   return (
@@ -128,12 +134,17 @@ export async function PaymentsTab({ tenantId }: Props) {
                   <p className="font-medium text-slate-900">{c.description}</p>
                   <p className="text-xs text-slate-500">{t('period')}: {c.period ? String(c.period) : '—'} · {t('dueDate')}: {c.dueDate ? String(c.dueDate) : '—'}</p>
                 </div>
-                <span className="font-medium">S/ {Number(c.amount).toLocaleString('es-PE', { minimumFractionDigits: 2 })}</span>
+                <div className="flex items-center gap-3">
+                  <span className="font-medium">S/ {Number(c.amount).toLocaleString('es-PE', { minimumFractionDigits: 2 })}</span>
+                  {c.kind === LATE_FEE_KIND && <WaiveLateFeeButton chargeId={c.id} description={c.description ?? ''} />}
+                </div>
               </div>
             ))}
           </div>
         )}
       </Card>
+
+      <LateFeeWaiversCard waivers={waivers} />
 
       {/* Payment Receipts */}
       {receiptsRows.length > 0 && (

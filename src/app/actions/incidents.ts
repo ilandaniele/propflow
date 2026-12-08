@@ -5,22 +5,19 @@ import { db } from '@/lib/db';
 import { incidents, incidentComments, incidentStatusEvents, tenants, notificationInbox } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { canStaffWrite, requireStaff, requireUser } from '@/lib/auth/guards';
-import { uploadFile } from '@/lib/storage';
+import { attachIncidentPhoto, photoFromForm, validateIncidentPhoto } from '@/lib/incidents/photo';
 import { Errors, ok } from '@/lib/errors';
 import {
   CreateIncidentSchema,
   UpdateIncidentSchema,
   AddCommentSchema,
-  PhotoUploadSchema,
-  MAX_FILE_SIZE_BYTES,
-  ALLOWED_MIME_TYPES,
 } from '@/lib/schemas/incident';
 import { log } from '@/lib/log';
 import { saveIncidentSchedule } from '@/lib/incidents/schedule';
 import { recordActivity } from '@/lib/activity/record';
+import { recordPreventiveCompletion } from '@/lib/maintenance/orders';
 import { buildStatusNotification, statusChanged, type IncidentStatus } from '@/lib/incidents/status-notification';
 import type { ActionResult } from '@/lib/errors';
-import { randomUUID } from 'crypto';
 
 export async function createIncident(
   _prev: ActionResult,
@@ -35,24 +32,10 @@ export async function createIncident(
   ));
   if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
 
-  // Validate photo BEFORE DB insert to fail fast on bad input.
-  const photoFile = formData.get('photo') as File | null;
-  const hasPhoto = photoFile != null && photoFile.size > 0;
-  if (hasPhoto) {
-    const photoValidation = PhotoUploadSchema.safeParse({
-      fileName: photoFile.name,
-      mimeType: photoFile.type,
-      sizeBytes: photoFile.size,
-    });
-    if (!photoValidation.success) {
-      return Errors.VALIDATION_ERROR(photoValidation.error.flatten());
-    }
-    if (!ALLOWED_MIME_TYPES.includes(photoFile.type as typeof ALLOWED_MIME_TYPES[number])) {
-      return Errors.VALIDATION_ERROR({ formErrors: ['Only PNG, JPEG, and WebP images are allowed'], fieldErrors: {} });
-    }
-    if (photoFile.size > MAX_FILE_SIZE_BYTES) {
-      return Errors.VALIDATION_ERROR({ formErrors: ['File must be under 5 MB'], fieldErrors: {} });
-    }
+  const photoFile = photoFromForm(formData);
+  if (photoFile) {
+    const photoError = validateIncidentPhoto(photoFile);
+    if (photoError) return photoError;
   }
 
   // B4: For tenant callers always derive tenant_id server-side from DB,
@@ -96,37 +79,7 @@ export async function createIncident(
     return Errors.INTERNAL();
   }
 
-  // Upload photo now that the incident row exists in the DB.
-  if (hasPhoto && photoFile) {
-    const ext = photoFile.name.split('.').pop() ?? 'jpg';
-    const storagePath = `${ctx.orgId}/${newIncidentId}/${randomUUID()}.${ext}`;
-
-    const photoBuffer = Buffer.from(await photoFile.arrayBuffer());
-    let uploadError: string | undefined;
-    try {
-      await uploadFile('incident-photos', storagePath, photoBuffer, photoFile.type, false);
-    } catch (err) {
-      uploadError = err instanceof Error ? err.message : String(err);
-    }
-
-    if (uploadError) {
-      log.error('[createIncident] photo upload error', { code: uploadError });
-      revalidatePath('/dashboard/incidents');
-      revalidatePath('/portal/incidents');
-      return ok(undefined);
-    }
-
-    // Update the incident row with the actual storage path
-    try {
-      await db
-        .update(incidents)
-        .set({ photoPath: storagePath })
-        .where(and(eq(incidents.id, newIncidentId), eq(incidents.orgId, ctx.orgId)));
-    } catch (e) {
-      log.error('[createIncident] photo_path update error', { code: e instanceof Error ? e.message : String(e) });
-      // Non-fatal: incident exists without photo
-    }
-  }
+  if (photoFile) await attachIncidentPhoto(ctx.orgId, newIncidentId, photoFile);
 
   revalidatePath('/dashboard/incidents');
   revalidatePath('/portal/incidents');
@@ -195,6 +148,7 @@ export async function updateIncident(
 
   log.adminAction(ctx.userId, 'update_incident', 'incident', id);
   if (updateData.resolvedAt) {
+    await recordPreventiveCompletion(ctx.orgId, id, ctx.userId, updateData.resolvedAt.toISOString().slice(0, 10));
     await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'incident_resolved', resourceType: 'incident', resourceId: id });
   }
   revalidatePath('/dashboard/incidents');

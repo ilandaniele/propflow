@@ -125,6 +125,7 @@
     "rentalTax": "Imposto sobre aluguel",
     "suppliers": "Fornecedores",
     "profitability": "Rentabilidade",
+    "chargeBreakdown": "Detalhamento de cobranças",
     "ownerSettlements": "Repasses",
     "occupancyHistory": "Ocupação histórica",
     "adminNotifications": "Notificações",
@@ -151,6 +152,7 @@
     "averageRent": "Aluguel médio",
     "managerPerformance": "Desempenho dos gestores",
     "customFields": "Campos personalizados",
+    "maintenance": "Manutenção",
     "concierge": "Portaria"
   },
   "tenants": {
@@ -1077,7 +1079,8 @@
       "colActions": "Ações",
       "floor": "Andar",
       "view": "Ver"
-    }
+    },
+    "maintenanceTab": "Manutenção"
   },
   "landing": {
     "nav": {
@@ -1301,7 +1304,20 @@
     "mcpConfigHint": "Exemplo de configuração para clientes que aceitam cabeçalhos (Claude Code, Cursor, VS Code). Substitua a chave pela sua."
   },
   "adminImport": {
-    "months": ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
+    "months": [
+      "Janeiro",
+      "Fevereiro",
+      "Março",
+      "Abril",
+      "Maio",
+      "Junho",
+      "Julho",
+      "Agosto",
+      "Setembro",
+      "Outubro",
+      "Novembro",
+      "Dezembro"
+    ],
     "accountMapping": {
       "addTitle": "Adicionar mapeamento de conta",
       "addSubtitle": "Vincule um codigo de conta externo a uma categoria interna do plano de contas.",
@@ -1378,6 +1394,8 @@
       "cardTitle": "Valor devido por dias de atraso",
       "tenant": "Inquilino",
       "total": "Total",
+      "capital": "Principal",
+      "interest": "Juros",
       "emptyTitle": "Sem dívida vencida",
       "emptyDesc": "Todas as cobranças vencidas estão cobertas por pagamentos aprovados.",
       "bucket": {
@@ -2119,7 +2137,11 @@
       "slotMinutes": "Duração da faixa (min)",
       "capacity": "Capacidade (pessoas, opcional)",
       "submit": "Criar",
-      "saved": "Área criada"
+      "saved": "Área criada",
+      "fee": "Tarifa (S/)",
+      "deposit": "Caução (S/)",
+      "cancelHours": "Cancelamento sem custo até (horas antes)",
+      "monthlyLimit": "Máx. reservas por unidade por mês (opcional)"
     },
     "portal": {
       "title": "Reservas",
@@ -2131,6 +2153,18 @@
       "noContractDesc": "Você precisa de um contrato ativo para reservar áreas comuns.",
       "noAmenitiesTitle": "Sem áreas reserváveis",
       "noAmenitiesDesc": "Seu prédio ainda não tem áreas comuns para reservar."
+    },
+    "rules": {
+      "open": "Tarifa e regras",
+      "submit": "Salvar",
+      "saved": "Regras salvas"
+    },
+    "pricing": {
+      "free": "Sem custo",
+      "fee": "Tarifa {amount}",
+      "deposit": "Caução {amount}",
+      "cancelUntil": "Cancelamento com reembolso até {hours} h antes",
+      "monthlyLimit": "{count, plural, one {Máx. # reserva} other {Máx. # reservas}} por unidade por mês"
     }
   },
   "assets": {
@@ -2355,6 +2389,38 @@
     "emptyTitle": "Sem movimentos",
     "emptyDesc": "Não há pagamentos aprovados nem despesas neste ano.",
     "expensesNote": "As despesas são registradas em soles (PEN). Receitas em dólares aparecem separadas, sem conversão."
+  },
+  "chargeBreakdown": {
+    "title": "Detalhamento mensal de cobranças",
+    "subtitle": "Cobranças emitidas por conceito e mês: aluguel, despesas comuns, serviços e cobranças adicionais.",
+    "exportCsv": "Exportar para Excel (CSV)",
+    "yearNav": "Mudar ano",
+    "property": "Imóvel",
+    "allProperties": "Todos os imóveis",
+    "unit": "Unidade",
+    "allUnits": "Todas as unidades",
+    "apply": "Filtrar",
+    "concept": "Conceito",
+    "rent": "Aluguel",
+    "noConcept": "Sem conceito",
+    "total": "Total",
+    "emptyTitle": "Sem cobranças",
+    "emptyDesc": "Não há cobranças emitidas para este filtro no ano.",
+    "note": "Os meses seguem o período da cobrança (calendário de Lima). Os serviços aparecem quando são rateados entre unidades.",
+    "months": {
+      "jan": "Jan",
+      "feb": "Fev",
+      "mar": "Mar",
+      "apr": "Abr",
+      "may": "Mai",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Ago",
+      "sep": "Set",
+      "oct": "Out",
+      "nov": "Nov",
+      "dec": "Dez"
+    }
   },
   "ownerSettlements": {
     "title": "Repasse aos proprietários",
@@ -3337,6 +3403,36 @@
     "linkAvailability": "Ir para disponibilidade de consultores",
     "linkInbox": "Ir para caixa de entrada do agente"
   },
+  "lateFees": {
+    "settings": {
+      "title": "Juros de mora",
+      "help": "Após os dias de carência, uma cobrança diária separada adiciona juros mensais sobre a dívida vencida ou uma multa fixa por cobrança.",
+      "status": "Status",
+      "enabled": "Ativado",
+      "disabled": "Desativado",
+      "mode": "Tipo",
+      "modeRate": "Taxa mensal",
+      "modeFixed": "Multa fixa",
+      "monthlyRate": "Taxa mensal (%)",
+      "fixedAmount": "Valor da multa (S/)",
+      "graceDays": "Dias de carência",
+      "capPercent": "Teto (% da cobrança)",
+      "capHint": "Opcional. Máximo acumulado de juros por cobrança.",
+      "save": "Salvar",
+      "saved": "Configuração salva"
+    },
+    "waive": {
+      "trigger": "Perdoar",
+      "title": "Perdoar juros de mora",
+      "reason": "Motivo",
+      "confirm": "Perdoar",
+      "done": "Juros perdoados"
+    },
+    "waivers": {
+      "title": "Juros perdoados",
+      "by": "Perdoado por {name} em {date}"
+    }
+  },
   "rentSchedule": {
     "title": "Gerar cobranças mensais de aluguel",
     "offHelp": "Desligado. Ao ativar, todo mês é criada a cobrança de aluguel de cada contrato ativo e os inquilinos recebem o lembrete de pagamento.",
@@ -4230,6 +4326,7 @@
     "keyHint": "Letras minúsculas, números e sublinhado. Não pode ser alterada.",
     "label": "Rótulo",
     "required": "Obrigatório",
+    "showInList": "Mostrar como coluna na lista",
     "sortOrder": "Ordem",
     "options": "Opções",
     "optionsHint": "Uma opção por linha.",
@@ -4237,7 +4334,9 @@
     "save": "Salvar",
     "saved": "Salvo",
     "edit": "Editar",
-    "remove": "Excluir",
+    "archive": "Arquivar",
+    "restore": "Restaurar",
+    "archived": "Arquivado",
     "emptyEntity": "Nenhum campo definido.",
     "cardTitle": "Campos personalizados",
     "cardEmpty": "Não há campos personalizados para esta entidade.",
@@ -4258,7 +4357,11 @@
       "date": "Data",
       "boolean": "Sim/Não",
       "select": "Lista de opções"
-    }
+    },
+    "yes": "Sim",
+    "no": "Não",
+    "formSection": "Campos personalizados",
+    "remove": "Excluir"
   },
   "bulkImport": {
     "downloadTemplate": "Baixar modelo",
@@ -4302,6 +4405,72 @@
       "MISSING_COLUMNS": "Faltam colunas: {columns}. Use o modelo.",
       "RATE_LIMITED": "Muitas tentativas. Aguarde um minuto.",
       "GENERIC": "Não foi possível processar o arquivo. Tente novamente."
+    }
+  },
+  "maintenance": {
+    "title": "Manutenção",
+    "subtitle": "Solicitações corretivas e ordens preventivas por unidade ou área comum.",
+    "newRequest": "Nova solicitação",
+    "back": "← Voltar para manutenção",
+    "viewAll": "Ver tudo",
+    "generate": "Gerar ordens preventivas",
+    "generated": "{count, plural, =0 {Nenhuma ordem vencida} one {# ordem criada} other {# ordens criadas}}",
+    "planLink": "Plano preventivo",
+    "statsLink": "Estatísticas",
+    "emptyTitle": "Sem solicitações de manutenção",
+    "emptyDesc": "Crie uma solicitação ou gere as ordens do seu plano preventivo.",
+    "filters": {
+      "label": "Filtros",
+      "all": "Todos os status",
+      "allKinds": "Todos os tipos"
+    },
+    "kinds": {
+      "preventive": "Preventiva",
+      "corrective": "Corretiva"
+    },
+    "status": {
+      "pending": "Aberta",
+      "in_progress": "Em andamento",
+      "solved": "Resolvida"
+    },
+    "moves": {
+      "pending_in_progress": "Iniciar",
+      "pending_solved": "Resolver",
+      "in_progress_pending": "Pausar",
+      "in_progress_solved": "Resolver",
+      "solved_in_progress": "Reabrir"
+    },
+    "col": {
+      "request": "Solicitação",
+      "location": "Local",
+      "assignee": "Responsável",
+      "status": "Status",
+      "actions": "Ações"
+    },
+    "indicators": {
+      "open": "Abertas",
+      "inProgress": "Em andamento",
+      "preventiveOverdue": "Preventivas vencidas",
+      "resolvedLast30": "Resolvidas (30 dias)"
+    },
+    "commonArea": "Áreas comuns · {property}",
+    "dueOn": "Vence {date}",
+    "withPhoto": "Com foto",
+    "unassigned": "Sem responsável",
+    "unitEmpty": "Esta unidade não tem histórico de manutenção.",
+    "form": {
+      "title": "Título",
+      "description": "Descrição",
+      "location": "Local",
+      "locationPlaceholder": "Escolha uma unidade ou área comum",
+      "commonAreas": "Áreas comuns",
+      "category": "Categoria",
+      "priority": "Prioridade",
+      "assignee": "Responsável",
+      "unassigned": "Sem responsável",
+      "photo": "Foto",
+      "photoHint": "PNG, JPG ou WebP, até 5 MB.",
+      "submit": "Criar solicitação"
     }
   },
   "packageNotification": {

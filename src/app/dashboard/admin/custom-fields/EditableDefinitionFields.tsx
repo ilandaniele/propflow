@@ -6,7 +6,7 @@ import { Input, Textarea } from '@/components/ui/Input';
 type Props = {
   idPrefix: string;
   showOptions: boolean;
-  defaults?: { label: string; sortOrder: number; required: boolean; options: string[] | null };
+  defaults?: { label: string; sortOrder: number; required: boolean; showInList: boolean; options: string[] | null };
 };
 
 export function EditableDefinitionFields({ idPrefix, showOptions, defaults }: Props) {
@@ -32,6 +32,10 @@ export function EditableDefinitionFields({ idPrefix, showOptions, defaults }: Pr
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" name="required" defaultChecked={defaults?.required} className="rounded border-slate-300" />
         {t('required')}
+      </label>
+      <label className="flex items-center gap-2 text-sm text-slate-700">
+        <input type="checkbox" name="show_in_list" defaultChecked={defaults?.showInList} className="rounded border-slate-300" />
+        {t('showInList')}
       </label>
     </>
   );

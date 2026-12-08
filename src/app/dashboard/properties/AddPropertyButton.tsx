@@ -7,8 +7,10 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import type { ActionResult } from '@/lib/errors';
+import type { CustomFieldDefinition } from '@/lib/custom-fields/queries';
+import { CustomFieldsFormSection } from '@/components/custom-fields/CustomFieldInputs';
 
-export function AddPropertyButton() {
+export function AddPropertyButton({ customFields }: { customFields: CustomFieldDefinition[] }) {
   const t = useTranslations('properties');
   const tc = useTranslations('common');
   const [showForm, setShowForm] = useState(false);
@@ -28,6 +30,7 @@ export function AddPropertyButton() {
               <Input label={t('fieldCity')} name="city" placeholder="Lima" />
               <Input label={t('fieldCountry')} name="country" placeholder="PE" />
             </div>
+            <CustomFieldsFormSection fields={customFields} state={state} />
             {state.error && (
               <p role="alert" className="text-sm text-red-600">{state.error.message}</p>
             )}
