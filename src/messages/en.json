@@ -3893,7 +3893,8 @@
     "addAuthorized": "Add authorized person",
     "saving": "Saving…",
     "remove": "Remove",
-    "emptyAuthorized": "No authorized people."
+    "emptyAuthorized": "No authorized people.",
+    "myAccessQr": "My access QR"
   },
   "activity": {
     "title": "Management activity",
@@ -4628,7 +4629,8 @@
     "portalCollected": "Picked up",
     "portalCollectedEmpty": "You have not picked up any packages yet.",
     "receivedOn": "Received {date}",
-    "collectedOn": "Picked up {date} by {name}"
+    "collectedOn": "Picked up {date} by {name}",
+    "openAccess": "QR access control"
   },
   "teamInvite": {
     "title": "You've been invited to {orgName}'s team",
@@ -4819,6 +4821,30 @@
       "removeLine": "Remove line",
       "submit": "Post entry",
       "difference": "Difference: {amount}"
+    }
+  },
+  "accessControl": {
+    "portalTitle": "My access QR",
+    "noActiveContract": "You need an active contract to get an access QR.",
+    "qrLabel": "Access QR code",
+    "qrHint": "Show this code at the front desk. It refreshes automatically and each code expires after {minutes} minutes.",
+    "myEntriesTitle": "My entries",
+    "conciergeTitle": "Access control",
+    "backToConcierge": "Back to front desk",
+    "verifyTitle": "Verify QR",
+    "verifyHint": "Scan the resident's QR with the phone camera or a scanner, or paste the code.",
+    "codeLabel": "QR code or link",
+    "verifySubmit": "Verify and log entry",
+    "logTitle": "Entry log",
+    "emptyLog": "No entries logged yet.",
+    "unknownResident": "Unrecognized code",
+    "granted": "Access granted",
+    "denied": "Access denied",
+    "reason": {
+      "invalid_code": "Invalid code or from another organization.",
+      "expired_code": "The code expired. Ask the resident to refresh their QR.",
+      "contract_not_found": "Contract not found.",
+      "contract_inactive": "The contract is not active."
     }
   }
 }

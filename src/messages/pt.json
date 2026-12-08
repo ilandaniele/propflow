@@ -3893,7 +3893,8 @@
     "addAuthorized": "Adicionar autorizado",
     "saving": "Salvando…",
     "remove": "Remover",
-    "emptyAuthorized": "Não há pessoas autorizadas."
+    "emptyAuthorized": "Não há pessoas autorizadas.",
+    "myAccessQr": "Meu QR de acesso"
   },
   "activity": {
     "title": "Atividade da administração",
@@ -4628,7 +4629,8 @@
     "portalCollected": "Retiradas",
     "portalCollectedEmpty": "Você ainda não retirou encomendas.",
     "receivedOn": "Recebida em {date}",
-    "collectedOn": "Retirada em {date} por {name}"
+    "collectedOn": "Retirada em {date} por {name}",
+    "openAccess": "Controle de acesso QR"
   },
   "teamInvite": {
     "title": "Você foi convidado para a equipe de {orgName}",
@@ -4819,6 +4821,30 @@
       "removeLine": "Remover linha",
       "submit": "Registrar lançamento",
       "difference": "Diferença: {amount}"
+    }
+  },
+  "accessControl": {
+    "portalTitle": "Meu QR de acesso",
+    "noActiveContract": "Você precisa de um contrato ativo para ter um QR de acesso.",
+    "qrLabel": "Código QR de acesso",
+    "qrHint": "Mostre este código na portaria. Ele se renova sozinho e cada código expira após {minutes} minutos.",
+    "myEntriesTitle": "Minhas entradas",
+    "conciergeTitle": "Controle de acesso",
+    "backToConcierge": "Voltar à portaria",
+    "verifyTitle": "Validar QR",
+    "verifyHint": "Escaneie o QR do morador com a câmera do celular ou um leitor, ou cole o código.",
+    "codeLabel": "Código ou link do QR",
+    "verifySubmit": "Validar e registrar entrada",
+    "logTitle": "Registro de entradas",
+    "emptyLog": "Ainda não há entradas registradas.",
+    "unknownResident": "Código não reconhecido",
+    "granted": "Acesso permitido",
+    "denied": "Acesso negado",
+    "reason": {
+      "invalid_code": "Código inválido ou de outra organização.",
+      "expired_code": "O código expirou. Peça ao morador para atualizar o QR.",
+      "contract_not_found": "Contrato não encontrado.",
+      "contract_inactive": "O contrato não está vigente."
     }
   }
 }

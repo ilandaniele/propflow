@@ -428,6 +428,13 @@
       "when": 1796768234215,
       "tag": "0060_accounting_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "6",
+      "when": 1796769520368,
+      "tag": "0061_access_qr",
+      "breakpoints": true
     }
   ]
 }
