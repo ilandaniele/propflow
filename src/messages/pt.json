@@ -2295,7 +2295,8 @@
       "label": "Extrato bancário (CSV ou Excel .xlsx)",
       "hint": "Colunas de data, descrição e valor (ou crédito/débito). Só créditos são importados; linhas repetidas são ignoradas.",
       "submit": "Importar",
-      "result": "{inserted} novos · {duplicates} repetidos · {skipped} ignorados · {matched} conciliados automaticamente"
+      "result": "{inserted} novos · {duplicates} repetidos · {skipped} ignorados · {matched} conciliados automaticamente",
+      "autoMatchSkipped": "A conciliação automática foi ignorada: há linhas ou pagamentos abertos demais para conciliar com segurança. Concilie manualmente ou ignore algumas linhas antes."
     },
     "actions": {
       "payment": "Pagamento",

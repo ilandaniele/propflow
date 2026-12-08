@@ -3,6 +3,8 @@ import { isZip, readXlsxRows } from './read-xlsx';
 
 export const MAX_STATEMENT_LINES = 1000;
 const HEADER_SEARCH_ROWS = 20;
+const BLANK_ROW_ALLOWANCE = 100;
+const MAX_SHEET_ROWS = HEADER_SEARCH_ROWS + MAX_STATEMENT_LINES + BLANK_ROW_ALLOWANCE;
 const EXCEL_EPOCH_MS = Date.UTC(1899, 11, 30);
 const DAY_MS = 86_400_000;
 
@@ -88,8 +90,10 @@ export function parseStatement(text: string): ParsedStatement {
 
 export async function parseStatementFile(bytes: Uint8Array): Promise<ParsedStatement> {
   if (!isZip(bytes)) return parseStatement(new TextDecoder().decode(bytes));
-  const rows = await readXlsxRows(bytes);
-  return rows ? parseStatementRows(rows.filter((row) => row.some((cell) => cell.trim()))) : { status: 'unreadable' };
+  const rows = await readXlsxRows(bytes, MAX_SHEET_ROWS);
+  if (!rows) return { status: 'unreadable' };
+  if (rows.length > MAX_SHEET_ROWS) return { status: 'too_many_rows' };
+  return parseStatementRows(rows.filter((row) => row.some((cell) => cell.trim())));
 }
 
 function parseStatementRows(rows: string[][]): ParsedStatement {

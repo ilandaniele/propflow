@@ -3,9 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, err, ok, type ActionResult } from '@/lib/errors';
-import { mutationRateLimit } from '@/lib/ratelimit';
+import { bankBulkRateLimit, mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
 import { recordActivity } from '@/lib/activity/record';
+import { recordPaymentsApproved } from '@/lib/finance/payment-approval-effects';
 import { parseStatementFile } from '@/lib/bank/parse-statement';
 import {
   autoMatchBankLines,
@@ -21,7 +22,7 @@ import {
   SetBankLineIgnoredSchema,
 } from '@/lib/schemas/bank';
 
-type ImportSummary = { inserted: number; duplicates: number; skipped: number; matched: number };
+type ImportSummary = { inserted: number; duplicates: number; skipped: number; matched: number; autoMatchSkipped: boolean };
 
 const revalidateReconciliation = () => {
   revalidatePath('/dashboard/payments/reconciliation');
@@ -32,18 +33,26 @@ type AdminContext =
   | { ctx: Awaited<ReturnType<typeof requireAdmin>>; error?: undefined }
   | { ctx?: undefined; error: ActionResult<never> };
 
-async function adminContext(key: string): Promise<AdminContext> {
+async function adminContext(key: string, bulk = false): Promise<AdminContext> {
   let ctx;
   try { ctx = await requireAdmin(); } catch { return { error: Errors.UNAUTHORIZED() }; }
   if (!mutationRateLimit(ctx.userId, key).success) return { error: Errors.RATE_LIMITED() };
+  if (bulk && !(await bankBulkRateLimit(ctx.orgId)).success) return { error: Errors.RATE_LIMITED() };
   return { ctx };
+}
+
+async function runAutoMatch(ctx: { orgId: string; userId: string }) {
+  const { approvedIds, truncated } = await autoMatchBankLines(ctx.orgId, ctx.userId);
+  log.info('[bank-reconciliation] auto-match', { orgId: ctx.orgId, userId: ctx.userId, approved: approvedIds.length, truncated });
+  await recordPaymentsApproved(ctx.orgId, ctx.userId, approvedIds, 'bank_auto_match');
+  return { matched: approvedIds.length, truncated };
 }
 
 export async function importBankStatement(
   _prev: ActionResult<ImportSummary> | null,
   formData: FormData,
 ): Promise<ActionResult<ImportSummary>> {
-  const auth = await adminContext('import-bank-statement');
+  const auth = await adminContext('import-bank-statement', true);
   if (auth.error) return auth.error;
   const { ctx } = auth;
 
@@ -57,20 +66,21 @@ export async function importBankStatement(
   if (parsed.status === 'too_many_rows') return err('TOO_MANY_ROWS', 'Statement has too many rows');
 
   const result = await importBankLines(ctx.orgId, ctx.userId, file.name, parsed.lines);
-  const matched = await autoMatchBankLines(ctx.orgId, ctx.userId);
+  const { matched, truncated } = await runAutoMatch(ctx);
   log.adminAction(ctx.userId, 'import_bank_statement', 'bank_import', result.importId);
   revalidateReconciliation();
-  return ok({ inserted: result.inserted, duplicates: result.duplicates, skipped: parsed.skipped, matched });
+  return ok({ inserted: result.inserted, duplicates: result.duplicates, skipped: parsed.skipped, matched, autoMatchSkipped: truncated });
 }
 
 export async function autoMatchBankStatement(_prev: ActionResult<{ matched: number }> | null): Promise<ActionResult<{ matched: number }>> {
-  const auth = await adminContext('auto-match-bank-lines');
+  const auth = await adminContext('auto-match-bank-lines', true);
   if (auth.error) return auth.error;
   const { ctx } = auth;
 
-  const matched = await autoMatchBankLines(ctx.orgId, ctx.userId);
+  const { matched, truncated } = await runAutoMatch(ctx);
   log.adminAction(ctx.userId, 'auto_match_bank_lines', 'bank_line');
   revalidateReconciliation();
+  if (truncated) return err('AUTO_MATCH_TOO_LARGE', 'Too many open lines or payments to match safely. Reconcile some by hand first.');
   return ok({ matched });
 }
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clientIpFromHeaders, getClientIp } from '@/lib/ratelimit';
+import { bankBulkRateLimit, clientIpFromHeaders, getClientIp } from '@/lib/ratelimit';
 
 function makeRequest(headers: Record<string, string>): Request {
   return new Request('https://example.com', { headers });
@@ -49,5 +49,14 @@ describe('clientIpFromHeaders', () => {
   it('applies the same precedence as getClientIp to a bare Headers object', () => {
     const h = new Headers({ 'cf-connecting-ip': ' 1.2.3.4 ', 'x-forwarded-for': '5.6.7.8' });
     expect(clientIpFromHeaders(h)).toBe('1.2.3.4');
+  });
+});
+
+describe('bankBulkRateLimit', () => {
+  it('allows 5 calls a minute per organization', async () => {
+    const results = [];
+    for (let i = 0; i < 6; i += 1) results.push((await bankBulkRateLimit('org-bulk-a')).success);
+    expect(results).toEqual([true, true, true, true, true, false]);
+    expect((await bankBulkRateLimit('org-bulk-b')).success).toBe(true);
   });
 });

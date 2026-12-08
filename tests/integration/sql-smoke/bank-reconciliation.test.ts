@@ -1,17 +1,32 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { describe, it, expect, beforeAll, beforeEach, afterAll, vi } from 'vitest';
+import { and, eq } from 'drizzle-orm';
 import * as schema from '@/lib/db/schema';
 import { createSmokeDb, seedOrg, seedProfile, seedProperty, type SmokeDb } from './setup';
+import { chunk, rowsPerInsert } from '@/lib/db/batch';
 import { buildXlsx, buildZip } from '../../fixtures/xlsx';
 
-const auth = vi.hoisted(() => ({ ctx: { userId: '', orgId: '', role: 'admin' } }));
+const auth = vi.hoisted(() => ({ ctx: { userId: '', orgId: '', role: 'admin' }, bulkAllowed: true, beforeUpdate: null as null | (() => Promise<void>) }));
 vi.mock('@/lib/auth/guards', () => ({
   requireAdmin: vi.fn(async () => {
     if (auth.ctx.role !== 'admin') throw new Error('FORBIDDEN');
     return auth.ctx;
   }),
 }));
-vi.mock('@/lib/ratelimit', () => ({ mutationRateLimit: vi.fn(() => ({ success: true })) }));
+vi.mock('@/lib/ratelimit', () => ({
+  mutationRateLimit: vi.fn(() => ({ success: true })),
+  bankBulkRateLimit: vi.fn(async () => ({ success: auth.bulkAllowed, retryAfterMs: 0 })),
+}));
+vi.mock('@/lib/receipts/receipt-notice', () => ({ scheduleReceiptNotices: vi.fn(async () => undefined) }));
+vi.mock('@/lib/period-close/queries', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/period-close/queries')>();
+  return {
+    ...actual,
+    findClosedPeriods: async (...args: Parameters<typeof actual.findClosedPeriods>) => {
+      await auth.beforeUpdate?.();
+      return actual.findClosedPeriods(...args);
+    },
+  };
+});
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 import {
@@ -22,6 +37,7 @@ import {
   setBankLineIgnored,
 } from '@/app/actions/bank-reconciliation';
 import { listBankLines, openPaymentCandidates } from '@/lib/bank/reconciliation';
+import { scheduleReceiptNotices } from '@/lib/receipts/receipt-notice';
 
 let smoke: { db: SmokeDb; close: () => Promise<void> };
 let db: SmokeDb;
@@ -29,6 +45,12 @@ let db: SmokeDb;
 beforeAll(async () => {
   smoke = await createSmokeDb();
   db = smoke.db;
+});
+
+beforeEach(() => {
+  auth.bulkAllowed = true;
+  auth.beforeUpdate = null;
+  vi.mocked(scheduleReceiptNotices).mockClear();
 });
 
 afterAll(async () => {
@@ -69,8 +91,8 @@ async function seedAdmin(paidAt = '2026-01-15') {
 describe('bank statement reconciliation (real SQL)', () => {
   it('imports credits once and skips duplicates on re-upload', async () => {
     const { org } = await seedAdmin();
-    expect((await upload()).data).toEqual({ inserted: 2, duplicates: 0, skipped: 1, matched: 0 });
-    expect((await upload()).data).toEqual({ inserted: 0, duplicates: 2, skipped: 1, matched: 0 });
+    expect((await upload()).data).toEqual({ inserted: 2, duplicates: 0, skipped: 1, matched: 0, autoMatchSkipped: false });
+    expect((await upload()).data).toEqual({ inserted: 0, duplicates: 2, skipped: 1, matched: 0, autoMatchSkipped: false });
     expect((await listBankLines(org.id, 'unmatched')).length).toBe(2);
 
     expect((await upload('a,b\n1,2')).error?.code).toBe('NO_HEADER');
@@ -130,7 +152,7 @@ describe('bank statement reconciliation (real SQL)', () => {
       ['06/03/2026', 'DEPOSITO VARIOS', '', 350],
     ]);
     const result = await importBankStatement(null, form({ file: new File([bytes as BlobPart], 'marzo.xlsx') }));
-    expect(result.data).toEqual({ inserted: 2, duplicates: 0, skipped: 0, matched: 1 });
+    expect(result.data).toEqual({ inserted: 2, duplicates: 0, skipped: 0, matched: 1, autoMatchSkipped: false });
 
     const [matched] = await listBankLines(org.id, 'matched');
     expect(matched).toMatchObject({ postedOn: '2026-03-05', paymentId: payment.id });
@@ -168,5 +190,82 @@ describe('bank statement reconciliation (real SQL)', () => {
     const [untouched] = await db.select().from(schema.payments).where(eq(schema.payments.id, victim.payment.id));
     expect(untouched.status).toBe('pending');
     expect(await listBankLines(victim.org.id, 'unmatched')).toEqual([]);
+  });
+
+  it('emits the approval audit trail and receipt notices for auto-approved payments', async () => {
+    const { org, payment } = await seedAdmin('2026-03-04');
+    expect((await upload()).data?.matched).toBe(1);
+
+    const events = await db.select().from(schema.activityEvents)
+      .where(and(eq(schema.activityEvents.orgId, org.id), eq(schema.activityEvents.action, 'payment_approved')));
+    expect(events.map((event) => event.resourceId)).toEqual([payment.id]);
+    expect(scheduleReceiptNotices).toHaveBeenCalledWith(org.id, [payment.id]);
+  });
+
+  it('does not auto-approve payments dated in a closed period', async () => {
+    const { org, admin, payment } = await seedAdmin('2026-03-04');
+    await db.insert(schema.periodCloses).values({ orgId: org.id, period: '2026-03', closedBy: admin.id });
+    expect((await upload()).data).toMatchObject({ matched: 0 });
+
+    const [untouched] = await db.select().from(schema.payments).where(eq(schema.payments.id, payment.id));
+    expect(untouched.status).toBe('pending');
+    expect((await listBankLines(org.id, 'unmatched')).length).toBe(2);
+    expect(scheduleReceiptNotices).not.toHaveBeenCalled();
+  });
+
+  it('needs tenant name or an exact reference, never a reference substring', async () => {
+    const { org, payment } = await seedAdmin('2026-03-04');
+    const statement = (description: string, reference: string) =>
+      `Fecha,Descripcion,Referencia,Monto
+05/03/2026,${description},${reference},1200.00`;
+
+    await db.update(schema.payments).set({ reference: 'ABC12345' }).where(eq(schema.payments.id, payment.id));
+    expect((await upload(statement('DEPOSITO VARIOS', ''))).data?.matched).toBe(0);
+    expect((await upload(statement('PAGO ABC12345 VARIOS', ''))).data?.matched).toBe(0);
+    expect((await upload(statement('DEPOSITO VARIOS', 'abc12345'))).data?.matched).toBe(1);
+    expect((await listBankLines(org.id, 'matched')).map((line) => line.paymentId)).toEqual([payment.id]);
+  });
+
+  it.each([
+    ['cash payments', { method: 'cash' }],
+    ['foreign currency payments', { currency: 'USD' }],
+    ['non-income movements', { movementType: 'sanction' }],
+  ])('never auto-approves %s', async (_label, change) => {
+    const { payment } = await seedAdmin('2026-03-04');
+    await db.update(schema.payments).set(change).where(eq(schema.payments.id, payment.id));
+    expect((await upload()).data?.matched).toBe(0);
+
+    const [untouched] = await db.select().from(schema.payments).where(eq(schema.payments.id, payment.id));
+    expect(untouched.status).toBe('pending');
+  });
+
+  it('refuses to auto-match when the payment changed after it was selected', async () => {
+    const { org, payment } = await seedAdmin('2026-03-04');
+    for (const change of [{ amount: '999.00' }, { status: 'rejected' }]) {
+      auth.beforeUpdate = async () => { await db.update(schema.payments).set(change).where(eq(schema.payments.id, payment.id)); };
+      expect((await upload()).data?.matched).toBe(0);
+      expect((await listBankLines(org.id, 'matched')).length).toBe(0);
+      await db.update(schema.payments).set({ amount: '1200.00', status: 'pending' }).where(eq(schema.payments.id, payment.id));
+    }
+  });
+
+  it('refuses to judge uniqueness on a truncated candidate set', async () => {
+    const { org, contract, payment } = await seedAdmin('2026-03-04');
+    const filler = Array.from({ length: 500 }, () => ({
+      orgId: org.id, contractId: contract.id, tenantId: payment.tenantId, amount: '77.00', paidAt: '2026-03-04', status: 'pending',
+    }));
+    for (const part of chunk(filler, rowsPerInsert(schema.payments))) await db.insert(schema.payments).values(part);
+
+    expect((await upload()).data).toMatchObject({ matched: 0, autoMatchSkipped: true });
+    expect((await autoMatchBankStatement(null)).error?.code).toBe('AUTO_MATCH_TOO_LARGE');
+    const [untouched] = await db.select().from(schema.payments).where(eq(schema.payments.id, payment.id));
+    expect(untouched.status).toBe('pending');
+  });
+
+  it('rate limits import and auto-match per organization', async () => {
+    await seedAdmin('2026-03-04');
+    auth.bulkAllowed = false;
+    expect((await upload()).error?.code).toBe('RATE_LIMITED');
+    expect((await autoMatchBankStatement(null)).error?.code).toBe('RATE_LIMITED');
   });
 });

@@ -30,20 +30,41 @@ describe('bank match math', () => {
 
 describe('autoMatches', () => {
   const lineWith = (id: string, extra: Partial<typeof line> = {}) => ({ id, ...line, ...extra });
+  const named = (id: string, extra: Parameters<typeof candidate>[1] = {}) => candidate(id, { tenantName: 'Juan Perez', ...extra });
 
-  it('matches a lone candidate by amount and date', () => {
-    expect(autoMatches([lineWith('l1')], [candidate('p1')])).toEqual([{ lineId: 'l1', paymentId: 'p1' }]);
+  it('needs positive evidence: a lone candidate by amount and date is not enough', () => {
+    expect(autoMatches([lineWith('l1')], [candidate('p1')])).toEqual([]);
+    expect(autoMatches([lineWith('l1')], [candidate('p1', { tenantName: 'Ana Li' })])).toEqual([]);
   });
 
-  it('breaks ties only by reference or name score', () => {
-    const tied = [candidate('p1'), candidate('p2', { paidAt: '2026-03-05' })];
+  it('matches on a tenant name word in the description', () => {
+    expect(autoMatches([lineWith('l1')], [named('p1')])).toEqual([{ lineId: 'l1', paymentId: 'p1' }]);
+    expect(autoMatches([lineWith('l1', { description: 'TRANSF JUANITA PEREZOSO' })], [named('p1')])).toEqual([]);
+  });
+
+  it('matches on an exact reference of at least 4 characters, ignoring case and spaces', () => {
+    const withReference = (reference: string | null, tenantReference: string) =>
+      autoMatches([lineWith('l1', { reference })], [candidate('p1', { reference: tenantReference })]);
+    expect(withReference(' op-991 ', 'OP-991')).toEqual([{ lineId: 'l1', paymentId: 'p1' }]);
+    expect(withReference('OP-991', 'OP-99')).toEqual([]);
+    expect(withReference('OP1', 'OP1')).toEqual([]);
+    expect(withReference(null, 'OP-991')).toEqual([]);
+  });
+
+  it('ignores a tenant reference that is only a substring of the description', () => {
+    expect(autoMatches([lineWith('l1', { description: 'PAGO OP-991 VARIOS', reference: null })], [candidate('p1', { reference: 'OP-991' })])).toEqual([]);
+  });
+
+  it('requires a strict margin over the next candidate', () => {
+    const tied = [named('p1'), named('p2', { paidAt: '2026-03-05' })];
     expect(autoMatches([lineWith('l1')], tied)).toEqual([]);
-    const referenced = [candidate('p1'), candidate('p2', { reference: 'OP-991' })];
+    const referenced = [named('p1'), named('p2', { reference: 'OP-991' })];
     expect(autoMatches([lineWith('l1')], referenced)).toEqual([{ lineId: 'l1', paymentId: 'p2' }]);
+    expect(autoMatches([lineWith('l1')], [named('p1'), candidate('p2')])).toEqual([{ lineId: 'l1', paymentId: 'p1' }]);
   });
 
   it('skips other amounts, dates outside the window and payments wanted by two lines', () => {
-    expect(autoMatches([lineWith('l1')], [candidate('p1', { paidAt: '2026-01-01' }), candidate('p2', { amount: '1000' })])).toEqual([]);
-    expect(autoMatches([lineWith('l1'), lineWith('l2')], [candidate('p1')])).toEqual([]);
+    expect(autoMatches([lineWith('l1')], [named('p1', { paidAt: '2026-01-01' }), named('p2', { amount: '1000' })])).toEqual([]);
+    expect(autoMatches([lineWith('l1'), lineWith('l2')], [named('p1')])).toEqual([]);
   });
 });

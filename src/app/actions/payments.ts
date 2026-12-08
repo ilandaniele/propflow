@@ -17,8 +17,9 @@ import {
 import { Errors, ok } from '@/lib/errors';
 import { RecordPaymentSchema, ApprovePaymentSchema, ApprovePaymentsSchema, CreateChargeSchema } from '@/lib/schemas/payment';
 import { log } from '@/lib/log';
-import { scheduleReceiptNotice, scheduleReceiptNotices } from '@/lib/receipts/receipt-notice';
+import { scheduleReceiptNotice } from '@/lib/receipts/receipt-notice';
 import { approvePaymentsByIds, findOrgPaymentsByIds } from '@/lib/finance/payment-approval';
+import { recordPaymentsApproved } from '@/lib/finance/payment-approval-effects';
 import type { ActionResult } from '@/lib/errors';
 import { closedPeriodError } from '@/lib/period-close/guard';
 import { recordActivity } from '@/lib/activity/record';
@@ -253,9 +254,7 @@ export async function approvePayments(
   }
   if (approvedIds.length === 0) return Errors.CONFLICT('Payments are already approved');
 
-  for (const id of approvedIds) log.paymentApproved(ctx.userId, id, ctx.orgId);
-  await recordActivity(approvedIds.map((id) => ({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payment_approved' as const, resourceType: 'payment', resourceId: id })));
-  await scheduleReceiptNotices(ctx.orgId, approvedIds);
+  await recordPaymentsApproved(ctx.orgId, ctx.userId, approvedIds);
   revalidatePath('/dashboard/payments');
   return ok(undefined);
 }

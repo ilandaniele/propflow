@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/lib/db';
+import { chunk } from '@/lib/db/batch';
 import { periodCloses, profiles } from '@/lib/db/schema';
 import { periodsOf } from './schemas';
 
@@ -12,6 +13,20 @@ export async function findClosedPeriod(orgId: string, dates: Array<string | null
     .where(and(eq(periodCloses.orgId, orgId), inArray(periodCloses.period, periods)))
     .limit(1);
   return rows[0]?.period ?? null;
+}
+
+/** D1 binds at most 100 parameters per statement; leave room for the org filter. */
+const PERIODS_PER_STATEMENT = 90;
+
+/** Every closed period among the months of `dates`, so callers can tell which dates are locked. */
+export async function findClosedPeriods(orgId: string, dates: Array<string | null | undefined>): Promise<Set<string>> {
+  const parts = await Promise.all(chunk(periodsOf(dates), PERIODS_PER_STATEMENT).map((periods) =>
+    db
+      .select({ period: periodCloses.period })
+      .from(periodCloses)
+      .where(and(eq(periodCloses.orgId, orgId), inArray(periodCloses.period, periods))),
+  ));
+  return new Set(parts.flat().map((row) => row.period));
 }
 
 export async function listPeriodCloses(orgId: string) {

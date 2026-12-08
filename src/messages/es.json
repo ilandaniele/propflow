@@ -2295,7 +2295,8 @@
       "label": "Extracto bancario (CSV o Excel .xlsx)",
       "hint": "Columnas de fecha, descripción y monto (o abono/cargo). Solo se importan abonos; las líneas repetidas se omiten.",
       "submit": "Importar",
-      "result": "{inserted} nuevos · {duplicates} repetidos · {skipped} omitidos · {matched} conciliados automáticamente"
+      "result": "{inserted} nuevos · {duplicates} repetidos · {skipped} omitidos · {matched} conciliados automáticamente",
+      "autoMatchSkipped": "Se omitió la conciliación automática: hay demasiadas líneas o pagos abiertos para conciliar con seguridad. Concilia a mano o ignora algunas líneas primero."
     },
     "actions": {
       "payment": "Pago",

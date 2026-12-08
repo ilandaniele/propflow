@@ -2295,7 +2295,8 @@
       "label": "Bank statement (CSV or Excel .xlsx)",
       "hint": "Date, description and amount (or credit/debit) columns. Only credits are imported; repeated lines are skipped.",
       "submit": "Import",
-      "result": "{inserted} new · {duplicates} repeated · {skipped} skipped · {matched} matched automatically"
+      "result": "{inserted} new · {duplicates} repeated · {skipped} skipped · {matched} matched automatically",
+      "autoMatchSkipped": "Automatic matching was skipped: too many open lines or payments to match safely. Reconcile by hand or ignore some lines first."
     },
     "actions": {
       "payment": "Payment",
