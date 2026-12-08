@@ -154,6 +154,11 @@ vi.mock(
   () => ({ TenantsCsvButtons: () => React.createElement('div', { 'data-testid': 'tenants-csv-buttons' }) }),
 );
 
+vi.mock(
+  '@/components/bulk-import/BulkImportButtons',
+  () => ({ BulkImportButtons: () => React.createElement('div', { 'data-testid': 'bulk-import-buttons' }) }),
+);
+
 // ---------------------------------------------------------------------------
 // Fixtures
 // ---------------------------------------------------------------------------
