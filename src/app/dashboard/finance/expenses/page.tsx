@@ -12,6 +12,7 @@ import { listExpenseCategories, listMonthExpenses } from '@/lib/expenses/queries
 import { categoryOptions, totalsByKind } from '@/lib/expenses/categories';
 import { resolveKind, resolveMonth } from '@/lib/expenses/filters';
 import { CreateExpenseForm } from './CreateExpenseForm';
+import { formatDate } from '@/lib/format-date';
 
 const formatMoney = (value: number) =>
   `S/ ${value.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -96,7 +97,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                 const isExtraordinary = row.kind === 'extraordinary';
                 return (
                   <tr key={row.id}>
-                    <td className="px-4 py-2 whitespace-nowrap">{row.incurredOn}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">{formatDate(row.incurredOn)}</td>
                     <td className="px-4 py-2">{row.description}</td>
                     <td className="px-4 py-2">{[row.parentCategoryName, row.categoryName].filter(Boolean).join(' › ') || '—'}</td>
                     <td className="px-4 py-2">{row.propertyName ?? '—'}</td>

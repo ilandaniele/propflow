@@ -17,6 +17,7 @@ import {
   saveAdvisorSettings,
 } from '@/app/actions/visit-availability';
 import type { ActionResult } from '@/lib/errors';
+import { formatDateTime } from '@/lib/format-date';
 
 export interface AdvisorOption {
   id: string;
@@ -361,7 +362,7 @@ function AdvisorPanel({
             <li key={e.id} className="flex items-center gap-2 text-sm text-slate-700">
               <span>{e.kind === 'block' ? t('exceptionBlock') : t('exceptionExtra')}</span>
               <span>
-                {new Date(e.startsAt).toLocaleString()} – {new Date(e.endsAt).toLocaleString()}
+                {formatDateTime(e.startsAt)} – {formatDateTime(e.endsAt)}
               </span>
               {e.reason && <span className="text-slate-400">({e.reason})</span>}
               <button type="button" onClick={() => handleDeleteException(e.id)} className="text-xs text-red-600 hover:underline">

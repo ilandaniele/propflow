@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusPill } from '@/components/ui/Badge';
+import { formatDate } from '@/lib/format-date';
 
 interface Props {
   tenantId: string;
@@ -76,7 +77,7 @@ export async function DocumentsTab({ tenantId }: Props) {
                 <div>
                   <p className="font-medium text-slate-900">{sr.signerEmail}</p>
                   <p className="text-xs text-slate-500">
-                    {t('sentLabel')} {sr.sentAt ? new Date(sr.sentAt).toLocaleDateString() : '—'}
+                    {t('sentLabel')} {sr.sentAt ? formatDate(sr.sentAt) : '—'}
                   </p>
                 </div>
                 <StatusPill status={sr.status} />

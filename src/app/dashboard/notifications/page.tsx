@@ -7,6 +7,7 @@ import { adminInbox } from '@/lib/notifications/admin-inbox';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MarkReadButton } from './MarkReadButton';
+import { formatDateTime } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Notifications' };
 
@@ -47,7 +48,7 @@ export default async function AdminNotificationsPage() {
                     <p className={`text-sm font-medium ${item.readAt ? 'text-slate-600' : 'text-slate-900'}`}>{item.title}</p>
                     <p className="text-sm text-slate-600 mt-0.5">{item.body}</p>
                     <div className="mt-1 flex items-center gap-3 text-xs text-slate-400">
-                      <time dateTime={item.createdAt.toISOString()}>{item.createdAt.toLocaleString('es-PE')}</time>
+                      <time dateTime={item.createdAt.toISOString()}>{formatDateTime(item.createdAt)}</time>
                       {href && <Link href={href} className="text-brand-600 hover:underline">{t('open')}</Link>}
                     </div>
                   </div>

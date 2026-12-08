@@ -10,6 +10,7 @@ import { formatMoney } from '@/lib/finance/format-money';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { RentAdjustmentForm } from './RentAdjustmentForm';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Rent adjustments' };
 
@@ -121,7 +122,7 @@ export default async function RentAdjustmentsPage() {
             <tbody className="divide-y divide-slate-100">
               {history.map((h) => (
                 <tr key={h.id}>
-                  <td className="px-4 py-2 text-slate-500">{h.effectiveOn}</td>
+                  <td className="px-4 py-2 text-slate-500">{formatDate(h.effectiveOn)}</td>
                   <td className="px-4 py-2">{h.tenantName ?? '—'}</td>
                   <td className="px-4 py-2 text-right text-slate-500">{formatMoney(Number(h.previousRent))}</td>
                   <td className="px-4 py-2 text-right font-medium">{formatMoney(Number(h.newRent))}</td>

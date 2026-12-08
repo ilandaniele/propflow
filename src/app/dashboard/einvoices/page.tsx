@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmitEinvoiceForm } from './EmitEinvoiceForm';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'E-invoices' };
 export const dynamic = 'force-dynamic';
@@ -91,7 +92,7 @@ export default async function EinvoicesPage({ searchParams }: { searchParams: Pr
                   </td>
                   <td className="px-5 py-4 font-semibold text-slate-900">{formatPen(doc.total)}</td>
                   <td className="px-5 py-4 text-slate-500 hidden md:table-cell">{formatPen(doc.igv)}</td>
-                  <td className="px-5 py-4 text-slate-500 hidden lg:table-cell">{doc.createdAt.toISOString().slice(0, 10)}</td>
+                  <td className="px-5 py-4 text-slate-500 hidden lg:table-cell">{formatDate(doc.createdAt)}</td>
                   <td className="px-5 py-4">
                     <span title={doc.error ?? undefined}>
                       <Badge variant={STATUS_BADGE[doc.status] ?? 'default'}>{statusLabel(doc.status)}</Badge>

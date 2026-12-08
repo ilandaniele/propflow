@@ -11,6 +11,7 @@ import { DayNav } from '@/components/amenities/DayNav';
 import { BookingSummary } from '@/components/amenities/BookingSummary';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Bookings' };
 
@@ -49,7 +50,7 @@ export default async function PortalAmenitiesPage({ searchParams }: { searchPara
             {mine.map((booking) => (
               <li key={booking.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                 <BookingSummary
-                  label={<><span className="font-medium text-slate-900">{booking.amenityName}</span> · <span className="tabular-nums">{booking.bookedOn} {booking.startTime}–{booking.endTime}</span></>}
+                  label={<><span className="font-medium text-slate-900">{booking.amenityName}</span> · <span className="tabular-nums">{formatDate(booking.bookedOn)} {booking.startTime}–{booking.endTime}</span></>}
                   guestCount={booking.guestCount}
                   comment={booking.comment}
                 />

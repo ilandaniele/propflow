@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusPill, PriorityPill } from '@/components/ui/Badge';
 import Link from 'next/link';
+import { formatDate } from '@/lib/format-date';
 
 interface Props {
   tenantId: string;
@@ -56,7 +57,7 @@ export async function IncidentsTab({ tenantId }: Props) {
                     {i.title}
                   </Link>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {i.category} · {i.createdAt ? new Date(i.createdAt).toLocaleDateString() : '—'}
+                    {i.category} · {i.createdAt ? formatDate(i.createdAt) : '—'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

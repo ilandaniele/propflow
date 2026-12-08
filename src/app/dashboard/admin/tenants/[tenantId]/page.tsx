@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 
 interface TenantDetail {
   id: string;
@@ -475,7 +476,7 @@ export default function AdminTenantDetailPage({
               </div>
               {tenant.last_synced_at && (
                 <p className="text-xs text-slate-400">
-                  {t('lastSync', { date: new Date(tenant.last_synced_at).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }) })}
+                  {t('lastSync', { date: formatDateTime(tenant.last_synced_at) })}
                 </p>
               )}
               <div className="flex items-center gap-3 flex-wrap">
@@ -521,7 +522,7 @@ export default function AdminTenantDetailPage({
                     </button>
                   </div>
                   <p className="text-xs text-slate-400">
-                    {t('inviteExpires', { date: new Date(inviteResult.expiresAt).toLocaleDateString('es', { dateStyle: 'medium' }) })}
+                    {t('inviteExpires', { date: formatDate(inviteResult.expiresAt) })}
                   </p>
                 </div>
               )}

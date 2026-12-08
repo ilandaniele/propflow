@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { pinPost } from '@/app/actions/community';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { formatDate } from '@/lib/format-date';
 
 interface Post {
   id: string;
@@ -42,7 +43,7 @@ export function CommunityAdminClient({ posts }: { posts: Post[] }) {
               </div>
               {/* Plain text rendering — no dangerouslySetInnerHTML (IC-E2) */}
               <p className="text-sm text-slate-600 mt-1 line-clamp-2 whitespace-pre-wrap">{post.body}</p>
-              <p className="text-xs text-slate-400 mt-1">{new Date(post.created_at).toLocaleDateString()}</p>
+              <p className="text-xs text-slate-400 mt-1">{formatDate(post.created_at)}</p>
             </div>
             <Button
               size="sm"

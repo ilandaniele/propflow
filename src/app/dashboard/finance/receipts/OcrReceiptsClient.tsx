@@ -6,6 +6,7 @@ import { matchReceiptToPayment } from '@/app/actions/finance';
 import { StatusPill } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import type { ReceiptUpload } from '@/types';
+import { formatDate } from '@/lib/format-date';
 
 interface PendingPayment {
   id: string;
@@ -68,7 +69,7 @@ export function OcrReceiptsClient({ receipts, pendingPayments }: Props) {
           <div className="flex items-start justify-between flex-wrap gap-2">
             <div>
               <p className="text-sm font-medium text-slate-900 truncate max-w-xs">{r.file_path.split('/').pop()}</p>
-              <p className="text-xs text-slate-500 mt-0.5">{new Date(r.created_at).toLocaleDateString()}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{formatDate(r.created_at)}</p>
             </div>
             <StatusPill status={r.ocr_status} />
           </div>
@@ -114,7 +115,7 @@ export function OcrReceiptsClient({ receipts, pendingPayments }: Props) {
                     <option value="">{t('selectPayment')}</option>
                     {pendingPayments.map(p => (
                       <option key={p.id} value={p.id}>
-                        ${p.amount} — {p.paid_at.slice(0, 10)}{p.reference ? ` (${p.reference})` : ''}
+                        ${p.amount} — {formatDate(p.paid_at)}{p.reference ? ` (${p.reference})` : ''}
                       </option>
                     ))}
                   </select>

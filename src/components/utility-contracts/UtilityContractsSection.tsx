@@ -11,6 +11,7 @@ import {
 import { HOLDER_KINDS, UTILITY_TYPES } from '@/lib/utility-contracts/schemas';
 import type { PropertyUtilities, UtilityContractRow } from '@/lib/utility-contracts/queries';
 import { ActionForm } from './ActionForm';
+import { formatDate } from '@/lib/format-date';
 
 type Props = PropertyUtilities & { page: number };
 type Translate = (key: string) => string;
@@ -69,7 +70,7 @@ function ContractItem({ t, contract, units }: { t: Translate; contract: UtilityC
             {t('holder')}: {contract.holderName} ({t(`holderKinds.${contract.holderKind}`)})
             {' · '}{contract.unitLabel ?? t('wholeProperty')}
             {contract.monthlyEstimate != null && <> · S/ {Number(contract.monthlyEstimate).toLocaleString('es-PE', { minimumFractionDigits: 2 })}{t('perMonth')}</>}
-            {contract.startDate && <> · {t('since')} {contract.startDate}</>}
+            {contract.startDate && <> · {t('since')} {formatDate(contract.startDate)}</>}
           </p>
           {contract.notes && <p className="mt-1 text-xs text-slate-600 whitespace-pre-line">{contract.notes}</p>}
         </div>
@@ -82,7 +83,7 @@ function ContractItem({ t, contract, units }: { t: Translate; contract: UtilityC
         <ul className="ml-3 border-l border-slate-200 pl-3 text-xs text-slate-500">
           {contract.changes.map((change) => (
             <li key={change.id}>
-              {change.changedOn}: {change.fromHolder} → {change.toHolder}{change.reason && ` (${change.reason})`}
+              {formatDate(change.changedOn)}: {change.fromHolder} → {change.toHolder}{change.reason && ` (${change.reason})`}
             </li>
           ))}
         </ul>

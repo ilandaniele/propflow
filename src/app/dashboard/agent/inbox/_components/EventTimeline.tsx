@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { formatDateTime } from '@/lib/format-date';
 
 export interface TimelineMessageItem {
   type: 'message';
@@ -44,7 +45,7 @@ export async function EventTimeline({ items }: { items: TimelineItem[] }) {
         if (item.type === 'event') {
           return (
             <div key={`event-${item.id}`} className="text-xs text-center text-slate-400 py-1">
-              {t(`event.${item.kind}` as Parameters<typeof t>[0])} · {item.createdAt.toLocaleString()}
+              {t(`event.${item.kind}` as Parameters<typeof t>[0])} · {formatDateTime(item.createdAt)}
             </div>
           );
         }
@@ -63,7 +64,7 @@ export async function EventTimeline({ items }: { items: TimelineItem[] }) {
               </p>
               <p className="whitespace-pre-wrap break-words">{item.body ?? `[${item.attachmentKind ?? 'attachment'}]`}</p>
               <p className={`text-xs mt-1 ${isOutbound ? 'text-brand-200' : 'text-slate-400'}`}>
-                {item.createdAt.toLocaleString()}
+                {formatDateTime(item.createdAt)}
               </p>
             </div>
           </div>

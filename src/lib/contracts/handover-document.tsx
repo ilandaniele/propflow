@@ -6,6 +6,7 @@ import React from 'react';
 import { Document, Image, Page, Text, View, StyleSheet, pdf } from '@react-pdf/renderer';
 import type { HandoverActSource } from './handover';
 import type { InventoryCondition } from './handover-types';
+import { formatDate } from '@/lib/format-date';
 
 export type HandoverLabels = {
   title: string;
@@ -63,7 +64,7 @@ function HandoverDocument({ source, labels }: { source: HandoverActSource; label
         <Row label={labels.organization} value={contract.orgName} />
         <Row label={labels.tenant} value={contract.tenant || labels.missing} />
         <Row label={labels.property} value={contract.property || labels.missing} />
-        <Row label={labels.date} value={source.createdAt.slice(0, 10)} />
+        <Row label={labels.date} value={formatDate(source.createdAt)} />
         <View style={styles.table}>
           <View style={[styles.tr, styles.th]}>
             <Text style={styles.name}>{labels.item}</Text>

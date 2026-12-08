@@ -18,6 +18,7 @@ import { eq, and, isNull, lte } from 'drizzle-orm';
 import { getWhatsAppProvider } from '@/lib/whatsapp';
 import { buildWhatsAppPhase6Template } from '@/lib/whatsapp/templates';
 import { log } from '@/lib/log';
+import { formatDate } from '@/lib/format-date';
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   // Constant-time secret comparison (AC10)
@@ -82,7 +83,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
       // Format due_at for display (no PII: not a phone number or name)
       const dueDate = task.dueAt
-        ? new Date(task.dueAt).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' })
+        ? formatDate(task.dueAt)
         : '';
 
       const bodyText = buildWhatsAppPhase6Template('taskDailyReminder', 'es', {

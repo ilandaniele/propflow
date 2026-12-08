@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ApplicationStatusSelect } from './ApplicationStatusSelect';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Applications' };
 
@@ -43,7 +44,7 @@ export default async function RentalApplicationsPage() {
                   <div className="min-w-0">
                     <p className="font-medium text-slate-900">{app.fullName}</p>
                     <p className="text-sm text-slate-500">{app.email} · {app.phone}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">{app.listingTitle ?? t('noListing')} · {app.createdAt.toLocaleDateString('es-PE')}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{app.listingTitle ?? t('noListing')} · {formatDate(app.createdAt)}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <Badge variant={BAND_VARIANT[band]}>{t('score', { score: app.score })} · {t(`band.${band}`)}</Badge>

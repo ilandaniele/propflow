@@ -12,6 +12,7 @@ import {
   getPortalPreviewRecentPayments,
   getPortalPreviewRecentIncidents,
 } from '@/lib/portal-preview/queries';
+import { formatDate } from '@/lib/format-date';
 
 interface TenantSummary {
   id: string;
@@ -151,7 +152,7 @@ export async function PortalHomeSection({ tenant }: Props) {
                   ${Number(p.amount).toLocaleString()}
                   {p.paid_at && (
                     <span className="ml-1 text-slate-400">
-                      · {new Date(p.paid_at).toLocaleDateString()}
+                      · {formatDate(p.paid_at)}
                     </span>
                   )}
                 </span>
@@ -176,7 +177,7 @@ export async function PortalHomeSection({ tenant }: Props) {
                 <span className="text-slate-700 truncate max-w-[60%]">{i.title}</span>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className="text-slate-400">
-                    {new Date(i.created_at).toLocaleDateString()}
+                    {formatDate(i.created_at)}
                   </span>
                   <StatusPill status={i.status} />
                 </div>

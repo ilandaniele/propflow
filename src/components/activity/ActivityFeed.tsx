@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { ACTIVITY_ACTIONS, type ActivityAction } from '@/lib/activity/actions';
 import type { listActivity } from '@/lib/activity/queries';
+import { formatDate } from '@/lib/format-date';
 
 type Props = {
   events: Awaited<ReturnType<typeof listActivity>>;
@@ -44,7 +45,7 @@ export async function ActivityFeed({ events, from, to, basePath }: Props) {
                   {event.summary && <p className="text-slate-500">{event.summary}</p>}
                 </div>
                 <time dateTime={event.createdAt.toISOString()} className="shrink-0 text-slate-500">
-                  {event.createdAt.toISOString().slice(0, 10)}
+                  {formatDate(event.createdAt)}
                 </time>
               </li>
             ))}
