@@ -3026,6 +3026,38 @@
     "newTask": "Nueva Tarea",
     "newTaskSubtitle": "Crea y asigna una tarea a un inquilino."
   },
+  "commonCharges": {
+    "title": "Reparto de cargos comunes",
+    "subtitle": "Carga el total de un gasto común (ascensores, limpieza, vigilancia) y se reparte solo entre las unidades de la propiedad.",
+    "property": "Propiedad",
+    "description": "Concepto",
+    "descriptionPlaceholder": "Mantenimiento de ascensores",
+    "total": "Total (S/)",
+    "method": "Regla de reparto",
+    "methodEqual": "Partes iguales",
+    "methodArea": "Por coeficiente (m²)",
+    "month": "Mes",
+    "dueDate": "Vencimiento",
+    "preview": "Ver reparto",
+    "roundingHint": "Cada unidad recibe el monto redondeado hacia abajo; los céntimos que sobran van uno a uno a las primeras unidades.",
+    "previewTitle": "Reparto por unidad",
+    "previewSummary": "{units} unidades · Se cobrará {billed}",
+    "previewUnbilled": "· {amount} corresponde a unidades sin contrato vigente y no se cobra.",
+    "colUnit": "Unidad",
+    "colTenant": "Inquilino",
+    "colAmount": "Monto",
+    "noContract": "Sin contrato vigente",
+    "confirm": "Confirmar y crear cargos",
+    "cancel": "Cancelar",
+    "done": "Se crearon {created} cargos por {amount}. Ya aparecen en el estado de cuenta de cada unidad.",
+    "errors": {
+      "missingArea": "Estas unidades no tienen coeficiente ni m² cargados: {units}. Complétalos o usa partes iguales.",
+      "noUnits": "La propiedad no tiene unidades.",
+      "invalidTotal": "El total debe ser mayor a 0 y tener como máximo 2 decimales.",
+      "duplicate": "Ya existe un cargo común con ese concepto para ese mes en esta propiedad.",
+      "nothingToBill": "Ninguna unidad tiene un contrato vigente ese mes; no hay a quién cobrar."
+    }
+  },
   "utilities": {
     "title": "Pagos de Servicios",
     "subtitle": "{count} registros de servicios",

@@ -8,6 +8,7 @@ import { computeChargeKpis } from '@/lib/finance/charge-kpis';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { CommonChargeSection } from './CommonChargeSection';
 
 export const metadata: Metadata = { title: 'Additional Charges' };
 
@@ -53,6 +54,8 @@ export default async function AdditionalChargesPage() {
           {t('subtitle', { count: rows.length, total: totalAmount.toLocaleString('es-PE', { minimumFractionDigits: 2 }) })}
         </p>
       </div>
+
+      <CommonChargeSection orgId={ctx.orgId} />
 
       {rows.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
