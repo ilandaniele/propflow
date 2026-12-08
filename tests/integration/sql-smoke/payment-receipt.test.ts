@@ -2,8 +2,11 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import * as schema from '@/lib/db/schema';
 import { createSmokeDb, seedOrg, seedProperty, type SmokeDb } from './setup';
 
-const auth = vi.hoisted(() => ({ ctx: { userId: '', orgId: '', role: 'admin' } }));
-vi.mock('@/lib/auth/guards', () => ({ requireUser: vi.fn(async () => auth.ctx) }));
+const auth = vi.hoisted(() => ({ ctx: { userId: '', orgId: '', role: 'admin', staffRole: null as string | null } }));
+vi.mock('@/lib/auth/guards', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/guards')>()),
+  requireUser: vi.fn(async () => auth.ctx),
+}));
 vi.mock('@/lib/ratelimit', () => ({ mutationRateLimit: vi.fn(() => ({ success: true })) }));
 
 import { getPaymentReceipt } from '@/app/actions/payment-receipt';
@@ -41,8 +44,8 @@ async function seedPayment(orgId: string, status: string, profileId: string | nu
   return payment;
 }
 
-function as(role: string, orgId: string, userId = 'user-1') {
-  auth.ctx = { userId, orgId, role };
+function as(role: string, orgId: string, userId = 'user-1', staffRole: string | null = null) {
+  auth.ctx = { userId, orgId, role, staffRole };
 }
 
 describe('getPaymentReceipt (real SQL)', () => {
@@ -96,6 +99,15 @@ describe('getPaymentReceipt (real SQL)', () => {
 
     expect((await getPaymentReceipt(own.id)).data?.tenantName).toBe('Tenant One');
     expect((await getPaymentReceipt(someoneElse.id)).error?.code).toBe('NOT_FOUND');
+  });
+
+  it('lets finance and viewer staff read receipts but not operations staff', async () => {
+    const org = await seedOrg(db);
+    const payment = await seedPayment(org.id, 'approved');
+    as('admin', org.id, 'user-1', 'viewer');
+    expect((await getPaymentReceipt(payment.id)).data).toBeDefined();
+    as('admin', org.id, 'user-1', 'operations');
+    expect((await getPaymentReceipt(payment.id)).error?.code).toBe('FORBIDDEN');
   });
 
   it('rejects a malformed id', async () => {

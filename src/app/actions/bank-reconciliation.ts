@@ -5,6 +5,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, err, ok, type ActionResult } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import { parseStatement } from '@/lib/bank/parse-statement';
 import {
   createPaymentFromLine,
@@ -92,6 +93,7 @@ export async function createPaymentFromBankLine(
   if (result.status === 'conflict') return Errors.CONFLICT('Line is already reconciled');
 
   log.adminAction(ctx.userId, 'create_payment_from_bank_line', 'payment', result.paymentId);
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payment_created', resourceType: 'payment', resourceId: result.paymentId });
   revalidateReconciliation();
   return ok({ paymentId: result.paymentId });
 }

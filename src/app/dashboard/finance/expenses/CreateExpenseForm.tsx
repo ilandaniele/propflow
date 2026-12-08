@@ -37,7 +37,7 @@ function OptionalSelect({ id, options, emptyLabel }: { id: string; options: Opti
   );
 }
 
-export function CreateExpenseForm({ categories, properties, today }: { categories: Option[]; properties: Option[]; today: string }) {
+export function CreateExpenseForm({ categories, properties, funds, today }: { categories: Option[]; properties: Option[]; funds: Option[]; today: string }) {
   const t = useTranslations('expenses');
   const [state, action] = useActionState<ActionResult, FormData>(createExpense, {});
 
@@ -57,6 +57,11 @@ export function CreateExpenseForm({ categories, properties, today }: { categorie
       <Field id="property_id" label={t('propertyLabel')}>
         <OptionalSelect id="property_id" options={properties} emptyLabel={t('none')} />
       </Field>
+      {funds.length > 0 && (
+        <Field id="fund_id" label={t('fundLabel')}>
+          <OptionalSelect id="fund_id" options={funds} emptyLabel={t('none')} />
+        </Field>
+      )}
       <div className="sm:col-span-2 lg:col-span-3 flex items-center gap-3">
         <SubmitButton />
         {state.error && <p className="text-sm text-red-600" role="alert">{state.error.message}</p>}

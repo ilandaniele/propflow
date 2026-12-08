@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { ownerAssistantLinks, profiles } from '@/lib/db/schema';
 import { isUniqueViolation } from '@/lib/db/errors';
@@ -47,7 +47,12 @@ export async function unlinkProfile(orgId: string, profileId: string): Promise<v
   await db.delete(ownerAssistantLinks).where(and(eq(ownerAssistantLinks.orgId, orgId), eq(ownerAssistantLinks.profileId, profileId)));
 }
 
-/** A verified link whose profile is still an admin of the org. */
+/** Statement that drops a profile's link, applied only when `condition` holds (for atomic batches). */
+export function unlinkProfileWhen(profileId: string, condition: SQL) {
+  return db.delete(ownerAssistantLinks).where(and(eq(ownerAssistantLinks.profileId, profileId), condition));
+}
+
+/** A verified link whose profile is still an active full admin (no restricted staff role) of the org. */
 export async function findVerifiedLink(orgId: string, phoneE164: string): Promise<{ id: string; profileId: string } | null> {
   const rows = await db
     .select({ id: ownerAssistantLinks.id, profileId: ownerAssistantLinks.profileId })
@@ -59,6 +64,8 @@ export async function findVerifiedLink(orgId: string, phoneE164: string): Promis
       isNotNull(ownerAssistantLinks.verifiedAt),
       eq(profiles.orgId, orgId),
       eq(profiles.role, 'admin'),
+      isNull(profiles.deactivatedAt),
+      sql`NOT EXISTS (SELECT 1 FROM staff_roles s WHERE s.profile_id = ${profiles.id})`,
     ))
     .limit(1);
   return rows[0] ?? null;

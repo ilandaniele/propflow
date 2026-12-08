@@ -151,6 +151,7 @@ vi.mock('@/lib/auth/guards', async (importOriginal) => {
       userId: mockState.user!.id,
       orgId: mockState.profile!.org_id,
       role: mockState.profile!.role,
+      staffRole: null,
       profile: mockState.profile,
     })),
   };

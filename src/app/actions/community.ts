@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { communityPosts, communityComments, notificationInbox } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
-import { requireAdmin, requireUser } from '@/lib/auth/guards';
+import { isTenantOrFullAdmin, requireAdmin, requireUser } from '@/lib/auth/guards';
 import { Errors, ok } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
@@ -22,6 +22,8 @@ export async function createCommunityPost(
 ): Promise<ActionResult> {
   let ctx;
   try { ctx = await requireUser(); } catch { return Errors.UNAUTHORIZED(); }
+
+  if (!isTenantOrFullAdmin(ctx)) return Errors.FORBIDDEN();
 
   const rl = mutationRateLimit(ctx.userId, 'create-community-post');
   if (!rl.success) return Errors.RATE_LIMITED();
@@ -54,6 +56,8 @@ export async function updateCommunityPost(
 ): Promise<ActionResult> {
   let ctx;
   try { ctx = await requireUser(); } catch { return Errors.UNAUTHORIZED(); }
+
+  if (!isTenantOrFullAdmin(ctx)) return Errors.FORBIDDEN();
 
   const rl = mutationRateLimit(ctx.userId, 'update-community-post');
   if (!rl.success) return Errors.RATE_LIMITED();
@@ -134,6 +138,8 @@ export async function addCommunityComment(
 ): Promise<ActionResult> {
   let ctx;
   try { ctx = await requireUser(); } catch { return Errors.UNAUTHORIZED(); }
+
+  if (!isTenantOrFullAdmin(ctx)) return Errors.FORBIDDEN();
 
   const rl = mutationRateLimit(ctx.userId, 'add-community-comment');
   if (!rl.success) return Errors.RATE_LIMITED();

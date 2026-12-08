@@ -26,13 +26,14 @@ export function isStaffRole(value: unknown): value is StaffRole {
   return typeof value === 'string' && (STAFF_ROLES as readonly string[]).includes(value);
 }
 
+const PANEL_HREF = '/dashboard';
 const FINANCE_NAV = ['/dashboard/finance', '/dashboard/finance/utilities', '/dashboard/finance/accounting'];
 const OPERATIONS_NAV = ['/dashboard/incidents', '/dashboard/maintenance', '/dashboard/concierge'];
 
 /** Sidebar links a restricted staff role may see; null means every link. */
 export function navHrefsFor(role: StaffRole | null): string[] | null {
   if (role === null) return null;
-  if (role === 'finance') return FINANCE_NAV;
-  if (role === 'operations') return OPERATIONS_NAV;
-  return [...FINANCE_NAV, ...OPERATIONS_NAV];
+  if (role === 'finance') return [PANEL_HREF, ...FINANCE_NAV];
+  if (role === 'operations') return [PANEL_HREF, ...OPERATIONS_NAV];
+  return [PANEL_HREF, ...FINANCE_NAV, ...OPERATIONS_NAV];
 }

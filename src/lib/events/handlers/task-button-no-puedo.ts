@@ -7,7 +7,7 @@
 
 import { db } from '@/lib/db';
 import { tenantTasks, profiles, notificationInbox } from '@/lib/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, isNull } from 'drizzle-orm';
 import { getWhatsAppProvider } from '@/lib/whatsapp';
 import { buildWhatsAppPhase6Template } from '@/lib/whatsapp/templates';
 import { log } from '@/lib/log';
@@ -45,7 +45,7 @@ export async function handleTaskButtonNoPuedo(
   const adminRows = await db
     .select({ id: profiles.id })
     .from(profiles)
-    .where(and(eq(profiles.orgId, orgId), eq(profiles.role, 'admin')))
+    .where(and(eq(profiles.orgId, orgId), eq(profiles.role, 'admin'), isNull(profiles.deactivatedAt)))
     .limit(1);
 
   const adminProfile = adminRows[0];

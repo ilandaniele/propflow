@@ -14,7 +14,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { organizations, properties, profiles, propertyWeeklySummaries } from '@/lib/db/schema';
-import { eq, and, isNotNull } from 'drizzle-orm';
+import { eq, and, isNotNull, isNull } from 'drizzle-orm';
 import { buildWeeklySummary } from '@/lib/whatsapp/weekly-summary';
 import { getWhatsAppProvider } from '@/lib/whatsapp';
 import { withDbRetry } from '@/lib/db/retry';
@@ -106,6 +106,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
               and(
                 eq(profiles.orgId, org.id),
                 eq(profiles.role, 'admin'),
+                isNull(profiles.deactivatedAt),
                 isNotNull(profiles.phone)
               )
             );
