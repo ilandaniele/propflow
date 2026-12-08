@@ -1377,6 +1377,8 @@
       "cardTitle": "Amount owed by days late",
       "tenant": "Tenant",
       "total": "Total",
+      "capital": "Principal",
+      "interest": "Interest",
       "emptyTitle": "No overdue debt",
       "emptyDesc": "Every overdue charge is covered by approved payments.",
       "bucket": {
@@ -3335,6 +3337,36 @@
     "linkSettings": "Go to agent settings",
     "linkAvailability": "Go to advisor availability",
     "linkInbox": "Go to agent inbox"
+  },
+  "lateFees": {
+    "settings": {
+      "title": "Late fees",
+      "help": "After the grace days, a separate daily charge adds monthly interest on overdue debt or a fixed surcharge per charge.",
+      "status": "Status",
+      "enabled": "On",
+      "disabled": "Off",
+      "mode": "Type",
+      "modeRate": "Monthly rate",
+      "modeFixed": "Fixed surcharge",
+      "monthlyRate": "Monthly rate (%)",
+      "fixedAmount": "Surcharge amount (S/)",
+      "graceDays": "Grace days",
+      "capPercent": "Cap (% of the charge)",
+      "capHint": "Optional. Maximum total late fees per charge.",
+      "save": "Save",
+      "saved": "Settings saved"
+    },
+    "waive": {
+      "trigger": "Waive",
+      "title": "Waive late fee",
+      "reason": "Reason",
+      "confirm": "Waive",
+      "done": "Late fee waived"
+    },
+    "waivers": {
+      "title": "Waived late fees",
+      "by": "Waived by {name} on {date}"
+    }
   },
   "rentSchedule": {
     "title": "Generate monthly rent charges",

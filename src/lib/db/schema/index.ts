@@ -4,6 +4,7 @@ export * from './ops';
 export * from './agent';
 export * from './agent-ext';
 export * from './rent-schedule';
+export * from './late-fees';
 export * from './owner-assistant';
 export * from './api';
 export * from './polls';

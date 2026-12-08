@@ -29,6 +29,7 @@ on:
     - cron: '*/5 * * * *'  # agent-dispatch   — every 5 min (backstop drain)
     - cron: '*/10 * * * *' # agent-sweep      — every 10 min (stale inbound, calendar, voice scanners)
     - cron: '0 15 * * 1-6' # voice-reactivation — 10:00 Lima, Mon-Sat
+    - cron: '0 10 * * *'   # late-fees        — 05:00 Lima daily
   workflow_dispatch:
     inputs:
       job:
@@ -44,6 +45,7 @@ on:
           - agent-dispatch
           - agent-sweep
           - voice-reactivation
+          - late-fees
 
 permissions:
   contents: read
@@ -71,7 +73,8 @@ jobs:
           lead-alerts|0 14 * * *|5|240|lead-alerts
           agent-dispatch|*/5 * * * *|2|60|agent-dispatch
           agent-sweep|*/10 * * * *|2|60|agent-dispatch?sweep=1
-          voice-reactivation|0 15 * * 1-6|4|240|voice-reactivation'
+          voice-reactivation|0 15 * * 1-6|4|240|voice-reactivation
+          late-fees|0 10 * * *|2|90|late-fees'
           if [ "$EVENT_NAME" = "schedule" ]; then
             FIELD=schedule; SELECTOR="$EVENT_SCHEDULE"
           else

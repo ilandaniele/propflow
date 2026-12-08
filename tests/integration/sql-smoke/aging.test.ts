@@ -64,6 +64,8 @@ describe('loadAging (real SQL)', () => {
       tenantName: 'Ana',
       buckets: { '0_30': 100, '31_60': 0, '61_90': 0, '90_plus': 40 },
       total: 140,
+      capital: 140,
+      interest: 0,
     }]);
   });
 });

@@ -11,7 +11,7 @@ describe('computeAging', () => {
       new Map(),
       TODAY,
     );
-    expect(rows).toEqual([{ tenantId: 't1', buckets: { '0_30': 100, '31_60': 100, '61_90': 100, '90_plus': 100 }, total: 400 }]);
+    expect(rows).toEqual([{ tenantId: 't1', buckets: { '0_30': 100, '31_60': 100, '61_90': 100, '90_plus': 100 }, capital: 400, interest: 0, total: 400 }]);
   });
 
   it('applies payments to the oldest charges first', () => {
@@ -34,5 +34,11 @@ describe('computeAging', () => {
 
   it('places a charge exactly 30 days late in the first bucket', () => {
     expect(computeAging([charge('2026-10-23')], new Map(), TODAY)[0].buckets['0_30']).toBe(100);
+  });
+
+  it('splits unpaid capital from unpaid late-fee interest', () => {
+    const fee: AgingCharge = { ...charge('2026-11-10', 20), isLateFee: true };
+    const [row] = computeAging([charge('2026-10-10'), fee], new Map([['t1', 50]]), TODAY);
+    expect(row).toMatchObject({ capital: 50, interest: 20, total: 70 });
   });
 });

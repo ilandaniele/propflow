@@ -1377,6 +1377,8 @@
       "cardTitle": "Valor devido por dias de atraso",
       "tenant": "Inquilino",
       "total": "Total",
+      "capital": "Principal",
+      "interest": "Juros",
       "emptyTitle": "Sem dívida vencida",
       "emptyDesc": "Todas as cobranças vencidas estão cobertas por pagamentos aprovados.",
       "bucket": {
@@ -3335,6 +3337,36 @@
     "linkSettings": "Ir para configurações do agente",
     "linkAvailability": "Ir para disponibilidade de consultores",
     "linkInbox": "Ir para caixa de entrada do agente"
+  },
+  "lateFees": {
+    "settings": {
+      "title": "Juros de mora",
+      "help": "Após os dias de carência, uma cobrança diária separada adiciona juros mensais sobre a dívida vencida ou uma multa fixa por cobrança.",
+      "status": "Status",
+      "enabled": "Ativado",
+      "disabled": "Desativado",
+      "mode": "Tipo",
+      "modeRate": "Taxa mensal",
+      "modeFixed": "Multa fixa",
+      "monthlyRate": "Taxa mensal (%)",
+      "fixedAmount": "Valor da multa (S/)",
+      "graceDays": "Dias de carência",
+      "capPercent": "Teto (% da cobrança)",
+      "capHint": "Opcional. Máximo acumulado de juros por cobrança.",
+      "save": "Salvar",
+      "saved": "Configuração salva"
+    },
+    "waive": {
+      "trigger": "Perdoar",
+      "title": "Perdoar juros de mora",
+      "reason": "Motivo",
+      "confirm": "Perdoar",
+      "done": "Juros perdoados"
+    },
+    "waivers": {
+      "title": "Juros perdoados",
+      "by": "Perdoado por {name} em {date}"
+    }
   },
   "rentSchedule": {
     "title": "Gerar cobranças mensais de aluguel",
