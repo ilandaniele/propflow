@@ -1791,7 +1791,7 @@
       "occupancy": "Ocupação",
       "occupancySub": "{occupied} / {total} unidades",
       "rentCollected": "Aluguel Recebido",
-      "rentCollectedSub": "Este mês (aprovado)",
+      "rentCollectedSub": "Aprovado em {month} · por unidade",
       "openIncidents": "Incidentes Abertos",
       "openIncidentsSub": "Ainda não resolvidos",
       "overdueTenants": "Inquilinos em Atraso",
@@ -1824,6 +1824,16 @@
       "feedback": "Avaliações dos Inquilinos",
       "feedbackSub": "Ver avaliações de satisfação"
     }
+  },
+  "rentCollected": {
+    "title": "Aluguel recebido por unidade · {month}",
+    "month": "Mês",
+    "property": "Imóvel",
+    "allProperties": "Todos os imóveis",
+    "apply": "Aplicar",
+    "colUnit": "Unidade",
+    "colCollected": "Recebido",
+    "total": "Total"
   },
   "announcements": {
     "title": "Avisos",
