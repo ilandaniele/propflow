@@ -1,9 +1,9 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { signIn as nextAuthSignIn } from 'next-auth/react';
-import { registerWithTeamInviteAction } from '@/app/actions/team-invite';
+import { registerWithTeamInviteAction, startGoogleInviteAction } from '@/app/actions/team-invite';
 import { Button } from '@/components/ui/Button';
 
 const ERROR_KEYS: Record<string, string> = {
@@ -18,7 +18,18 @@ const inputClass = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm 
 export function TeamInviteAccept({ token }: { token: string }) {
   const t = useTranslations('teamInvite');
   const [state, formAction, pending] = useActionState(registerWithTeamInviteAction, null);
-  const errorCode = state?.error?.code;
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const [googlePending, startGoogle] = useTransition();
+  const errorCode = googleError ?? state?.error?.code;
+
+  const continueWithGoogle = () => startGoogle(async () => {
+    const res = await startGoogleInviteAction(token);
+    if (res.error) {
+      setGoogleError(res.error.code);
+      return;
+    }
+    await nextAuthSignIn('google', { callbackUrl: '/auth/callback' });
+  });
 
   return (
     <div className="space-y-4">
@@ -28,7 +39,7 @@ export function TeamInviteAccept({ token }: { token: string }) {
         </div>
       )}
 
-      <Button variant="primary" className="w-full" onClick={() => void nextAuthSignIn('google', { callbackUrl: '/auth/callback' })}>
+      <Button variant="primary" className="w-full" loading={googlePending} disabled={googlePending} onClick={continueWithGoogle}>
         {t('continueGoogle')}
       </Button>
       <p className="text-xs text-slate-400 text-center">{t('googleHint')}</p>

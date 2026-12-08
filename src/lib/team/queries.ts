@@ -2,6 +2,10 @@ import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { profiles, sessions, staffRoles } from '@/lib/db/schema';
 import { isStaffRole, type StaffRole } from '@/lib/auth/permissions';
+import { insertWhere } from '@/lib/db/insert-where';
+import { revokeApiKeysCreatedByWhen } from '@/lib/api-keys/queries';
+import { unlinkProfileWhen } from '@/lib/owner-assistant/links';
+import { revokeInvitationsInvitedByWhen } from './invitations';
 
 export interface TeamMember {
   profileId: string;
@@ -36,6 +40,9 @@ function anotherActiveOwnerExists(orgId: string, profileId: string) {
   )`;
 }
 
+const isDeactivated = (profileId: string) => sql`EXISTS (SELECT 1 FROM profiles WHERE id = ${profileId} AND deactivated_at IS NOT NULL)`;
+const isRestricted = (profileId: string) => sql`EXISTS (SELECT 1 FROM staff_roles WHERE profile_id = ${profileId})`;
+
 async function findOrgAdmin(orgId: string, profileId: string) {
   const rows = await db
     .select({ deactivatedAt: profiles.deactivatedAt })
@@ -47,7 +54,8 @@ async function findOrgAdmin(orgId: string, profileId: string) {
 
 /**
  * Sets a restricted role, or clears it (owner/full admin) when role is null.
- * Restricting is atomic and refused when it would leave the org without an active owner.
+ * Restricting is atomic and refused when it would leave the org without an active owner; on success the
+ * profile's owner-assistant link and pending invitations are dropped in the same batch (full-admin-only powers).
  */
 export async function setStaffRole(orgId: string, profileId: string, role: StaffRole | null, actorProfileId: string): Promise<TeamChangeResult> {
   if (!(await findOrgAdmin(orgId, profileId))) return 'not_found';
@@ -58,18 +66,21 @@ export async function setStaffRole(orgId: string, profileId: string, role: Staff
   }
 
   const now = Date.now();
-  const rows = await db.all<{ profile_id: string }>(sql`
-    INSERT INTO staff_roles (id, org_id, profile_id, role, created_by, created_at, updated_at)
-    SELECT ${crypto.randomUUID()}, ${orgId}, ${profileId}, ${role}, ${actorProfileId}, ${now}, ${now}
-    WHERE ${anotherActiveOwnerExists(orgId, profileId)}
-    ON CONFLICT (profile_id) DO UPDATE SET role = excluded.role, updated_at = excluded.updated_at
-    RETURNING profile_id
-  `);
+  const [rows] = await db.batch([
+    insertWhere(staffRoles, {
+      id: crypto.randomUUID(), orgId, profileId, role, createdBy: actorProfileId, createdAt: now, updatedAt: now,
+    }, anotherActiveOwnerExists(orgId, profileId))
+      .onConflictDoUpdate({ target: staffRoles.profileId, set: { role, updatedAt: new Date(now) } })
+      .returning({ profileId: staffRoles.profileId }),
+    unlinkProfileWhen(profileId, isRestricted(profileId)),
+    revokeInvitationsInvitedByWhen(profileId, isRestricted(profileId)),
+  ]);
   return rows.length > 0 ? 'ok' : 'last_owner';
 }
 
 /**
- * Blocks a member without deleting any history: sets deactivated_at and drops their sessions.
+ * Blocks a member without deleting any history: sets deactivated_at, drops their sessions and owner-assistant
+ * link, and revokes the invitations and API keys they created.
  * Atomic; refused when it would leave the org without an active owner.
  */
 export async function deactivateMember(orgId: string, profileId: string): Promise<TeamChangeResult> {
@@ -89,6 +100,9 @@ export async function deactivateMember(orgId: string, profileId: string): Promis
     db.delete(sessions).where(
       sql`${sessions.userId} IN (SELECT user_id FROM profiles WHERE id = ${profileId} AND deactivated_at IS NOT NULL)`,
     ),
+    unlinkProfileWhen(profileId, isDeactivated(profileId)),
+    revokeInvitationsInvitedByWhen(profileId, isDeactivated(profileId)),
+    revokeApiKeysCreatedByWhen(profileId, isDeactivated(profileId)),
   ]);
   return updated.length > 0 ? 'ok' : 'last_owner';
 }

@@ -17,7 +17,7 @@ export async function notifyOrgAdmins(orgId: string, notification: AdminNotifica
   const admins = await db
     .select({ id: profiles.id })
     .from(profiles)
-    .where(and(eq(profiles.orgId, orgId), eq(profiles.role, 'admin')))
+    .where(and(eq(profiles.orgId, orgId), eq(profiles.role, 'admin'), isNull(profiles.deactivatedAt)))
     .limit(MAX_ADMIN_RECIPIENTS);
   if (admins.length === 0) return 0;
 

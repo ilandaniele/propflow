@@ -1,7 +1,9 @@
 import crypto from 'crypto';
-import { and, desc, eq, gt } from 'drizzle-orm';
+import { and, desc, eq, gt, sql, type SQL } from 'drizzle-orm';
+import type { BatchItem } from 'drizzle-orm/batch';
 import { db } from '@/lib/db';
 import { organizations, profiles, staffRoles, teamInvitations, users } from '@/lib/db/schema';
+import { insertWhere } from '@/lib/db/insert-where';
 import { sha256 } from '@/lib/crypto/hash';
 import { isStaffRole } from '@/lib/auth/permissions';
 import { maskEmail } from '@/lib/mask-email';
@@ -95,37 +97,58 @@ export async function peekTeamInvitation(rawToken: string) {
   return row ? { maskedEmail: maskEmail(row.email), orgName: row.orgName, role: toTyped(row).role } : null;
 }
 
-/** Statements that mark the invitation accepted and create the admin profile (plus staff role) for a user with no profile yet. */
-export function joinOrgStatements(invitation: InvitationToAccept, user: JoiningUser) {
+/** SQL guard: the invitation is still pending and unexpired (evaluated before it is marked accepted). */
+const invitationStillOpen = (invitationId: string, nowMs: number) => sql`EXISTS (
+  SELECT 1 FROM team_invitations WHERE id = ${invitationId} AND status = 'pending' AND expires_at > ${nowMs}
+)`;
+
+/** Statement that revokes pending invitations sent by a profile, applied only when `condition` holds (for atomic batches). */
+export function revokeInvitationsInvitedByWhen(profileId: string, condition: SQL) {
+  return db
+    .update(teamInvitations)
+    .set({ status: 'revoked' })
+    .where(and(eq(teamInvitations.invitedBy, profileId), eq(teamInvitations.status, 'pending'), condition));
+}
+
+/**
+ * Atomically creates the admin profile (plus staff role, plus the password user when `passwordHash` is given) and
+ * marks the invitation accepted. Every insert is gated on the invitation still being open, so a burnt, revoked or
+ * expired invitation creates nothing. Returns false in that case.
+ */
+export async function joinOrgFromInvitation(invitation: InvitationToAccept, user: JoiningUser, passwordHash?: string): Promise<boolean> {
   const now = new Date();
+  const nowMs = now.getTime();
+  const open = invitationStillOpen(invitation.id, nowMs);
+  const createUser = passwordHash === undefined
+    ? []
+    : [insertWhere(users, { id: user.id, email: user.email, name: user.name, passwordHash }, open)];
+  const createProfile = insertWhere(profiles, {
+    id: user.id, userId: user.id, orgId: invitation.orgId, role: 'admin', fullName: user.name, email: user.email,
+    createdAt: nowMs, updatedAt: nowMs,
+  }, open);
+  const assignRole = invitation.role === 'admin'
+    ? []
+    : [insertWhere(staffRoles, {
+        id: crypto.randomUUID(), orgId: invitation.orgId, profileId: user.id, role: invitation.role,
+        createdAt: nowMs, updatedAt: nowMs,
+      }, open)];
   const markAccepted = db
     .update(teamInvitations)
     .set({ status: 'accepted', acceptedAt: now })
-    .where(and(eq(teamInvitations.id, invitation.id), eq(teamInvitations.status, 'pending')));
-  const createProfile = db.insert(profiles).values({
-    id: user.id, userId: user.id, orgId: invitation.orgId, role: 'admin', email: user.email, fullName: user.name,
-  });
-  const assignRole = invitation.role === 'admin'
-    ? []
-    : [db.insert(staffRoles).values({ orgId: invitation.orgId, profileId: user.id, role: invitation.role, createdAt: now, updatedAt: now })];
-  return [markAccepted, createProfile, ...assignRole] as const;
+    .where(and(eq(teamInvitations.id, invitation.id), eq(teamInvitations.status, 'pending'), gt(teamInvitations.expiresAt, now)))
+    .returning({ id: teamInvitations.id });
+
+  const statements: BatchItem<'sqlite'>[] = [...createUser, createProfile, ...assignRole, markAccepted];
+  const results = await db.batch(statements as [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]]);
+  const accepted = results[results.length - 1] as Array<{ id: string }>;
+  return accepted.length > 0;
 }
 
-export async function joinOrgFromInvitation(invitation: InvitationToAccept, user: JoiningUser): Promise<void> {
-  await db.batch(joinOrgStatements(invitation, user));
-}
-
-/** Google sign-up hook: joins the org of the newest pending invitation for this (provider-verified) email. */
-export async function acceptLatestInvitationForEmail(user: JoiningUser): Promise<boolean> {
-  const rows = await db
-    .select({ id: teamInvitations.id, orgId: teamInvitations.orgId, email: teamInvitations.email, role: teamInvitations.role })
-    .from(teamInvitations)
-    .where(and(eq(teamInvitations.email, user.email), pendingAndValid()))
-    .orderBy(desc(teamInvitations.createdAt))
-    .limit(1);
-  if (!rows[0]) return false;
-  await joinOrgFromInvitation(toTyped(rows[0]), user);
-  return true;
+/** Google sign-up hook: joins the invitation proven by its token, only when it was sent to this (provider-verified) email. */
+export async function acceptInvitationForGoogleUser(rawToken: string, user: JoiningUser): Promise<boolean> {
+  const invitation = await findInvitationByToken(rawToken);
+  if (!invitation || invitation.email.toLowerCase() !== user.email.toLowerCase()) return false;
+  return joinOrgFromInvitation(invitation, user);
 }
 
 function toTyped<T extends { role: string }>(row: T): T & { role: TeamRoleInput } {

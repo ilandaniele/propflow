@@ -4,6 +4,8 @@ import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vites
 import { and, eq } from 'drizzle-orm';
 import * as schema from '@/lib/db/schema';
 import { sha256 } from '@/lib/crypto/hash';
+import { log } from '@/lib/log';
+import { TEAM_INVITE_COOKIE } from '@/lib/team/invite-cookie';
 import { createSmokeDb, seedOrg, seedProfile, type SmokeDb } from './setup';
 
 type Ctx = { userId: string; orgId: string; role: string; staffRole: string | null; profile: { id: string } };
@@ -17,7 +19,21 @@ vi.mock('@/lib/auth/guards', async (importOriginal) => ({
   }),
 }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
-vi.mock('next/headers', () => ({ headers: vi.fn(async () => new Headers()) }));
+const cookieJar = vi.hoisted(() => ({
+  values: new Map<string, string>(),
+  lastOptions: null as { httpOnly?: boolean; sameSite?: string; maxAge?: number } | null,
+}));
+vi.mock('next/headers', () => ({
+  headers: vi.fn(async () => new Headers()),
+  cookies: vi.fn(async () => ({
+    get: (name: string) => (cookieJar.values.has(name) ? { name, value: cookieJar.values.get(name) } : undefined),
+    set: (name: string, value: string, options: typeof cookieJar.lastOptions) => {
+      cookieJar.values.set(name, value);
+      cookieJar.lastOptions = options;
+    },
+    delete: (name: string) => cookieJar.values.delete(name),
+  })),
+}));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 vi.mock('@/lib/auth/session', () => ({ createUserSession: vi.fn(async () => undefined) }));
 vi.mock('@/lib/notifications/email', () => ({ sendEmail: vi.fn(async () => ({ ok: true })) }));
@@ -143,10 +159,12 @@ describe('registerWithTeamInviteAction', () => {
     const email = uniqueEmail('joiner');
     const { token } = await invite(email, 'operations');
     const { registerWithTeamInviteAction } = await import('@/app/actions/team-invite');
+    const authSuccess = vi.spyOn(log, 'authSuccess');
 
     expect(await registerWithTeamInviteAction(null, form({ token, name: 'Joiner', password: 'correct-horse-1' }))).toBeUndefined();
 
     const [user] = await db.select().from(schema.users).where(eq(schema.users.email, email));
+    expect(authSuccess).toHaveBeenCalledWith(user.id, email);
     expect(user.passwordHash).toBeTruthy();
     const [profile] = await db.select().from(schema.profiles).where(eq(schema.profiles.userId, user.id));
     expect(profile).toMatchObject({ orgId: org.id, role: 'admin', email });
@@ -172,20 +190,126 @@ describe('registerWithTeamInviteAction', () => {
   });
 });
 
-describe('acceptLatestInvitationForEmail (Google sign-up)', () => {
-  it('joins the invited org as full admin, and is a no-op without an invitation', async () => {
+describe('startGoogleInviteAction + createUser hook (Google sign-up)', () => {
+  const googleUser = async (email: string) => {
+    const [user] = await db.insert(schema.users).values({ id: crypto.randomUUID(), email }).returning();
+    return user;
+  };
+  const signUp = async (user: { id: string; email: string | null }) => {
+    const { authConfig } = await import('@/lib/auth/config');
+    await authConfig.events!.createUser!({ user } as never);
+    return (await db.select().from(schema.profiles).where(eq(schema.profiles.userId, user.id)))[0];
+  };
+
+  beforeEach(() => {
+    cookieJar.values.clear();
+    cookieJar.lastOptions = null;
+  });
+
+  it('parks a validated token in a short-lived httpOnly lax cookie, and refuses a bad token', async () => {
+    await seedTeam();
+    const { token } = await invite(uniqueEmail('cookie'), 'viewer');
+    const { startGoogleInviteAction } = await import('@/app/actions/team-invite');
+
+    expect(await startGoogleInviteAction('x'.repeat(40))).toMatchObject({ error: { code: 'INVALID_TOKEN' } });
+    expect(cookieJar.values.size).toBe(0);
+
+    expect(await startGoogleInviteAction(token)).not.toHaveProperty('error');
+    expect(cookieJar.values.get(TEAM_INVITE_COOKIE)).toBe(token);
+    expect(cookieJar.lastOptions).toMatchObject({ httpOnly: true, sameSite: 'lax', maxAge: 900 });
+    expect(cookieJar.lastOptions?.maxAge).toBeLessThanOrEqual(15 * 60);
+  });
+
+  it('joins the invited org with the invited role when the cookie token matches the email, then clears the cookie', async () => {
     const { org } = await seedTeam();
     const email = uniqueEmail('google');
-    await invite(email, 'admin');
-    const [user] = await db.insert(schema.users).values({ id: crypto.randomUUID(), email }).returning();
-    const { acceptLatestInvitationForEmail } = await import('@/lib/team/invitations');
+    const { token } = await invite(email, 'finance');
+    const user = await googleUser(email);
+    cookieJar.values.set(TEAM_INVITE_COOKIE, token);
 
-    expect(await acceptLatestInvitationForEmail({ id: user.id, email, name: null })).toBe(true);
-    const [profile] = await db.select().from(schema.profiles).where(eq(schema.profiles.userId, user.id));
+    const profile = await signUp(user);
     expect(profile.orgId).toBe(org.id);
-    expect(await roleOf(profile.id)).toBeNull();
+    expect(await roleOf(profile.id)).toBe('finance');
+    expect(cookieJar.values.has(TEAM_INVITE_COOKIE)).toBe(false);
+    const [row] = await db.select().from(schema.teamInvitations).where(eq(schema.teamInvitations.tokenHash, sha256(token)));
+    expect(row.status).toBe('accepted');
+  });
 
-    expect(await acceptLatestInvitationForEmail({ id: crypto.randomUUID(), email: uniqueEmail('none'), name: null })).toBe(false);
+  it('does not auto-join by email alone: no cookie means a normal self-serve org', async () => {
+    const { org } = await seedTeam();
+    const email = uniqueEmail('nocookie');
+    const { token } = await invite(email, 'admin');
+    const profile = await signUp(await googleUser(email));
+
+    expect(profile.orgId).not.toBe(org.id);
+    expect(await roleOf(profile.id)).toBeNull();
+    const [row] = await db.select().from(schema.teamInvitations).where(eq(schema.teamInvitations.tokenHash, sha256(token)));
+    expect(row.status).toBe('pending');
+  });
+
+  it('ignores a token sent to another email, an expired token and a revoked token', async () => {
+    const { org } = await seedTeam();
+    const other = await invite(uniqueEmail('someone-else'), 'admin');
+    const expired = await invite(uniqueEmail('expired'), 'admin');
+    const revoked = await invite(uniqueEmail('revoked'), 'admin');
+    await db.update(schema.teamInvitations).set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(schema.teamInvitations.tokenHash, sha256(expired.token)));
+    await db.update(schema.teamInvitations).set({ status: 'revoked' })
+      .where(eq(schema.teamInvitations.tokenHash, sha256(revoked.token)));
+
+    const cases: Array<[string, string]> = [
+      [other.token, uniqueEmail('attacker')],
+      [expired.token, (await db.select().from(schema.teamInvitations).where(eq(schema.teamInvitations.tokenHash, sha256(expired.token))))[0].email],
+      [revoked.token, (await db.select().from(schema.teamInvitations).where(eq(schema.teamInvitations.tokenHash, sha256(revoked.token))))[0].email],
+    ];
+    for (const [token, email] of cases) {
+      cookieJar.values.set(TEAM_INVITE_COOKIE, token);
+      const profile = await signUp(await googleUser(email));
+      expect(profile.orgId).not.toBe(org.id);
+      expect(cookieJar.values.has(TEAM_INVITE_COOKIE)).toBe(false);
+    }
+  });
+});
+
+describe('joinOrgFromInvitation (atomic, gated on the invitation still being open)', () => {
+  const invitationOf = async (token: string) => {
+    const { findInvitationByToken } = await import('@/lib/team/invitations');
+    return (await findInvitationByToken(token))!;
+  };
+
+  it('creates nothing once the invitation was burnt, revoked or expired', async () => {
+    await seedTeam();
+    const { joinOrgFromInvitation } = await import('@/lib/team/invitations');
+
+    for (const change of [{ status: 'accepted' }, { status: 'revoked' }, { expiresAt: new Date(Date.now() - 1000) }] as const) {
+      const email = uniqueEmail('gone');
+      const { token } = await invite(email, 'operations');
+      const invitation = await invitationOf(token);
+      await db.update(schema.teamInvitations).set(change).where(eq(schema.teamInvitations.id, invitation.id));
+
+      const userId = crypto.randomUUID();
+      expect(await joinOrgFromInvitation(invitation, { id: userId, email, name: 'Gone' }, 'hash')).toBe(false);
+      expect(await db.select().from(schema.users).where(eq(schema.users.id, userId))).toHaveLength(0);
+      expect(await db.select().from(schema.profiles).where(eq(schema.profiles.id, userId))).toHaveLength(0);
+      expect(await roleOf(userId)).toBeNull();
+    }
+  });
+
+  it('creates user, profile and role together and burns the invitation when it is open', async () => {
+    const { org } = await seedTeam();
+    const email = uniqueEmail('open');
+    const { token } = await invite(email, 'viewer');
+    const invitation = await invitationOf(token);
+    const { joinOrgFromInvitation } = await import('@/lib/team/invitations');
+    const userId = crypto.randomUUID();
+
+    expect(await joinOrgFromInvitation(invitation, { id: userId, email, name: 'Open' }, 'hash')).toBe(true);
+    const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId));
+    expect(user.passwordHash).toBe('hash');
+    const [profile] = await db.select().from(schema.profiles).where(eq(schema.profiles.id, userId));
+    expect(profile).toMatchObject({ orgId: org.id, role: 'admin', userId, email, fullName: 'Open' });
+    expect(await roleOf(userId)).toBe('viewer');
+    expect(await joinOrgFromInvitation(invitation, { id: crypto.randomUUID(), email, name: 'Late' })).toBe(false);
   });
 });
 
