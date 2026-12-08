@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: 'Notifications' };
 const RELATED_LINKS: Record<string, string> = {
   payment_receipt: '/dashboard/payments',
   payment: '/dashboard/payments',
+  insurance_policy: '/dashboard/admin/insurance',
 };
 
 export default async function AdminNotificationsPage() {

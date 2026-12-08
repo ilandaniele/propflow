@@ -83,6 +83,7 @@
     "leads": "Prospectos",
     "community": "Comunidad",
     "polls": "Encuestas",
+    "assemblies": "Asambleas",
     "tenantMessages": "Mensajes",
     "periodClose": "Cierre de mes",
     "visitors": "Visitantes",
@@ -126,7 +127,6 @@
     "suppliers": "Proveedores",
     "profitability": "Rentabilidad",
     "chargeBreakdown": "Desglose de cargos",
-    "payroll": "Remuneraciones",
     "ownerSettlements": "Liquidaciones",
     "occupancyHistory": "Ocupación histórica",
     "adminNotifications": "Notificaciones",
@@ -138,12 +138,11 @@
     "taxReceipts": "Comprobantes",
     "einvoices": "Comprobantes electrónicos",
     "tenantFeedback": "Feedback de Inquilinos",
-    "sectionFinance": "Finanzas",
-    "sectionOps": "Operaciones",
-    "sectionIntelligence": "Inteligencia",
-    "sectionCommunity": "Comunidad",
-    "sectionPhase4": "Fase 4",
-    "sectionAdmin": "Admin",
+    "moduleIndicators": "Indicadores",
+    "moduleFinance": "Finanzas y cobranza",
+    "moduleMaintenance": "Mantenimiento",
+    "moduleOperations": "Operaciones",
+    "moduleAdministrative": "Administrativo",
     "closeNav": "Cerrar navegación",
     "mainNav": "Navegación principal",
     "utilities": "Servicios",
@@ -155,7 +154,10 @@
     "customFields": "Campos personalizados",
     "maintenance": "Mantenimiento",
     "concierge": "Conserjería",
-    "auditLog": "Auditoría"
+    "auditLog": "Auditoría",
+    "accounting": "Contabilidad",
+    "insurance": "Seguros",
+    "payroll": "Remuneraciones"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1498,6 +1500,13 @@
       "pageInfo": "Página {page} de {total}"
     },
     "fundsLink": "Fondos de reserva",
+    "accountingBookLabel": "Libro",
+    "accountingOpenBooks": "Ver libros contables",
+    "accountingBooks": {
+      "journal": "Libro diario",
+      "ledger": "Libro mayor",
+      "trialBalance": "Balance de comprobación"
+    },
     "payrollLink": "Remuneraciones"
   },
   "portal": {
@@ -2276,7 +2285,7 @@
   "bankReconciliation": {
     "back": "← Pagos",
     "title": "Conciliación bancaria",
-    "subtitle": "Sube el extracto del banco en CSV y vincula cada abono con su pago.",
+    "subtitle": "Sube el extracto del banco en CSV o Excel: los abonos se concilian solos con los pagos pendientes por monto, fecha y referencia; el resto queda para resolver a mano.",
     "unmatchedTitle": "{count, plural, =0 {Sin movimientos por conciliar} one {# movimiento por conciliar} other {# movimientos por conciliar}}",
     "emptyTitle": "Todo conciliado",
     "emptyDesc": "Sube un extracto para ver los abonos pendientes.",
@@ -2287,10 +2296,11 @@
     "colAmount": "Monto",
     "colActions": "Acciones",
     "upload": {
-      "label": "Extracto bancario (CSV)",
+      "label": "Extracto bancario (CSV o Excel .xlsx)",
       "hint": "Columnas de fecha, descripción y monto (o abono/cargo). Solo se importan abonos; las líneas repetidas se omiten.",
       "submit": "Importar",
-      "result": "{inserted} nuevos · {duplicates} repetidos · {skipped} omitidos"
+      "result": "{inserted} nuevos · {duplicates} repetidos · {skipped} omitidos · {matched} conciliados automáticamente",
+      "autoMatchSkipped": "Se omitió la conciliación automática: hay demasiadas líneas o pagos abiertos para conciliar con seguridad. Concilia a mano o ignora algunas líneas primero."
     },
     "actions": {
       "payment": "Pago",
@@ -2301,6 +2311,10 @@
       "newPayment": "Nuevo pago",
       "ignore": "Ignorar",
       "restore": "Restaurar"
+    },
+    "autoMatch": {
+      "submit": "Conciliar automáticamente",
+      "result": "{matched, plural, =0 {Ningún movimiento con coincidencia segura} one {# movimiento conciliado} other {# movimientos conciliados}}"
     }
   },
   "rentalTax": {
@@ -3154,6 +3168,27 @@
       "payrollDuplicate": "La remuneración de ese mes ya se cobró en otro gasto común de esta propiedad.",
       "payrollChanged": "Las remuneraciones cambiaron desde la vista previa. Genera la vista previa de nuevo para revisar el nuevo monto."
     },
+    "expenses": {
+      "load": "Usar gastos del mes",
+      "hint": "Suma los gastos ordinarios del edificio registrados en el mes (servicios, mantenimiento, remuneraciones). Elige qué categorías incluir.",
+      "title": "Gastos del mes por categoría",
+      "empty": "No hay gastos ordinarios del edificio registrados en este mes.",
+      "uncategorized": "Sin categoría",
+      "selectedTotal": "Total seleccionado: {amount}",
+      "foreign": "{count, plural, one {# gasto en otra moneda no se incluye} other {# gastos en otra moneda no se incluyen}} en el total."
+    },
+    "areas": {
+      "title": "Coeficientes de las unidades (m²)",
+      "hint": "El reparto por coeficiente usa los m² de cada unidad. Deja vacío si la unidad no tiene coeficiente.",
+      "property": "Propiedad",
+      "load": "Cargar unidades",
+      "empty": "Esta propiedad no tiene unidades.",
+      "colUnit": "Unidad",
+      "colArea": "m²",
+      "areaOf": "m² de {unit}",
+      "save": "Guardar coeficientes",
+      "saved": "{count, plural, one {# unidad actualizada} other {# unidades actualizadas}}."
+    },
     "includePayroll": "Incluir remuneraciones del mes en el total",
     "previewPayroll": "Incluye remuneraciones por {payroll}. Total a repartir: {total}."
   },
@@ -3793,6 +3828,69 @@
     "emptyAdminDesc": "Creá la primera encuesta para conocer la opinión de los residentes.",
     "emptyPortalDesc": "La administración todavía no publicó encuestas."
   },
+  "assemblies": {
+    "title": "Asambleas",
+    "adminSubtitle": "Convoca asambleas con orden del día, registra asistencia y quórum por coeficiente, y genera el acta.",
+    "createTitle": "Nueva convocatoria",
+    "propertyLabel": "Edificio",
+    "propertyPlaceholder": "Elige un edificio",
+    "titleLabel": "Título",
+    "titlePlaceholder": "Asamblea ordinaria de propietarios",
+    "scheduledAtLabel": "Fecha y hora",
+    "closedAtLabel": "Cerrada el",
+    "quorumPercentLabel": "Quórum requerido (%)",
+    "meetingUrlLabel": "Enlace de videollamada",
+    "meetingUrlHint": "Opcional. Zoom, Meet o Teams (https).",
+    "agendaLabel": "Orden del día",
+    "agendaPlaceholder": "Aprobación del presupuesto 2027\nCambio de empresa de seguridad",
+    "agendaHint": "Un punto por línea, máximo {max}.",
+    "create": "Convocar",
+    "emptyTitle": "Sin asambleas",
+    "emptyAdminDesc": "Crea la primera convocatoria arriba.",
+    "emptyPortalDesc": "Tu edificio no tiene asambleas convocadas.",
+    "statusScheduled": "Convocada",
+    "statusOpen": "Votación abierta",
+    "statusClosed": "Cerrada",
+    "quorumSummary": "Quórum {percent}% de {required}% requerido ({attended} de {total})",
+    "quorum": "Quórum",
+    "quorumReached": "Quórum alcanzado",
+    "quorumNotReached": "Sin quórum",
+    "joinMeeting": "Unirse a la videollamada",
+    "manage": "Gestionar",
+    "back": "Volver a asambleas",
+    "openVoting": "Abrir votación",
+    "closeAssembly": "Cerrar asamblea",
+    "agenda": "Orden del día",
+    "attendance": "Asistencia",
+    "unit": "Unidad",
+    "weight": "Coeficiente",
+    "present": "Presente",
+    "absent": "Ausente",
+    "markPresent": "Marcar presente",
+    "markAbsent": "Marcar ausente",
+    "noUnits": "Este edificio no tiene unidades.",
+    "coefficientsTitle": "Coeficientes de participación",
+    "coefficientsHint": "Peso de cada unidad en quórum y votos. Si ninguna tiene coeficiente, todas pesan igual.",
+    "saveCoefficients": "Guardar coeficientes",
+    "choiceYes": "A favor",
+    "choiceNo": "En contra",
+    "choiceAbstain": "Abstención",
+    "approved": "Aprobado",
+    "rejected": "No aprobado",
+    "noVotesYet": "Sin votos",
+    "unitsVoted": "{count, plural, one {# unidad votó} other {# unidades votaron}}",
+    "unitsVotedLabel": "Unidades que votaron",
+    "weightDetail": "coef. {weight}",
+    "yourUnit": "Tu unidad: {unit}",
+    "checkIn": "Registrar asistencia",
+    "checkedIn": "Asistencia registrada",
+    "vote": "Votar",
+    "generateMinutes": "Generar acta (PDF)",
+    "generatingMinutes": "Generando acta…",
+    "minutesError": "No se pudo generar el acta.",
+    "minutesTitle": "Acta de asamblea",
+    "viewMinutes": "Ver acta en Documentos"
+  },
   "tenantMessages": {
     "inboxTitle": "Mensajes de inquilinos",
     "inboxSubtitle": "Consultas, pedidos y reclamos enviados desde el portal.",
@@ -3893,7 +3991,8 @@
     "addAuthorized": "Agregar autorizado",
     "saving": "Guardando…",
     "remove": "Quitar",
-    "emptyAuthorized": "No hay personas autorizadas."
+    "emptyAuthorized": "No hay personas autorizadas.",
+    "myAccessQr": "Mi QR de acceso"
   },
   "activity": {
     "title": "Actividad de la administración",
@@ -3913,6 +4012,7 @@
       "payment_rejected": "Rechazó un pago",
       "payments_imported": "Importó pagos",
       "charge_created": "Creó un cargo",
+      "unit_areas_updated": "Actualizó las superficies de unidades",
       "late_fee_waived": "Condonó una mora",
       "statements_generated": "Generó estados de cuenta",
       "statement_sent": "Envió un estado de cuenta",
@@ -4628,7 +4728,8 @@
     "portalCollected": "Retiradas",
     "portalCollectedEmpty": "Aún no retiraste encomiendas.",
     "receivedOn": "Recibida el {date}",
-    "collectedOn": "Retirada el {date} por {name}"
+    "collectedOn": "Retirada el {date} por {name}",
+    "openAccess": "Control de acceso QR"
   },
   "teamInvite": {
     "title": "Te invitaron al equipo de {orgName}",
@@ -4719,6 +4820,179 @@
       "saved": "Cambios guardados",
       "deleted": "Fondo eliminado",
       "billed": "{created} cargos creados. Facturado: S/ {billed}. Sin facturar (unidades vacías): S/ {unbilled}."
+    }
+  },
+  "accounting": {
+    "title": "Contabilidad",
+    "subtitle": "Cada cobro aprobado y cada gasto genera un asiento balanceado. Un mes cerrado queda en solo lectura.",
+    "periodLabel": "Mes",
+    "show": "Ver",
+    "exportCsv": "Descargar CSV",
+    "periodClosed": "Mes cerrado: los asientos quedan bloqueados.",
+    "missingAccounts": "Asigná las cuentas de caja, banco, ingresos y gastos para generar los asientos automáticos.",
+    "tabs": {
+      "journal": "Libro diario",
+      "ledger": "Libro mayor",
+      "trialBalance": "Balance de comprobación",
+      "accounts": "Plan de cuentas"
+    },
+    "columns": {
+      "date": "Fecha",
+      "entryNo": "Asiento",
+      "account": "Cuenta",
+      "description": "Glosa",
+      "debit": "Debe",
+      "credit": "Haber",
+      "balance": "Saldo",
+      "currency": "Moneda",
+      "opening": "Saldo inicial",
+      "closingDebit": "Saldo deudor",
+      "closingCredit": "Saldo acreedor",
+      "source": "Origen"
+    },
+    "sources": {
+      "payment": "Cobro",
+      "expense": "Gasto",
+      "manual": "Manual"
+    },
+    "totals": "Totales",
+    "emptyTitle": "Sin asientos en este mes",
+    "emptyDesc": "Los cobros aprobados y gastos del mes aparecen acá automáticamente.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageLabel": "Página {page}",
+    "allAccounts": "Todas las cuentas",
+    "deleteEntry": "Eliminar asiento",
+    "errors": {
+      "generic": "No se pudo guardar. Intentá de nuevo.",
+      "ACCOUNT_IN_USE": "La cuenta tiene asientos: desactivala en vez de eliminarla.",
+      "CONFLICT": "Ya existe una cuenta con ese código o rol.",
+      "PERIOD_CLOSED": "El mes está cerrado.",
+      "INVALID_ACCOUNT": "Alguna cuenta no existe o está inactiva.",
+      "VALIDATION_ERROR": "Revisá los datos: el asiento debe cuadrar (debe = haber).",
+      "FORBIDDEN": "No tenés permiso para esta acción."
+    },
+    "accounts": {
+      "code": "Código",
+      "name": "Nombre",
+      "type": "Tipo",
+      "role": "Rol automático",
+      "status": "Estado",
+      "active": "Activa",
+      "inactive": "Inactiva",
+      "none": "Ninguno",
+      "add": "Agregar cuenta",
+      "delete": "Eliminar",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "seedTitle": "Cargar plantilla",
+      "seedButton": "Cargar",
+      "seedHint": "Agrega las cuentas de la plantilla que falten; no modifica las existentes.",
+      "emptyTitle": "Sin plan de cuentas",
+      "emptyDesc": "Cargá una plantilla o agregá cuentas a mano.",
+      "types": {
+        "asset": "Activo",
+        "liability": "Pasivo",
+        "equity": "Patrimonio",
+        "income": "Ingreso",
+        "expense": "Gasto"
+      },
+      "roles": {
+        "cash": "Caja",
+        "bank": "Banco",
+        "income": "Ingresos por alquiler",
+        "expense": "Gastos"
+      },
+      "templates": {
+        "pcge": "PCGE (Perú)",
+        "cl": "Plan de cuentas Chile"
+      }
+    },
+    "manual": {
+      "title": "Asiento manual",
+      "date": "Fecha",
+      "description": "Glosa",
+      "currency": "Moneda",
+      "account": "Cuenta",
+      "debit": "Debe",
+      "credit": "Haber",
+      "addLine": "Agregar línea",
+      "removeLine": "Quitar línea",
+      "submit": "Registrar asiento",
+      "difference": "Diferencia: {amount}"
+    }
+  },
+  "accessControl": {
+    "portalTitle": "Mi QR de acceso",
+    "noActiveContract": "Necesitás un contrato activo para tener un QR de acceso.",
+    "qrLabel": "Código QR de acceso",
+    "qrHint": "Mostrá este código en portería. Se renueva solo y cada código vence a los {minutes} minutos.",
+    "myEntriesTitle": "Mis ingresos",
+    "conciergeTitle": "Control de acceso",
+    "backToConcierge": "Volver a portería",
+    "verifyTitle": "Validar QR",
+    "verifyHint": "Escaneá el QR del residente con la cámara del teléfono o un lector, o pegá el código.",
+    "codeLabel": "Código o enlace del QR",
+    "verifySubmit": "Validar y registrar ingreso",
+    "logTitle": "Registro de ingresos",
+    "emptyLog": "Todavía no hay ingresos registrados.",
+    "unknownResident": "Código no reconocido",
+    "granted": "Acceso permitido",
+    "denied": "Acceso denegado",
+    "reason": {
+      "invalid_code": "Código inválido o de otra organización.",
+      "expired_code": "El código venció. Pedile al residente que actualice su QR.",
+      "contract_not_found": "No se encontró el contrato.",
+      "contract_inactive": "El contrato no está vigente."
+    }
+  },
+  "insurance": {
+    "title": "Seguros de edificio",
+    "subtitle": "Pólizas por propiedad. Te avisamos 30 días antes de que venzan.",
+    "newTitle": "Nueva póliza",
+    "emptyTitle": "Sin pólizas",
+    "emptyDesc": "Registra la póliza de seguro de cada edificio para no perder su vencimiento.",
+    "edit": "Editar",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "archived": "Archivada",
+    "openDocument": "Ver PDF",
+    "openError": "No se pudo abrir el documento.",
+    "policyNumber": "Póliza {number}",
+    "period": "Vigencia {start} – {end}",
+    "premium": "Prima {amount}",
+    "status": {
+      "expired": "Vencida",
+      "soon": "Vence pronto",
+      "ok": "Vigente"
+    },
+    "coverage": {
+      "fire": "Incendio",
+      "earthquake": "Terremoto",
+      "all_risk": "Todo riesgo",
+      "liability": "Responsabilidad civil",
+      "other": "Otra"
+    },
+    "form": {
+      "property": "Propiedad",
+      "chooseProperty": "Elige una propiedad",
+      "insurer": "Aseguradora",
+      "coverageType": "Tipo de cobertura",
+      "coverageDescription": "Descripción de la cobertura",
+      "policyNumber": "Número de póliza",
+      "startDate": "Inicio",
+      "endDate": "Vencimiento",
+      "premium": "Prima",
+      "currency": "Moneda",
+      "document": "PDF de la póliza (opcional)",
+      "replaceDocument": "Reemplazar PDF (opcional)",
+      "create": "Registrar póliza",
+      "save": "Guardar",
+      "saved": "Guardado"
+    },
+    "banner": {
+      "summary": "Seguros: {expired} vencidos y {soon} por vencer en 30 días.",
+      "review": "Revisar"
     }
   },
   "payroll": {

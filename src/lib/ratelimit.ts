@@ -1,3 +1,5 @@
+import { limitKeyD1 } from '@/lib/ratelimit-edge';
+
 // In-memory rate limiter for auth and action endpoints (server-side only)
 //
 // IC-C2: This limiter is in-memory and per-serverless-instance. On multi-instance Vercel
@@ -174,4 +176,10 @@ export function publicAssetRateLimit(ip: string): { success: boolean; retryAfter
 /** Full org data export — 3 / hour / org (heavy: reads every main table). */
 export function dataExportRateLimit(orgId: string): { success: boolean; retryAfterMs: number } {
   return checkRateLimit(`data-export:${orgId}`, 3, 60 * ONE_MINUTE_MS);
+}
+
+/** Bank statement import and auto-match — 5 / min / org (heavy: parses a workbook, scans open payments, approves). Per instance plus the shared D1 window. */
+export async function bankBulkRateLimit(orgId: string): Promise<{ success: boolean; retryAfterMs: number }> {
+  const local = checkRateLimit(`bank-bulk:${orgId}`, 5, ONE_MINUTE_MS);
+  return local.success ? limitKeyD1(`bank-bulk:${orgId}`, 5, ONE_MINUTE_MS) : local;
 }

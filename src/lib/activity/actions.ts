@@ -21,6 +21,7 @@ const ACTION_MODULE = {
   payment_rejected: 'payments',
   payments_imported: 'payments',
   charge_created: 'charges',
+  unit_areas_updated: 'charges',
   late_fee_waived: 'charges',
   statements_generated: 'statements',
   statement_sent: 'statements',

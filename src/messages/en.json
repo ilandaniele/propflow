@@ -83,6 +83,7 @@
     "leads": "Leads",
     "community": "Community",
     "polls": "Polls",
+    "assemblies": "Assemblies",
     "tenantMessages": "Messages",
     "periodClose": "Month close",
     "visitors": "Visitors",
@@ -126,7 +127,6 @@
     "suppliers": "Suppliers",
     "profitability": "Profitability",
     "chargeBreakdown": "Charge breakdown",
-    "payroll": "Payroll",
     "ownerSettlements": "Settlements",
     "occupancyHistory": "Occupancy history",
     "adminNotifications": "Notifications",
@@ -138,12 +138,11 @@
     "taxReceipts": "Tax Receipts",
     "einvoices": "E-invoices",
     "tenantFeedback": "Tenant Feedback",
-    "sectionFinance": "Finance",
-    "sectionOps": "Operations",
-    "sectionIntelligence": "Intelligence",
-    "sectionCommunity": "Community",
-    "sectionPhase4": "Phase 4",
-    "sectionAdmin": "Admin",
+    "moduleIndicators": "Indicators",
+    "moduleFinance": "Finance & collections",
+    "moduleMaintenance": "Maintenance",
+    "moduleOperations": "Operations",
+    "moduleAdministrative": "Administration",
     "closeNav": "Close navigation",
     "mainNav": "Main navigation",
     "utilities": "Utilities",
@@ -155,7 +154,10 @@
     "customFields": "Custom fields",
     "maintenance": "Maintenance",
     "concierge": "Concierge",
-    "auditLog": "Audit log"
+    "auditLog": "Audit log",
+    "accounting": "Accounting",
+    "insurance": "Insurance",
+    "payroll": "Payroll"
   },
   "tenants": {
     "title": "Tenants",
@@ -1473,6 +1475,13 @@
       "pageInfo": "Page {page} of {total}"
     },
     "fundsLink": "Reserve funds",
+    "accountingBookLabel": "Book",
+    "accountingOpenBooks": "Open accounting books",
+    "accountingBooks": {
+      "journal": "Journal",
+      "ledger": "General ledger",
+      "trialBalance": "Trial balance"
+    },
     "payrollLink": "Payroll"
   },
   "portfolio": {
@@ -2276,7 +2285,7 @@
   "bankReconciliation": {
     "back": "← Payments",
     "title": "Bank reconciliation",
-    "subtitle": "Upload your bank statement as CSV and link each credit to its payment.",
+    "subtitle": "Upload the bank statement as CSV or Excel: credits are matched automatically to pending payments by amount, date and reference; the rest stay here to resolve by hand.",
     "unmatchedTitle": "{count, plural, =0 {Nothing to reconcile} one {# line to reconcile} other {# lines to reconcile}}",
     "emptyTitle": "All reconciled",
     "emptyDesc": "Upload a statement to see pending credits.",
@@ -2287,10 +2296,11 @@
     "colAmount": "Amount",
     "colActions": "Actions",
     "upload": {
-      "label": "Bank statement (CSV)",
+      "label": "Bank statement (CSV or Excel .xlsx)",
       "hint": "Date, description and amount (or credit/debit) columns. Only credits are imported; repeated lines are skipped.",
       "submit": "Import",
-      "result": "{inserted} new · {duplicates} repeated · {skipped} skipped"
+      "result": "{inserted} new · {duplicates} repeated · {skipped} skipped · {matched} matched automatically",
+      "autoMatchSkipped": "Automatic matching was skipped: too many open lines or payments to match safely. Reconcile by hand or ignore some lines first."
     },
     "actions": {
       "payment": "Payment",
@@ -2301,6 +2311,10 @@
       "newPayment": "New payment",
       "ignore": "Ignore",
       "restore": "Restore"
+    },
+    "autoMatch": {
+      "submit": "Match automatically",
+      "result": "{matched, plural, =0 {No line with a confident match} one {# line matched} other {# lines matched}}"
     }
   },
   "rentalTax": {
@@ -3154,6 +3168,27 @@
       "payrollDuplicate": "This month's payroll was already billed in another common charge for this property.",
       "payrollChanged": "The payroll changed since the preview. Preview again to review the new amount."
     },
+    "expenses": {
+      "load": "Use month expenses",
+      "hint": "Adds up the building ordinary expenses recorded this month (services, maintenance, payroll). Choose which categories to include.",
+      "title": "Month expenses by category",
+      "empty": "No ordinary building expenses recorded this month.",
+      "uncategorized": "Uncategorized",
+      "selectedTotal": "Selected total: {amount}",
+      "foreign": "{count, plural, one {# expense in another currency is} other {# expenses in another currency are}} not included in the total."
+    },
+    "areas": {
+      "title": "Unit coefficients (m²)",
+      "hint": "Splitting by coefficient uses each unit m². Leave blank if the unit has no coefficient.",
+      "property": "Property",
+      "load": "Load units",
+      "empty": "This property has no units.",
+      "colUnit": "Unit",
+      "colArea": "m²",
+      "areaOf": "m² of {unit}",
+      "save": "Save coefficients",
+      "saved": "{count, plural, one {# unit updated} other {# units updated}}."
+    },
     "includePayroll": "Include this month's payroll in the total",
     "previewPayroll": "Includes payroll of {payroll}. Total to split: {total}."
   },
@@ -3793,6 +3828,69 @@
     "emptyAdminDesc": "Create the first poll to hear what residents think.",
     "emptyPortalDesc": "Management has not published any polls yet."
   },
+  "assemblies": {
+    "title": "Assemblies",
+    "adminSubtitle": "Convene assemblies with an agenda, record attendance and weighted quorum, and generate the minutes.",
+    "createTitle": "New convocation",
+    "propertyLabel": "Building",
+    "propertyPlaceholder": "Choose a building",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Ordinary owners assembly",
+    "scheduledAtLabel": "Date and time",
+    "closedAtLabel": "Closed on",
+    "quorumPercentLabel": "Required quorum (%)",
+    "meetingUrlLabel": "Video call link",
+    "meetingUrlHint": "Optional. Zoom, Meet or Teams (https).",
+    "agendaLabel": "Agenda",
+    "agendaPlaceholder": "Approve 2027 budget\nChange security company",
+    "agendaHint": "One item per line, up to {max}.",
+    "create": "Convene",
+    "emptyTitle": "No assemblies",
+    "emptyAdminDesc": "Create the first convocation above.",
+    "emptyPortalDesc": "Your building has no assemblies scheduled.",
+    "statusScheduled": "Scheduled",
+    "statusOpen": "Voting open",
+    "statusClosed": "Closed",
+    "quorumSummary": "Quorum {percent}% of {required}% required ({attended} of {total})",
+    "quorum": "Quorum",
+    "quorumReached": "Quorum reached",
+    "quorumNotReached": "No quorum",
+    "joinMeeting": "Join the video call",
+    "manage": "Manage",
+    "back": "Back to assemblies",
+    "openVoting": "Open voting",
+    "closeAssembly": "Close assembly",
+    "agenda": "Agenda",
+    "attendance": "Attendance",
+    "unit": "Unit",
+    "weight": "Coefficient",
+    "present": "Present",
+    "absent": "Absent",
+    "markPresent": "Mark present",
+    "markAbsent": "Mark absent",
+    "noUnits": "This building has no units.",
+    "coefficientsTitle": "Ownership coefficients",
+    "coefficientsHint": "Each unit's weight in quorum and votes. If no unit has one, all weigh the same.",
+    "saveCoefficients": "Save coefficients",
+    "choiceYes": "In favor",
+    "choiceNo": "Against",
+    "choiceAbstain": "Abstain",
+    "approved": "Approved",
+    "rejected": "Not approved",
+    "noVotesYet": "No votes yet",
+    "unitsVoted": "{count, plural, one {# unit voted} other {# units voted}}",
+    "unitsVotedLabel": "Units that voted",
+    "weightDetail": "coef. {weight}",
+    "yourUnit": "Your unit: {unit}",
+    "checkIn": "Check in",
+    "checkedIn": "Checked in",
+    "vote": "Vote",
+    "generateMinutes": "Generate minutes (PDF)",
+    "generatingMinutes": "Generating minutes…",
+    "minutesError": "Could not generate the minutes.",
+    "minutesTitle": "Assembly minutes",
+    "viewMinutes": "View minutes in Documents"
+  },
   "tenantMessages": {
     "inboxTitle": "Tenant messages",
     "inboxSubtitle": "Questions, requests and complaints sent from the portal.",
@@ -3893,7 +3991,8 @@
     "addAuthorized": "Add authorized person",
     "saving": "Saving…",
     "remove": "Remove",
-    "emptyAuthorized": "No authorized people."
+    "emptyAuthorized": "No authorized people.",
+    "myAccessQr": "My access QR"
   },
   "activity": {
     "title": "Management activity",
@@ -3913,6 +4012,7 @@
       "payment_rejected": "Rejected a payment",
       "payments_imported": "Imported payments",
       "charge_created": "Created a charge",
+      "unit_areas_updated": "Updated unit areas",
       "late_fee_waived": "Waived a late fee",
       "statements_generated": "Generated statements",
       "statement_sent": "Sent a statement",
@@ -4628,7 +4728,8 @@
     "portalCollected": "Picked up",
     "portalCollectedEmpty": "You have not picked up any packages yet.",
     "receivedOn": "Received {date}",
-    "collectedOn": "Picked up {date} by {name}"
+    "collectedOn": "Picked up {date} by {name}",
+    "openAccess": "QR access control"
   },
   "teamInvite": {
     "title": "You've been invited to {orgName}'s team",
@@ -4719,6 +4820,179 @@
       "saved": "Changes saved",
       "deleted": "Fund deleted",
       "billed": "{created} charges created. Billed: S/ {billed}. Unbilled (vacant units): S/ {unbilled}."
+    }
+  },
+  "accounting": {
+    "title": "Accounting",
+    "subtitle": "Every approved payment and every expense posts a balanced entry. A closed month is read-only.",
+    "periodLabel": "Month",
+    "show": "Show",
+    "exportCsv": "Download CSV",
+    "periodClosed": "Closed month: entries are locked.",
+    "missingAccounts": "Assign the cash, bank, income and expense accounts to post automatic entries.",
+    "tabs": {
+      "journal": "General journal",
+      "ledger": "General ledger",
+      "trialBalance": "Trial balance",
+      "accounts": "Chart of accounts"
+    },
+    "columns": {
+      "date": "Date",
+      "entryNo": "Entry",
+      "account": "Account",
+      "description": "Description",
+      "debit": "Debit",
+      "credit": "Credit",
+      "balance": "Balance",
+      "currency": "Currency",
+      "opening": "Opening balance",
+      "closingDebit": "Debit balance",
+      "closingCredit": "Credit balance",
+      "source": "Source"
+    },
+    "sources": {
+      "payment": "Payment",
+      "expense": "Expense",
+      "manual": "Manual"
+    },
+    "totals": "Totals",
+    "emptyTitle": "No entries this month",
+    "emptyDesc": "The month's approved payments and expenses show up here automatically.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageLabel": "Page {page}",
+    "allAccounts": "All accounts",
+    "deleteEntry": "Delete entry",
+    "errors": {
+      "generic": "Could not save. Try again.",
+      "ACCOUNT_IN_USE": "The account has entries: deactivate it instead of deleting it.",
+      "CONFLICT": "An account with that code or role already exists.",
+      "PERIOD_CLOSED": "The month is closed.",
+      "INVALID_ACCOUNT": "An account does not exist or is inactive.",
+      "VALIDATION_ERROR": "Check the data: the entry must balance (debits = credits).",
+      "FORBIDDEN": "You do not have permission for this action."
+    },
+    "accounts": {
+      "code": "Code",
+      "name": "Name",
+      "type": "Type",
+      "role": "Automatic role",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "none": "None",
+      "add": "Add account",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "seedTitle": "Load template",
+      "seedButton": "Load",
+      "seedHint": "Adds the missing template accounts; existing ones are left untouched.",
+      "emptyTitle": "No chart of accounts",
+      "emptyDesc": "Load a template or add accounts by hand.",
+      "types": {
+        "asset": "Asset",
+        "liability": "Liability",
+        "equity": "Equity",
+        "income": "Income",
+        "expense": "Expense"
+      },
+      "roles": {
+        "cash": "Cash",
+        "bank": "Bank",
+        "income": "Rental income",
+        "expense": "Expenses"
+      },
+      "templates": {
+        "pcge": "PCGE (Peru)",
+        "cl": "Chile chart of accounts"
+      }
+    },
+    "manual": {
+      "title": "Manual entry",
+      "date": "Date",
+      "description": "Description",
+      "currency": "Currency",
+      "account": "Account",
+      "debit": "Debit",
+      "credit": "Credit",
+      "addLine": "Add line",
+      "removeLine": "Remove line",
+      "submit": "Post entry",
+      "difference": "Difference: {amount}"
+    }
+  },
+  "accessControl": {
+    "portalTitle": "My access QR",
+    "noActiveContract": "You need an active contract to get an access QR.",
+    "qrLabel": "Access QR code",
+    "qrHint": "Show this code at the front desk. It refreshes automatically and each code expires after {minutes} minutes.",
+    "myEntriesTitle": "My entries",
+    "conciergeTitle": "Access control",
+    "backToConcierge": "Back to front desk",
+    "verifyTitle": "Verify QR",
+    "verifyHint": "Scan the resident's QR with the phone camera or a scanner, or paste the code.",
+    "codeLabel": "QR code or link",
+    "verifySubmit": "Verify and log entry",
+    "logTitle": "Entry log",
+    "emptyLog": "No entries logged yet.",
+    "unknownResident": "Unrecognized code",
+    "granted": "Access granted",
+    "denied": "Access denied",
+    "reason": {
+      "invalid_code": "Invalid code or from another organization.",
+      "expired_code": "The code expired. Ask the resident to refresh their QR.",
+      "contract_not_found": "Contract not found.",
+      "contract_inactive": "The contract is not active."
+    }
+  },
+  "insurance": {
+    "title": "Building insurance",
+    "subtitle": "Policies per property. We alert you 30 days before they expire.",
+    "newTitle": "New policy",
+    "emptyTitle": "No policies",
+    "emptyDesc": "Register each building insurance policy so its expiry never slips.",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Archived",
+    "openDocument": "View PDF",
+    "openError": "Could not open the document.",
+    "policyNumber": "Policy {number}",
+    "period": "Valid {start} – {end}",
+    "premium": "Premium {amount}",
+    "status": {
+      "expired": "Expired",
+      "soon": "Expiring soon",
+      "ok": "Active"
+    },
+    "coverage": {
+      "fire": "Fire",
+      "earthquake": "Earthquake",
+      "all_risk": "All risk",
+      "liability": "Liability",
+      "other": "Other"
+    },
+    "form": {
+      "property": "Property",
+      "chooseProperty": "Choose a property",
+      "insurer": "Insurer",
+      "coverageType": "Coverage type",
+      "coverageDescription": "Coverage description",
+      "policyNumber": "Policy number",
+      "startDate": "Start",
+      "endDate": "Expiry",
+      "premium": "Premium",
+      "currency": "Currency",
+      "document": "Policy PDF (optional)",
+      "replaceDocument": "Replace PDF (optional)",
+      "create": "Register policy",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "banner": {
+      "summary": "Insurance: {expired} expired and {soon} expiring within 30 days.",
+      "review": "Review"
     }
   },
   "payroll": {

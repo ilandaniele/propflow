@@ -6,8 +6,10 @@ import { Errors, ok, err } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
 import { recordActivity } from '@/lib/activity/record';
+import { closedPeriodError } from '@/lib/period-close/guard';
 import type { ActionResult } from '@/lib/errors';
 import { CommonChargeSchema, type CommonChargeInput } from '@/lib/schemas/common-charge';
+import { monthBounds } from '@/lib/finance/month';
 import { createCommonCharge, planCommonCharge, type CommonChargeRequest, type CommonChargePreviewRow } from '@/lib/finance/common-charge';
 
 export type CommonChargePreview = { rows: CommonChargePreviewRow[]; payrollCents: number; payrollAmount: string; totalAmount: string; billedAmount: string; unbilledAmount: string };
@@ -61,6 +63,10 @@ export async function confirmCommonCharge(input: CommonChargeInput): Promise<Con
   if (auth.request.includePayroll && auth.request.expectedPayrollCents === undefined) {
     return Errors.VALIDATION_ERROR({ formErrors: [], fieldErrors: { expected_payroll_cents: ['Required when including payroll'] } });
   }
+
+  const { orgId, month, dueDate } = auth.request;
+  const closed = await closedPeriodError(orgId, [monthBounds(month).start, dueDate]);
+  if (closed) return closed;
 
   let outcome;
   try {

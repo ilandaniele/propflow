@@ -1,3 +1,5 @@
+import { navHrefsInArea } from '@/lib/nav/admin-nav';
+
 export const STAFF_ROLES = ['finance', 'operations', 'viewer'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 export type StaffArea = 'finance' | 'operations';
@@ -31,15 +33,17 @@ export function isStaffRole(value: unknown): value is StaffRole {
   return typeof value === 'string' && (STAFF_ROLES as readonly string[]).includes(value);
 }
 
-const PANEL_HREF = '/dashboard';
+const SHARED_NAV = navHrefsInArea('shared');
+const FINANCE_NAV = navHrefsInArea('finance');
+const OPERATIONS_NAV = navHrefsInArea('operations');
 const PAYROLL_HREF = '/dashboard/finance/payroll';
-const FINANCE_NAV = ['/dashboard/finance', '/dashboard/finance/utilities'];
-const OPERATIONS_NAV = ['/dashboard/incidents', '/dashboard/maintenance', '/dashboard/concierge'];
+/** Viewers read the finance area, but payroll is personal data and stays hidden from them. */
+const VIEWER_FINANCE_NAV = FINANCE_NAV.filter((href) => href !== PAYROLL_HREF);
 
 /** Sidebar links a restricted staff role may see; null means every link. */
 export function navHrefsFor(role: StaffRole | null): string[] | null {
   if (role === null) return null;
-  if (role === 'finance') return [PANEL_HREF, ...FINANCE_NAV, PAYROLL_HREF];
-  if (role === 'operations') return [PANEL_HREF, ...OPERATIONS_NAV];
-  return [PANEL_HREF, ...FINANCE_NAV, ...OPERATIONS_NAV];
+  if (role === 'finance') return [...SHARED_NAV, ...FINANCE_NAV];
+  if (role === 'operations') return [...SHARED_NAV, ...OPERATIONS_NAV];
+  return [...SHARED_NAV, ...VIEWER_FINANCE_NAV, ...OPERATIONS_NAV];
 }

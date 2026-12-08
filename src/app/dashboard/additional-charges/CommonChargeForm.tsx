@@ -12,9 +12,12 @@ import type { CommonChargeInput } from '@/lib/schemas/common-charge';
 import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
 import { CommonChargePreviewTable } from './CommonChargePreviewTable';
+import { MonthExpensesPicker } from './MonthExpensesPicker';
 
 type PropertyOption = { id: string; name: string };
 type ActionError = NonNullable<ActionResult['error']>;
+
+const RESETS_TOTAL: ReadonlySet<keyof CommonChargeInput> = new Set(['property_id', 'month']);
 
 const emptyInput = (propertyId: string, month: string): CommonChargeInput => ({
   property_id: propertyId,
@@ -36,7 +39,8 @@ export function CommonChargeForm({ properties, defaultMonth }: { properties: Pro
   const [pending, startTransition] = useTransition();
 
   const change = (patch: Partial<CommonChargeInput>) => {
-    setInput((current) => ({ ...current, ...patch }));
+    const resetsTotal = (Object.keys(patch) as (keyof CommonChargeInput)[]).some((field) => RESETS_TOTAL.has(field));
+    setInput((current) => ({ ...current, ...patch, ...(resetsTotal && { total_amount: '' }) }));
     setPreview(null);
     setError(null);
     setDone(null);
@@ -111,6 +115,12 @@ export function CommonChargeForm({ properties, defaultMonth }: { properties: Pro
           <p className="text-xs text-slate-500">{t('roundingHint')}</p>
         </div>
       </form>
+      <MonthExpensesPicker
+        key={`${input.property_id}-${input.month}`}
+        propertyId={input.property_id}
+        month={input.month}
+        onTotal={(value) => update('total_amount')({ target: { value } })}
+      />
 
       {error && <p role="alert" className="text-sm text-red-600">{errorText(error)}</p>}
       {done && <p role="status" className="text-sm text-green-700">{t('done', { created: done.created, amount: done.billedAmount })}</p>}
