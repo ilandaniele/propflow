@@ -14,11 +14,37 @@ export interface NoticeRecipient {
   paymentDueEmail: boolean | null;
 }
 
+/** A notice is attempted at most this many times (the first try plus retries of failed or stuck sends). */
+export const MAX_NOTICE_ATTEMPTS = 3;
+/** A `pending` ledger row older than this was claimed by a run that died before recording an outcome. */
+export const STALE_PENDING_MS = 30 * 60 * 1000;
+
+/** True when the tenant has an email and has not opted out of payment mail. */
+export function canEmailNotice(r: Pick<NoticeRecipient, 'email' | 'paymentDueEmail'>): boolean {
+  return Boolean(r.email) && r.paymentDueEmail !== false;
+}
+
 /** WhatsApp when the tenant opted in, otherwise email unless opted out of payment mail. */
 export function pickNoticeChannel(r: NoticeRecipient): BillingNoticeChannel | null {
   if (r.whatsappPhone && r.whatsappOptIn) return 'whatsapp';
-  if (r.email && r.paymentDueEmail !== false) return 'email';
-  return null;
+  return canEmailNotice(r) ? 'email' : null;
+}
+
+/**
+ * Walks `rows` in order and keeps them until `budget` rows that need an external send are taken; rows without any
+ * external channel (inbox only) are free and always kept.
+ */
+export function takeWithinBudget<T extends NoticeRecipient>(rows: readonly T[], budget: number): T[] {
+  const taken: T[] = [];
+  let external = 0;
+  for (const row of rows) {
+    if (pickNoticeChannel(row)) {
+      if (external >= budget) continue;
+      external++;
+    }
+    taken.push(row);
+  }
+  return taken;
 }
 
 /** 'YYYY-MM-DD' plus `days`, in UTC. */

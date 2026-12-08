@@ -11,7 +11,7 @@ import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
 import { buildPaymentReceiptEmail, sendEmail } from '@/lib/notifications/email';
 import { loadPaymentReceipt } from './payment-receipt';
 import { formatReceiptAmount } from './format';
-import { claimNotices, recordNoticeOutcomes } from '@/lib/notifications/billing-notice-ledger';
+import { claimOrRetryNotice, listRetryableNotices, recordNoticeOutcomes } from '@/lib/notifications/billing-notice-ledger';
 
 async function loadRecipient(orgId: string, paymentId: string) {
   const [row] = await db
@@ -38,17 +38,17 @@ export async function sendReceiptNotice(orgId: string, paymentId: string, reques
     const [recipient, receipt] = await Promise.all([loadRecipient(orgId, paymentId), loadPaymentReceipt(orgId, paymentId)]);
     if (!recipient || !receipt) return;
 
-    const claimed = await claimNotices([{ orgId, kind: 'payment_confirmed', targetId: paymentId, tenantId: recipient.tenantId }]);
-    const noticeId = claimed.get(`payment_confirmed:${paymentId}`);
-    if (!noticeId) {
+    const notice = await claimOrRetryNotice({ orgId, kind: 'payment_confirmed', targetId: paymentId, tenantId: recipient.tenantId });
+    if (!notice) {
       log.info('[receipt-notice] already notified, skipped', { requestId, paymentId });
       return;
     }
+    const noticeId = notice.id;
 
     const t = await receiptTranslator(recipient.language);
     const values = { number: receipt.number, amount: formatReceiptAmount(receipt), name: receipt.tenantName };
 
-    if (recipient.profileId) {
+    if (recipient.profileId && !notice.retry) {
       await db.insert(notificationInbox).values({
         orgId,
         profileId: recipient.profileId,
@@ -84,6 +84,17 @@ export async function sendReceiptNotice(orgId: string, paymentId: string, reques
   } catch (e) {
     log.error('[receipt-notice] failed', { requestId, paymentId, error: errorMessage(e) });
   }
+}
+
+/** Receipts per sweep run: one email each, within the budget of the other sweep steps. */
+const RECEIPT_RETRIES_PER_RUN = 5;
+
+/** Re-sends receipt emails that failed (up to MAX_NOTICE_ATTEMPTS) or were abandoned mid-send. Returns how many were retried. */
+export async function retryReceiptNotices(now: Date = new Date()): Promise<number> {
+  const due = await listRetryableNotices('payment_confirmed', RECEIPT_RETRIES_PER_RUN, now);
+  const requestId = crypto.randomUUID();
+  for (const { orgId, targetId } of due) await sendReceiptNotice(orgId, targetId, requestId);
+  return due.length;
 }
 
 async function currentRequestId(): Promise<string> {

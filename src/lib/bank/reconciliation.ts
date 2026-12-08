@@ -107,7 +107,7 @@ export async function matchBankLine(orgId: string, userId: string, lineId: strin
     const now = new Date();
     const approved = await db.update(payments)
       .set({ status: 'approved', approvedBy: userId, approvedAt: now, updatedAt: now })
-      .where(and(eq(payments.id, paymentId), ne(payments.status, 'approved')))
+      .where(and(eq(payments.id, paymentId), eq(payments.orgId, orgId), ne(payments.status, 'approved')))
       .returning({ id: payments.id });
     if (approved.length > 0) await scheduleReceiptNotice(orgId, paymentId);
   }

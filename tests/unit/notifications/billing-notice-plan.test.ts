@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { addDaysIso, isWithinDueWindow, pickNoticeChannel } from '@/lib/notifications/billing-notice-plan';
+import { addDaysIso, canEmailNotice, isWithinDueWindow, pickNoticeChannel, takeWithinBudget } from '@/lib/notifications/billing-notice-plan';
 
 const base = { email: 'a@b.pe', whatsappPhone: '+51999999999', whatsappOptIn: true, paymentDueEmail: null };
 
@@ -16,6 +16,29 @@ describe('pickNoticeChannel', () => {
   it('respects the payment email opt-out and missing contacts', () => {
     expect(pickNoticeChannel({ ...base, whatsappOptIn: false, paymentDueEmail: false })).toBeNull();
     expect(pickNoticeChannel({ ...base, whatsappPhone: null, email: null })).toBeNull();
+  });
+});
+
+describe('canEmailNotice', () => {
+  it('needs an email and no opt-out', () => {
+    expect(canEmailNotice(base)).toBe(true);
+    expect(canEmailNotice({ ...base, email: null })).toBe(false);
+    expect(canEmailNotice({ ...base, email: '' })).toBe(false);
+    expect(canEmailNotice({ ...base, paymentDueEmail: false })).toBe(false);
+  });
+});
+
+describe('takeWithinBudget', () => {
+  const sendable = (id: string) => ({ ...base, id });
+  const inboxOnly = (id: string) => ({ ...base, id, email: null, whatsappPhone: null });
+
+  it('counts only rows with an external channel against the budget, keeping order', () => {
+    const rows = [inboxOnly('a'), sendable('b'), inboxOnly('c'), sendable('d'), sendable('e'), inboxOnly('f')];
+    expect(takeWithinBudget(rows, 2).map((r) => r.id)).toEqual(['a', 'b', 'c', 'd', 'f']);
+  });
+
+  it('takes nothing sendable with a zero budget but still serves inbox-only rows', () => {
+    expect(takeWithinBudget([sendable('a'), inboxOnly('b')], 0).map((r) => r.id)).toEqual(['b']);
   });
 });
 

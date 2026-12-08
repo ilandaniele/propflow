@@ -1,9 +1,9 @@
-import { and, asc, eq, gte, isNotNull, isNull, lte, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gte, isNotNull, isNull, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { createTranslator } from 'next-intl';
 import type Messages from '@/messages/es.json';
 import { db } from '@/lib/db';
-import { billingNotices, billingNoticeSettings, charges, notificationInbox, notificationPreferences, payments, tenants } from '@/lib/db/schema';
+import { billingNotices, billingNoticeSettings, charges, contracts, notificationInbox, notificationPreferences, payments, reminders, tenants } from '@/lib/db/schema';
 import { chunk, rowsPerInsert } from '@/lib/db/batch';
 import { env } from '@/lib/env';
 import { log } from '@/lib/log';
@@ -13,16 +13,21 @@ import { formatDate } from '@/lib/format-date';
 import { toTemplateParam } from '@/lib/announcements/recipients';
 import { getWhatsAppProvider } from '@/lib/whatsapp';
 import { buildPaymentReceiptEmail, sendEmail } from './email';
-import { claimNotices, recordNoticeOutcomes, type NoticeClaim, type NoticeOutcome } from './billing-notice-ledger';
+import { claimNotices, reclaimNotices, recordNoticeOutcomes, retryableNotice, type NoticeClaim, type NoticeOutcome } from './billing-notice-ledger';
 import {
   DEFAULT_DUE_REMINDER_DAYS,
   ISSUED_LOOKBACK_MS,
+  canEmailNotice,
   isWithinDueWindow,
   pickNoticeChannel,
+  takeWithinBudget,
+  type BillingNoticeChannel,
 } from './billing-notice-plan';
 
-/** External sends per run, kept well under the Workers Free subrequest limit shared with the other sweep steps. */
-export const NOTICE_SENDS_PER_RUN = 20;
+/** External sends per kind per run, kept well under the Workers Free subrequest limit shared with the other sweep steps. */
+export const NOTICE_SENDS_PER_RUN = { charge_issued: 10, payment_due: 10 } as const;
+/** Candidates read per run as a multiple of the send budget, so inbox-only rows do not hide sendable ones behind them. */
+const CANDIDATE_LOOKAHEAD = 3;
 const SEND_CONCURRENCY = 5;
 
 export const CHARGE_NOTICE_TEMPLATES = {
@@ -47,32 +52,56 @@ function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-function loadCandidates(kind: ChargeNoticeKind, where: SQL | undefined, limit: number) {
-  return db
+/**
+ * Notice candidates, round-robin across orgs (each org's n-th candidate before any org's n+1-th) so one org's backlog
+ * cannot starve the rest. `order` ranks an org's own candidates. Rows are not yet in the ledger or are retryable there.
+ */
+function loadCandidates(kind: ChargeNoticeKind, where: SQL | undefined, order: SQL, now: Date) {
+  const candidates = db
     .select({
-      chargeId:        charges.id,
-      orgId:           charges.orgId,
-      tenantId:        tenants.id,
-      profileId:       tenants.profileId,
-      fullName:        tenants.fullName,
-      email:           tenants.email,
-      whatsappPhone:   tenants.whatsappPhone,
-      whatsappOptIn:   tenants.whatsappOptIn,
-      language:        tenants.preferredLanguage,
-      paymentDueEmail: notificationPreferences.paymentDueEmail,
-      description:     charges.description,
-      amount:          charges.amount,
-      dueDate:         charges.dueDate,
-      dueReminderDays: billingNoticeSettings.dueReminderDays,
+      chargeId:        sql<string>`${charges.id}`.as('charge_id'),
+      orgId:           sql<string>`${charges.orgId}`.as('org_id'),
+      tenantId:        sql<string>`${tenants.id}`.as('tenant_id'),
+      profileId:       sql<string | null>`${tenants.profileId}`.as('profile_id'),
+      fullName:        sql<string>`${tenants.fullName}`.as('full_name'),
+      email:           sql<string | null>`${tenants.email}`.as('email'),
+      whatsappPhone:   sql<string | null>`${tenants.whatsappPhone}`.as('whatsapp_phone'),
+      whatsappOptIn:   sql<number>`${tenants.whatsappOptIn}`.as('whatsapp_opt_in'),
+      language:        sql<string>`${tenants.preferredLanguage}`.as('language'),
+      paymentDueEmail: sql<number | null>`${notificationPreferences.paymentDueEmail}`.as('payment_due_email'),
+      description:     sql<string | null>`${charges.description}`.as('description'),
+      amount:          sql<string>`${charges.amount}`.as('amount'),
+      dueDate:         sql<string | null>`${charges.dueDate}`.as('due_date'),
+      createdAt:       sql<number>`${charges.createdAt}`.as('created_at'),
+      dueReminderDays: sql<number>`${billingNoticeSettings.dueReminderDays}`.as('due_reminder_days'),
+      noticeId:        sql<string | null>`${billingNotices.id}`.as('notice_id'),
+      orgRank:         sql<number>`row_number() over (partition by ${charges.orgId} order by ${order})`.as('org_rank'),
     })
     .from(charges)
     .innerJoin(tenants, and(eq(tenants.id, charges.tenantId), eq(tenants.orgId, charges.orgId)))
+    .innerJoin(contracts, and(eq(contracts.id, charges.contractId), eq(contracts.orgId, charges.orgId), eq(contracts.tenantId, charges.tenantId)))
     .leftJoin(notificationPreferences, and(eq(notificationPreferences.profileId, tenants.profileId), eq(notificationPreferences.orgId, charges.orgId)))
-    .leftJoin(billingNoticeSettings, eq(billingNoticeSettings.orgId, charges.orgId))
+    .innerJoin(billingNoticeSettings, eq(billingNoticeSettings.orgId, charges.orgId))
     .leftJoin(billingNotices, and(eq(billingNotices.orgId, charges.orgId), eq(billingNotices.kind, kind), eq(billingNotices.targetId, charges.id)))
-    .where(and(eq(billingNoticeSettings.enabled, true), isNull(billingNotices.id), where))
-    .orderBy(asc(charges.createdAt))
-    .limit(limit);
+    .where(and(
+      eq(billingNoticeSettings.enabled, true),
+      eq(contracts.status, 'active'),
+      or(isNull(tenants.tenantStatus), ne(tenants.tenantStatus, 'inactive')),
+      or(isNull(billingNotices.id), retryableNotice(now)),
+      where,
+    ))
+    .as('candidates');
+  const byDue = kind === 'payment_due' ? [asc(candidates.dueDate)] : [];
+  return db
+    .select()
+    .from(candidates)
+    .orderBy(asc(candidates.orgRank), ...byDue, asc(candidates.createdAt))
+    .limit(NOTICE_SENDS_PER_RUN[kind] * CANDIDATE_LOOKAHEAD)
+    .then((rows) => rows.map((r) => ({
+      ...r,
+      whatsappOptIn: Boolean(r.whatsappOptIn),
+      paymentDueEmail: r.paymentDueEmail === null ? null : Boolean(r.paymentDueEmail),
+    })));
 }
 
 /** Only charges created since the org turned notices on: enabling never backfills older charges. */
@@ -80,6 +109,8 @@ function issuedWhere(now: Date): SQL | undefined {
   return and(
     gte(charges.createdAt, new Date(now.getTime() - ISSUED_LOOKBACK_MS)),
     gte(charges.createdAt, billingNoticeSettings.enabledAt),
+    // A charge without a due date is outside the settlement order, so it always counts as open.
+    or(isNull(charges.dueDate), unsettled()),
   );
 }
 
@@ -105,6 +136,9 @@ function dueWhere(today: string): SQL | undefined {
     gte(charges.dueDate, today),
     lte(charges.dueDate, sql`date(${today}, '+' || ${days} || ' days')`),
     unsettled(),
+    // The legacy reminder engine already mailed this charge (it still serves orgs until they turn notices on).
+    sql`not exists (select 1 from ${reminders} where ${reminders.orgId} = ${charges.orgId} and ${reminders.type} = 'payment_due'
+      and ${reminders.targetType} = 'charge' and ${reminders.targetId} = ${charges.id} and ${reminders.status} in ('sent', 'scheduled'))`,
   );
 }
 
@@ -117,13 +151,30 @@ function messageValues(row: NoticeRow, t: Translator) {
   };
 }
 
+type SendResult = { success: boolean; error?: string };
+
+async function attempt(send: () => Promise<SendResult>): Promise<SendResult> {
+  try {
+    return await send();
+  } catch (e) {
+    return { success: false, error: errorMessage(e) };
+  }
+}
+
+/** One external send; a failed WhatsApp falls back to email when the tenant can receive it. */
 async function sendExternal(kind: ChargeNoticeKind, row: NoticeRow, t: Translator): Promise<Omit<NoticeOutcome, 'id'>> {
   const channel = pickNoticeChannel(row);
   if (!channel) return { status: 'skipped', channel: null, error: null };
   const values = messageValues(row, t);
-  const result = channel === 'whatsapp'
-    ? await sendWhatsApp(kind, row, values)
-    : await sendNoticeEmail(kind, row, t, values);
+  if (channel === 'email') return outcome('email', await attempt(() => sendNoticeEmail(kind, row, t, values)));
+
+  const whatsapp = await attempt(() => sendWhatsApp(kind, row, values));
+  if (whatsapp.success || !canEmailNotice(row)) return outcome('whatsapp', whatsapp);
+  log.warn('[charge-notices] whatsapp failed, falling back to email', { kind, chargeId: row.chargeId, error: whatsapp.error });
+  return outcome('email', await attempt(() => sendNoticeEmail(kind, row, t, values)));
+}
+
+function outcome(channel: BillingNoticeChannel, result: SendResult): Omit<NoticeOutcome, 'id'> {
   return result.success
     ? { status: 'sent', channel, error: null }
     : { status: 'failed', channel, error: (result.error ?? 'send_failed').slice(0, 200) };
@@ -157,20 +208,26 @@ function sendNoticeEmail(kind: ChargeNoticeKind, row: NoticeRow, t: Translator, 
   return sendEmail({ to: row.email!, subject, html, context: kind });
 }
 
-/** Claims, notifies (portal inbox always, plus one external channel) and records each candidate. Returns sends attempted. */
-async function deliver(kind: ChargeNoticeKind, rows: readonly NoticeRow[], today: string): Promise<number> {
+/**
+ * Claims (or takes over for retry), notifies (portal inbox on first try, plus one external channel) and records each
+ * candidate. Returns sends attempted.
+ */
+async function deliver(kind: ChargeNoticeKind, rows: readonly NoticeRow[], today: string, now: Date): Promise<number> {
   if (rows.length === 0) return 0;
-  const claims: NoticeClaim[] = rows.map((r) => ({ orgId: r.orgId, kind, targetId: r.chargeId, tenantId: r.tenantId }));
-  if (kind === 'charge_issued') {
-    // A charge issued inside its reminder window already told the resident when it is due.
-    for (const r of rows) {
-      if (isWithinDueWindow(r.dueDate, today, r.dueReminderDays ?? DEFAULT_DUE_REMINDER_DAYS)) {
-        claims.push({ orgId: r.orgId, kind: 'payment_due', targetId: r.chargeId, tenantId: r.tenantId, status: 'skipped' });
-      }
-    }
+  const fresh = rows.filter((r) => !r.noticeId);
+  const retries = rows.filter((r) => r.noticeId);
+  const claims: NoticeClaim[] = fresh.map((r) => ({ orgId: r.orgId, kind, targetId: r.chargeId, tenantId: r.tenantId }));
+  const [claimed, reclaimed] = await Promise.all([
+    claimNotices(claims),
+    reclaimNotices(retries.map((r) => r.noticeId!), now),
+  ]);
+  const noticeIds = new Map<string, string>();
+  for (const r of fresh) {
+    const id = claimed.get(`${kind}:${r.chargeId}`);
+    if (id) noticeIds.set(r.chargeId, id);
   }
-  const claimed = await claimNotices(claims);
-  const mine = rows.filter((r) => claimed.has(`${kind}:${r.chargeId}`));
+  for (const r of retries) if (reclaimed.has(r.noticeId!)) noticeIds.set(r.chargeId, r.noticeId!);
+  const mine = rows.filter((r) => noticeIds.has(r.chargeId));
   if (mine.length === 0) return 0;
 
   const translators = new Map<string, Translator>();
@@ -178,7 +235,7 @@ async function deliver(kind: ChargeNoticeKind, rows: readonly NoticeRow[], today
   const translate = (r: NoticeRow) => translators.get(r.language)!;
 
   const key = MESSAGE_KEY[kind];
-  const inboxRows = mine.filter((r) => r.profileId).map((r) => {
+  const inboxRows = mine.filter((r) => r.profileId && !r.noticeId).map((r) => {
     const t = translate(r);
     return {
       orgId: r.orgId,
@@ -195,29 +252,43 @@ async function deliver(kind: ChargeNoticeKind, rows: readonly NoticeRow[], today
       .catch((e) => log.error('[charge-notices] inbox insert failed', { kind, error: errorMessage(e) }));
   }
 
-  const outcomes: NoticeOutcome[] = [];
+  const results: (NoticeOutcome & { row: NoticeRow })[] = [];
   for (const group of chunk(mine, SEND_CONCURRENCY)) {
-    outcomes.push(...await Promise.all(group.map(async (r) => {
-      const id = claimed.get(`${kind}:${r.chargeId}`)!;
-      const outcome = await sendExternal(kind, r, translate(r))
+    results.push(...await Promise.all(group.map(async (r) => {
+      const result = await sendExternal(kind, r, translate(r))
         .catch((e): Omit<NoticeOutcome, 'id'> => ({ status: 'failed', channel: pickNoticeChannel(r), error: errorMessage(e).slice(0, 200) }));
-      if (outcome.status === 'failed') log.error('[charge-notices] send failed', { kind, chargeId: r.chargeId, error: outcome.error });
-      return { id, ...outcome };
+      if (result.status === 'failed') log.error('[charge-notices] send failed', { kind, chargeId: r.chargeId, error: result.error });
+      return { id: noticeIds.get(r.chargeId)!, row: r, ...result };
     })));
   }
-  await recordNoticeOutcomes(outcomes);
-  return outcomes.filter((o) => o.channel).length;
+  await recordNoticeOutcomes(results.map(({ row: _row, ...o }) => o));
+
+  if (kind === 'charge_issued') {
+    // A charge issued inside its reminder window already told the resident when it is due, but only once that was
+    // really sent: a failed or inbox-only notice leaves the due reminder free to go out.
+    const skips: NoticeClaim[] = results
+      .filter((o) => o.status === 'sent' && isWithinDueWindow(o.row.dueDate, today, o.row.dueReminderDays ?? DEFAULT_DUE_REMINDER_DAYS))
+      .map((o) => ({ orgId: o.row.orgId, kind: 'payment_due', targetId: o.row.chargeId, tenantId: o.row.tenantId, status: 'skipped' }));
+    await claimNotices(skips);
+  }
+  return results.filter((o) => o.channel).length;
 }
 
 /**
  * Resident notices for newly issued charges and for unsettled charges about to fall due, across orgs that turned
- * notices on (no settings row means off). Idempotent: the billing_notices ledger allows one notice per (org, kind, charge); leftovers carry to the next run.
+ * notices on (no settings row means off). Idempotent: the billing_notices ledger allows one notice per (org, kind, charge).
+ * Failed sends (up to MAX_NOTICE_ATTEMPTS) and abandoned claims are retried; each kind has its own send budget and
+ * orgs are served round-robin, so leftovers carry to the next run. Not safe to wrap in a whole-run retry.
  */
 export async function runChargeNotices(today: string, now: Date = new Date()): Promise<number> {
-  const issued = await loadCandidates('charge_issued', issuedWhere(now), NOTICE_SENDS_PER_RUN);
-  const issuedSends = await deliver('charge_issued', issued, today);
-  const remaining = NOTICE_SENDS_PER_RUN - issued.length;
-  if (remaining <= 0) return issuedSends;
-  const due = await loadCandidates('payment_due', dueWhere(today), remaining);
-  return issuedSends + await deliver('payment_due', due, today);
+  const issued = takeWithinBudget(
+    await loadCandidates('charge_issued', issuedWhere(now), sql`${charges.createdAt}`, now),
+    NOTICE_SENDS_PER_RUN.charge_issued,
+  );
+  const issuedSends = await deliver('charge_issued', issued, today, now);
+  const due = takeWithinBudget(
+    await loadCandidates('payment_due', dueWhere(today), sql`${charges.dueDate}, ${charges.createdAt}`, now),
+    NOTICE_SENDS_PER_RUN.payment_due,
+  );
+  return issuedSends + await deliver('payment_due', due, today, now);
 }

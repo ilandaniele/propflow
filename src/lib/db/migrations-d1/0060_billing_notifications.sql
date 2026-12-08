@@ -17,6 +17,7 @@ CREATE TABLE `billing_notices` (
 	`channel` text,
 	`status` text DEFAULT 'pending' NOT NULL,
 	`error` text,
+	`attempts` integer DEFAULT 0 NOT NULL,
 	`created_at` integer NOT NULL,
 	`updated_at` integer NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,

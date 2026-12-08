@@ -27,6 +27,7 @@ export const billingNotices = sqliteTable('billing_notices', {
   channel:   text('channel'),
   status:    text('status').notNull().default('pending'),
   error:     text('error'),
+  attempts:  integer('attempts').notNull().default(0),
   createdAt: ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt: ts('updated_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
