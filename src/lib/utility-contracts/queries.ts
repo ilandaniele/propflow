@@ -95,16 +95,19 @@ function contractValues(input: Omit<ContractInput, 'id'>) {
   };
 }
 
+const DEFAULT_HOLDER_KIND = 'owner';
+const DEFAULT_HOLDER_NAME = '';
+
 export async function insertContract(
   orgId: string,
   propertyId: string,
-  input: Omit<ContractInput, 'id'> & { holder_kind: string; holder_name: string },
+  input: Omit<ContractInput, 'id'> & { holder_kind?: string; holder_name?: string },
 ): Promise<void> {
   await db.insert(utilityContracts).values({
     orgId,
     propertyId,
-    holderKind: input.holder_kind,
-    holderName: input.holder_name,
+    holderKind: input.holder_kind ?? DEFAULT_HOLDER_KIND,
+    holderName: input.holder_name ?? DEFAULT_HOLDER_NAME,
     ...contractValues(input),
   });
 }

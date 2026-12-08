@@ -66,8 +66,6 @@ const contractForm = (propertyId: string, extra: Record<string, string> = {}) =>
   supply_number: '123456',
   monthly_estimate: '120',
   start_date: '2026-01-15',
-  holder_kind: 'owner',
-  holder_name: 'Ana Owner',
   ...extra,
 });
 
@@ -134,6 +132,17 @@ describe('createUtilityContract', () => {
     expect(byType.luz).toMatchObject({ provider: 'Luz del Sur', supplyNumber: '123456', monthlyEstimate: '120.00', startDate: '2026-01-15', unitLabel: null });
     expect(byType.gas).toMatchObject({ provider: 'Calidda', unitLabel: 'A-101', monthlyEstimate: null, startDate: null });
   });
+
+  it('defaults the holder when the form omits it and keeps one that is sent', async () => {
+    const org = await signIn();
+    const property = await seedProperty(smoke.db, org.id);
+
+    await actions.createUtilityContract({}, contractForm(property.id));
+    await actions.createUtilityContract({}, contractForm(property.id, { holder_kind: 'tenant', holder_name: 'Juan Tenant' }));
+
+    const holders = (await loadPropertyUtilities(org.id, property.id, 1))!.contracts.map((c) => [c.holderKind, c.holderName]);
+    expect(holders).toEqual([['tenant', 'Juan Tenant'], ['owner', '']]);
+  });
 });
 
 describe('loadPropertyUtilities', () => {
@@ -169,7 +178,7 @@ describe('editUtilityContract', () => {
     const { contract: foreign } = await seedForeignContract();
     const org = await signIn();
     const property = await seedProperty(smoke.db, org.id);
-    await actions.createUtilityContract({}, contractForm(property.id));
+    await actions.createUtilityContract({}, contractForm(property.id, { holder_name: 'Ana Owner' }));
     const [contract] = (await loadPropertyUtilities(org.id, property.id, 1))!.contracts;
 
     const edit = { id: contract.id, utility_type: 'luz', provider: 'Enel', supply_number: '999', holder_name: 'Hacker' };
@@ -199,7 +208,7 @@ describe('changeUtilityHolder', () => {
     expect(updated).toMatchObject({ holderKind: 'owner', holderName: 'Ana Owner' });
     expect(updated.changes.map((c) => [c.changedOn, c.fromHolder, c.toHolder, c.reason])).toEqual([
       ['2026-09-01', 'Juan Tenant', 'Ana Owner', null],
-      ['2026-03-01', 'Ana Owner', 'Juan Tenant', 'Ingreso de inquilino'],
+      ['2026-03-01', '', 'Juan Tenant', 'Ingreso de inquilino'],
     ]);
 
     expect((await actions.changeUtilityHolder({}, formOf({ ...change, id: foreign.id }))).error?.code).toBe('NOT_FOUND');

@@ -26,7 +26,8 @@ const holderFields = {
 export const CreateUtilityContractSchema = z.object({
   property_id: z.string().guid(),
   ...contractFields,
-  ...holderFields,
+  holder_kind: holderFields.holder_kind.optional(),
+  holder_name: holderFields.holder_name.optional(),
 });
 
 export const UpdateUtilityContractSchema = z.object({
