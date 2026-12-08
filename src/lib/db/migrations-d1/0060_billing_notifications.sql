@@ -1,5 +1,7 @@
 CREATE TABLE `billing_notice_settings` (
 	`org_id` text PRIMARY KEY NOT NULL,
+	`enabled` integer DEFAULT false NOT NULL,
+	`enabled_at` integer,
 	`due_reminder_days` integer DEFAULT 3 NOT NULL,
 	`updated_at` integer NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,

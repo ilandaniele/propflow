@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { MAX_DUE_REMINDER_DAYS } from '@/lib/notifications/billing-notice-plan';
 import type { ActionResult } from '@/lib/errors';
 
-export function BillingNoticeSettingsForm({ dueReminderDays }: { dueReminderDays: number }) {
+export function BillingNoticeSettingsForm({ enabled, dueReminderDays }: { enabled: boolean; dueReminderDays: number }) {
   const t = useTranslations('billingNotices.settings');
   const [state, action, pending] = useActionState<ActionResult, FormData>(saveBillingNoticeSettings, {});
   return (
@@ -19,6 +19,12 @@ export function BillingNoticeSettingsForm({ dueReminderDays }: { dueReminderDays
           <p className="text-sm font-medium text-slate-900">{t('title')}</p>
           <p className="text-xs text-slate-500">{t('help')}</p>
         </div>
+        <label className="flex w-full items-center gap-2 text-sm text-slate-700">
+          <input type="hidden" name="enabled" value="false" />
+          <input type="checkbox" name="enabled" value="true" defaultChecked={enabled} />
+          {t('enabledLabel')}
+        </label>
+        <p className="w-full text-xs text-slate-500">{t('enabledHelp')}</p>
         <div className="w-32">
           <Input
             id="dueReminderDays"

@@ -4736,6 +4736,8 @@
     "settings": {
       "title": "Tenant billing notices",
       "help": "Tenants get a notice when a charge is issued and another before it falls due. Choose how many days ahead (0 = on the due date).",
+      "enabledLabel": "Turn on automatic tenant notices",
+      "enabledHelp": "Off by default. Once on, only charges created from that moment get an issued notice; due reminders only cover charges that are still unpaid.",
       "daysLabel": "Days before",
       "save": "Save",
       "saved": "Saved"

@@ -1,8 +1,9 @@
 import { and, asc, eq, gte, isNotNull, isNull, lte, sql, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/sqlite-core';
 import { createTranslator } from 'next-intl';
 import type Messages from '@/messages/es.json';
 import { db } from '@/lib/db';
-import { billingNotices, billingNoticeSettings, charges, notificationInbox, notificationPreferences, tenants } from '@/lib/db/schema';
+import { billingNotices, billingNoticeSettings, charges, notificationInbox, notificationPreferences, payments, tenants } from '@/lib/db/schema';
 import { chunk, rowsPerInsert } from '@/lib/db/batch';
 import { env } from '@/lib/env';
 import { log } from '@/lib/log';
@@ -69,13 +70,32 @@ function loadCandidates(kind: ChargeNoticeKind, where: SQL | undefined, limit: n
     .leftJoin(notificationPreferences, and(eq(notificationPreferences.profileId, tenants.profileId), eq(notificationPreferences.orgId, charges.orgId)))
     .leftJoin(billingNoticeSettings, eq(billingNoticeSettings.orgId, charges.orgId))
     .leftJoin(billingNotices, and(eq(billingNotices.orgId, charges.orgId), eq(billingNotices.kind, kind), eq(billingNotices.targetId, charges.id)))
-    .where(and(isNull(billingNotices.id), where))
+    .where(and(eq(billingNoticeSettings.enabled, true), isNull(billingNotices.id), where))
     .orderBy(asc(charges.createdAt))
     .limit(limit);
 }
 
+/** Only charges created since the org turned notices on: enabling never backfills older charges. */
 function issuedWhere(now: Date): SQL | undefined {
-  return gte(charges.createdAt, new Date(now.getTime() - ISSUED_LOOKBACK_MS));
+  return and(
+    gte(charges.createdAt, new Date(now.getTime() - ISSUED_LOOKBACK_MS)),
+    gte(charges.createdAt, billingNoticeSettings.enabledAt),
+  );
+}
+
+/**
+ * Payments are not linked to charges, so "settled" follows the aging report and late-fee rule: a tenant's approved
+ * payments cover their charges oldest due date first. A charge is settled when approved payments reach the running
+ * total of every charge due before it (ties by creation) plus its own amount. Compared in cents to dodge float drift.
+ */
+function unsettled(): SQL {
+  const earlier = alias(charges, 'earlier');
+  const dueRank = sql`(${earlier.dueDate} < ${charges.dueDate} or (${earlier.dueDate} = ${charges.dueDate}
+    and (${earlier.createdAt} < ${charges.createdAt} or (${earlier.createdAt} = ${charges.createdAt} and ${earlier.id} <= ${charges.id}))))`;
+  return sql`coalesce((select sum(round(cast(${payments.amount} as real) * 100)) from ${payments}
+      where ${payments.orgId} = ${charges.orgId} and ${payments.tenantId} = ${charges.tenantId} and ${payments.status} = 'approved'), 0)
+    < (select sum(round(cast(${earlier.amount} as real) * 100)) from charges as earlier
+      where ${earlier.orgId} = ${charges.orgId} and ${earlier.tenantId} = ${charges.tenantId} and ${earlier.dueDate} is not null and ${dueRank})`;
 }
 
 function dueWhere(today: string): SQL | undefined {
@@ -84,6 +104,7 @@ function dueWhere(today: string): SQL | undefined {
     isNotNull(charges.dueDate),
     gte(charges.dueDate, today),
     lte(charges.dueDate, sql`date(${today}, '+' || ${days} || ' days')`),
+    unsettled(),
   );
 }
 
@@ -189,8 +210,8 @@ async function deliver(kind: ChargeNoticeKind, rows: readonly NoticeRow[], today
 }
 
 /**
- * Resident notices for newly issued charges and for charges about to fall due, across all orgs.
- * Idempotent: the billing_notices ledger allows one notice per (org, kind, charge); leftovers carry to the next run.
+ * Resident notices for newly issued charges and for unsettled charges about to fall due, across orgs that turned
+ * notices on (no settings row means off). Idempotent: the billing_notices ledger allows one notice per (org, kind, charge); leftovers carry to the next run.
  */
 export async function runChargeNotices(today: string, now: Date = new Date()): Promise<number> {
   const issued = await loadCandidates('charge_issued', issuedWhere(now), NOTICE_SENDS_PER_RUN);

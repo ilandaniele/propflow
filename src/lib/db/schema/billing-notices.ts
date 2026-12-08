@@ -1,11 +1,16 @@
 import { sqliteTable, text, integer, uniqueIndex, index, check } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
-import { id, ts } from './columns';
+import { id, ts, bool } from './columns';
 import { organizations, tenants } from './core';
 
-/** Per-org billing notice options. A missing row means the defaults in `billing-notice-plan.ts`. */
+/**
+ * Per-org billing notice options. A missing row means notices are off. `enabledAt` is when they were last turned on:
+ * "charge issued" notices cover only charges created at or after it (no backfill).
+ */
 export const billingNoticeSettings = sqliteTable('billing_notice_settings', {
   orgId:           text('org_id').primaryKey().references(() => organizations.id, { onDelete: 'cascade' }),
+  enabled:         bool('enabled').notNull().default(false),
+  enabledAt:       ts('enabled_at'),
   dueReminderDays: integer('due_reminder_days').notNull().default(3),
   updatedAt:       ts('updated_at').notNull().$defaultFn(() => new Date()),
 }, () => [

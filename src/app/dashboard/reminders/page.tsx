@@ -9,13 +9,13 @@ import { StatusPill } from '@/components/ui/Badge';
 import { RentScheduleToggle } from '@/components/rent-schedule/RentScheduleToggle';
 import { isRentScheduleEnabled } from '@/lib/finance/rent-schedule-settings';
 import { BillingNoticeSettingsForm } from '@/components/billing-notices/BillingNoticeSettingsForm';
-import { getDueReminderDays } from '@/lib/notifications/billing-notice-settings';
+import { getBillingNoticeSettings } from '@/lib/notifications/billing-notice-settings';
 
 export default async function RemindersPage() {
   const ctx = await requireAdmin();
   const t = await getTranslations('reminders');
 
-  const [rentScheduleEnabled, dueReminderDays] = await Promise.all([isRentScheduleEnabled(ctx.orgId), getDueReminderDays(ctx.orgId)]);
+  const [rentScheduleEnabled, billingNotices] = await Promise.all([isRentScheduleEnabled(ctx.orgId), getBillingNoticeSettings(ctx.orgId)]);
   const rows = await db
     .select({
       id:             reminders.id,
@@ -40,7 +40,7 @@ export default async function RemindersPage() {
       </div>
 
       <RentScheduleToggle enabled={rentScheduleEnabled} />
-      <BillingNoticeSettingsForm dueReminderDays={dueReminderDays} />
+      <BillingNoticeSettingsForm enabled={billingNotices.enabled} dueReminderDays={billingNotices.dueReminderDays} />
 
       {rows.length === 0 ? (
         <EmptyState title={t('emptyTitle')} description={t('emptyDesc')} />
