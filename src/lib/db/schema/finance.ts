@@ -12,8 +12,10 @@ export const charges = sqliteTable('charges', {
   description: text('description'),
   amount:      money('amount').notNull(),
   dueDate:     dateStr('due_date'),
-  kind:        text('kind'),  // 'rent' for auto-generated monthly rent; null for manual charges
+  kind:        text('kind'),  // 'rent' for auto-generated monthly rent, 'late_fee' for late-payment interest; null for manual charges
   commonChargeId: text('common_charge_id').references((): AnySQLiteColumn => commonCharges.id, { onDelete: 'set null' }),
+  lateFeeSourceChargeId: text('late_fee_source_charge_id').references((): AnySQLiteColumn => charges.id, { onDelete: 'cascade' }),
+  lateFeeSeq:  integer('late_fee_seq'),
   createdAt:   ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt:   ts('updated_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
@@ -22,6 +24,7 @@ export const charges = sqliteTable('charges', {
   index('idx_charges_tenant_period').on(t.tenantId, t.period),
   index('idx_charges_common_charge').on(t.commonChargeId),
   uniqueIndex('uq_charges_rent_contract_period').on(t.contractId, t.period).where(sql`kind = 'rent'`),
+  uniqueIndex('uq_charges_late_fee_source_seq').on(t.lateFeeSourceChargeId, t.lateFeeSeq),
   check('charges_amount_check', sql`CAST(amount AS REAL) > 0`),
 ]);
 

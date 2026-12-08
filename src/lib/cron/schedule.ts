@@ -15,7 +15,8 @@ export type CronJob =
   | 'task-reminders'
   | 'qa-export'
   | 'lead-alerts'
-  | 'voice-reactivation';
+  | 'voice-reactivation'
+  | 'maintenance-orders';
 
 export const EVERY_MINUTE = '* * * * *';
 export const HOURLY = '0 * * * *';
@@ -33,6 +34,7 @@ export const CRON_JOB_PATHS: Readonly<Record<CronJob, string>> = {
   'qa-export': '/api/cron/qa-export',
   'lead-alerts': '/api/cron/lead-alerts',
   'voice-reactivation': '/api/cron/voice-reactivation',
+  'maintenance-orders': '/api/cron/maintenance-orders',
 };
 
 const MONDAY = 1;
@@ -63,6 +65,7 @@ export function jobsDue(cron: string, at: Date): CronJob[] {
     if (hour === 7 && day === MONDAY) jobs.push('weekly-summary');
     if (hour === 8) jobs.push('reminders');
     if (hour === 9) jobs.push('task-reminders');
+    if (hour === 11) jobs.push('maintenance-orders');
     if (hour === 12 && day === MONDAY) jobs.push('qa-export');
     if (hour === 14) jobs.push('lead-alerts');
     if (hour === 15 && day !== SUNDAY) jobs.push('voice-reactivation');

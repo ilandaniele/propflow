@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { id, json, ts, money, dateStr, bool, createdAt, updatedAt } from './columns';
 import type { HandoverItem } from '@/lib/contracts/handover-types';
 import { contracts, organizations, profiles, properties, tenants, units, whatsappMessages } from './core';
+import { charges } from './finance';
 
 export const incidents = sqliteTable('incidents', {
   id:                 id(),
@@ -662,6 +663,10 @@ export const amenities = sqliteTable('amenities', {
   closeTime:   text('close_time').notNull(),
   slotMinutes: integer('slot_minutes').notNull().default(60),
   capacity:    integer('capacity'),
+  fee:         money('fee').notNull().default('0.00'),
+  deposit:     money('deposit').notNull().default('0.00'),
+  cancelHours: integer('cancel_hours').notNull().default(24),
+  monthlyLimit: integer('monthly_limit'),
   active:      bool('active').notNull().default(true),
   createdAt:   ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt:   ts('updated_at').notNull().$defaultFn(() => new Date()),
@@ -678,6 +683,8 @@ export const amenityBookings = sqliteTable('amenity_bookings', {
   orgId:     text('org_id').notNull().references(() => organizations.id, { onDelete: 'cascade' }),
   amenityId: text('amenity_id').notNull().references(() => amenities.id, { onDelete: 'cascade' }),
   tenantId:  text('tenant_id').references(() => tenants.id, { onDelete: 'set null' }),
+  unitId:    text('unit_id').references(() => units.id, { onDelete: 'set null' }),
+  chargeId:  text('charge_id').references(() => charges.id, { onDelete: 'set null' }),
   bookedOn:  dateStr('booked_on').notNull(),
   startTime: text('start_time').notNull(),
   endTime:   text('end_time').notNull(),
@@ -691,6 +698,7 @@ export const amenityBookings = sqliteTable('amenity_bookings', {
   uniqueIndex('amenity_bookings_slot_uniq').on(t.amenityId, t.bookedOn, t.startTime).where(sql`status = 'confirmed'`),
   index('idx_amenity_bookings_org_date').on(t.orgId, t.bookedOn),
   index('idx_amenity_bookings_tenant').on(t.tenantId),
+  index('idx_amenity_bookings_unit_date').on(t.unitId, t.bookedOn),
   check('amenity_bookings_status_check', sql`status IN ('confirmed','cancelled')`),
   check('amenity_bookings_guest_count_check', sql`guest_count IS NULL OR guest_count BETWEEN 1 AND 500`),
 ]);

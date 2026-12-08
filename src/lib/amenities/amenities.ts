@@ -1,9 +1,13 @@
-import { and, asc, eq, gte } from 'drizzle-orm';
+import { and, asc, eq, gte, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { isUniqueViolation } from '@/lib/db/errors';
-import { amenities, amenityBookings, contracts, properties, tenants, units } from '@/lib/db/schema';
-import type { AmenityInput, BookAmenityInput } from '@/lib/schemas/amenity';
+import { isConstraintError, isUniqueViolation } from '@/lib/db/errors';
+import { amenities, amenityBookings, charges, contracts, properties, tenants, units } from '@/lib/db/schema';
+import { currentMonth } from '@/lib/finance/month';
+import { findClosedPeriod } from '@/lib/period-close/queries';
+import type { AmenityInput, AmenityRulesInput, BookAmenityInput } from '@/lib/schemas/amenity';
+import { bookingChargeAmount, bookingRuleViolation, canRevertCharge } from './booking-rules';
 import { daySlots, findSlot } from './slot-math';
+import { unitStanding } from './unit-standing';
 
 export type CreateAmenityResult = { status: 'not_found' } | { status: 'duplicate' } | { status: 'done'; amenityId: string };
 export type BookAmenityResult =
@@ -13,9 +17,28 @@ export type BookAmenityResult =
   | { status: 'past' }
   | { status: 'over_capacity'; capacity: number }
   | { status: 'taken' }
+  | { status: 'delinquent' }
+  | { status: 'monthly_limit' }
+  | { status: 'period_closed'; period: string }
   | { status: 'done'; bookingId: string };
+export type CancelBookingResult =
+  | { status: 'not_found' }
+  | { status: 'invoiced' }
+  | { status: 'period_closed'; period: string }
+  | { status: 'done'; chargeReverted: boolean };
 
-export type TenantScope = { tenantId: string; propertyId: string };
+export type TenantScope = { tenantId: string; propertyId: string; contractId: string; unitId: string };
+
+const toMoney = (value: number) => value.toFixed(2);
+
+function bookingRuleColumns(input: AmenityRulesInput | AmenityInput) {
+  return {
+    fee: toMoney(input.fee),
+    deposit: toMoney(input.deposit),
+    cancelHours: input.cancel_hours,
+    monthlyLimit: input.monthly_limit ?? null,
+  };
+}
 
 export async function createAmenity(orgId: string, input: AmenityInput): Promise<CreateAmenityResult> {
   const [property] = await db
@@ -35,6 +58,7 @@ export async function createAmenity(orgId: string, input: AmenityInput): Promise
       closeTime: input.close_time,
       slotMinutes: input.slot_minutes,
       capacity: input.capacity ?? null,
+      ...bookingRuleColumns(input),
       createdAt: now,
       updatedAt: now,
     }).returning({ id: amenities.id });
@@ -54,6 +78,22 @@ export async function setAmenityActive(orgId: string, amenityId: string, active:
   return rows.length > 0;
 }
 
+export async function updateAmenityRules(orgId: string, input: AmenityRulesInput): Promise<boolean> {
+  const rows = await db
+    .update(amenities)
+    .set({ ...bookingRuleColumns(input), updatedAt: new Date() })
+    .where(and(eq(amenities.id, input.id), eq(amenities.orgId, orgId)))
+    .returning({ id: amenities.id });
+  return rows.length > 0;
+}
+
+const pricingColumns = {
+  fee: amenities.fee,
+  deposit: amenities.deposit,
+  cancelHours: amenities.cancelHours,
+  monthlyLimit: amenities.monthlyLimit,
+};
+
 export function listAmenities(orgId: string, propertyId?: string) {
   const scope = propertyId
     ? and(eq(amenities.orgId, orgId), eq(amenities.propertyId, propertyId), eq(amenities.active, true))
@@ -67,6 +107,7 @@ export function listAmenities(orgId: string, propertyId?: string) {
       closeTime: amenities.closeTime,
       slotMinutes: amenities.slotMinutes,
       capacity: amenities.capacity,
+      ...pricingColumns,
       active: amenities.active,
     })
     .from(amenities)
@@ -119,24 +160,23 @@ export function upcomingTenantBookings(orgId: string, tenantId: string, today: s
     .limit(50);
 }
 
-export async function tenantScope(orgId: string, profileId: string): Promise<TenantScope | null> {
+async function activeContractScope(orgId: string, match: SQL | undefined): Promise<TenantScope | null> {
   const [row] = await db
-    .select({ tenantId: tenants.id, propertyId: units.propertyId })
+    .select({ tenantId: tenants.id, propertyId: units.propertyId, contractId: contracts.id, unitId: units.id })
     .from(tenants)
     .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.status, 'active')))
     .innerJoin(units, eq(units.id, contracts.unitId))
-    .where(and(eq(tenants.profileId, profileId), eq(tenants.orgId, orgId)))
+    .where(and(eq(tenants.orgId, orgId), match))
     .limit(1);
   return row ?? null;
 }
 
-async function tenantInOrg(orgId: string, tenantId: string): Promise<boolean> {
-  const [row] = await db
-    .select({ id: tenants.id })
-    .from(tenants)
-    .where(and(eq(tenants.id, tenantId), eq(tenants.orgId, orgId)))
-    .limit(1);
-  return Boolean(row);
+export function tenantScope(orgId: string, profileId: string): Promise<TenantScope | null> {
+  return activeContractScope(orgId, eq(tenants.profileId, profileId));
+}
+
+function tenantScopeInProperty(orgId: string, tenantId: string, propertyId: string): Promise<TenantScope | null> {
+  return activeContractScope(orgId, and(eq(tenants.id, tenantId), eq(units.propertyId, propertyId)));
 }
 
 export async function bookAmenity(
@@ -144,14 +184,25 @@ export async function bookAmenity(
   createdBy: string,
   input: BookAmenityInput,
   today: string,
-  scope?: TenantScope,
+  callerScope?: TenantScope,
 ): Promise<BookAmenityResult> {
   const [amenity] = await db
-    .select({ propertyId: amenities.propertyId, active: amenities.active, openTime: amenities.openTime, closeTime: amenities.closeTime, slotMinutes: amenities.slotMinutes, capacity: amenities.capacity })
+    .select({
+      name: amenities.name,
+      propertyId: amenities.propertyId,
+      active: amenities.active,
+      openTime: amenities.openTime,
+      closeTime: amenities.closeTime,
+      slotMinutes: amenities.slotMinutes,
+      capacity: amenities.capacity,
+      fee: amenities.fee,
+      deposit: amenities.deposit,
+      monthlyLimit: amenities.monthlyLimit,
+    })
     .from(amenities)
     .where(and(eq(amenities.id, input.amenity_id), eq(amenities.orgId, orgId)))
     .limit(1);
-  if (!amenity || (scope && amenity.propertyId !== scope.propertyId)) return { status: 'not_found' };
+  if (!amenity || (callerScope && amenity.propertyId !== callerScope.propertyId)) return { status: 'not_found' };
   if (!amenity.active) return { status: 'inactive' };
   if (amenity.capacity !== null && input.guest_count !== undefined && input.guest_count > amenity.capacity) {
     return { status: 'over_capacity', capacity: amenity.capacity };
@@ -161,24 +212,59 @@ export async function bookAmenity(
   if (!slot) return { status: 'invalid_slot' };
   if (input.booked_on < today) return { status: 'past' };
 
-  const tenantId = scope ? scope.tenantId : input.tenant_id ?? null;
-  if (!scope && tenantId && !(await tenantInOrg(orgId, tenantId))) return { status: 'not_found' };
+  const scope = callerScope
+    ?? (input.tenant_id ? await tenantScopeInProperty(orgId, input.tenant_id, amenity.propertyId) : null);
+  if (input.tenant_id && !scope) return { status: 'not_found' };
+
+  if (scope) {
+    const standing = await unitStanding(orgId, scope, input.booked_on, today);
+    const violation = bookingRuleViolation({ monthlyLimit: amenity.monthlyLimit, ...standing });
+    if (violation) return { status: violation };
+  }
 
   const now = new Date();
+  const amount = scope ? bookingChargeAmount(amenity.fee, amenity.deposit) : null;
+  const chargePeriod = `${currentMonth(now)}-01`;
+  if (amount) {
+    const closed = await findClosedPeriod(orgId, [chargePeriod]);
+    if (closed) return { status: 'period_closed', period: closed };
+  }
+
+  const chargeId = amount ? crypto.randomUUID() : null;
+  const insertBooking = db.insert(amenityBookings).values({
+    orgId,
+    amenityId: input.amenity_id,
+    tenantId: scope?.tenantId ?? null,
+    unitId: scope?.unitId ?? null,
+    chargeId,
+    bookedOn: input.booked_on,
+    startTime: slot.start,
+    endTime: slot.end,
+    guestCount: input.guest_count ?? null,
+    comment: input.comment ?? null,
+    createdBy,
+    createdAt: now,
+    updatedAt: now,
+  }).returning({ id: amenityBookings.id });
+
   try {
-    const [row] = await db.insert(amenityBookings).values({
+    if (!scope || !amount || !chargeId) {
+      const [row] = await insertBooking;
+      return { status: 'done', bookingId: row.id };
+    }
+    const insertCharge = db.insert(charges).values({
+      id: chargeId,
       orgId,
-      amenityId: input.amenity_id,
-      tenantId,
-      bookedOn: input.booked_on,
-      startTime: slot.start,
-      endTime: slot.end,
-      guestCount: input.guest_count ?? null,
-      comment: input.comment ?? null,
-      createdBy,
+      contractId: scope.contractId,
+      tenantId: scope.tenantId,
+      period: chargePeriod,
+      description: `Reserva ${amenity.name} ${input.booked_on} ${slot.start}`,
+      amount,
+      dueDate: input.booked_on,
       createdAt: now,
       updatedAt: now,
-    }).returning({ id: amenityBookings.id });
+    });
+    const [, [row]] = await db.batch([insertCharge, insertBooking]);
     return { status: 'done', bookingId: row.id };
   } catch (error) {
     if (isUniqueViolation(error)) return { status: 'taken' };
@@ -186,19 +272,57 @@ export async function bookAmenity(
   }
 }
 
-export async function cancelAmenityBooking(orgId: string, bookingId: string, tenantId?: string): Promise<boolean> {
-  const ownership = tenantId ? eq(amenityBookings.tenantId, tenantId) : undefined;
-  const rows = await db
-    .update(amenityBookings)
-    .set({ status: 'cancelled', updatedAt: new Date() })
+export async function cancelAmenityBooking(
+  orgId: string,
+  bookingId: string,
+  tenantId: string | undefined,
+  now: Date,
+): Promise<CancelBookingResult> {
+  const [booking] = await db
+    .select({
+      bookedOn: amenityBookings.bookedOn,
+      startTime: amenityBookings.startTime,
+      cancelHours: amenities.cancelHours,
+      chargeId: charges.id,
+      chargePeriod: charges.period,
+    })
+    .from(amenityBookings)
+    .innerJoin(amenities, eq(amenities.id, amenityBookings.amenityId))
+    .leftJoin(charges, and(eq(charges.id, amenityBookings.chargeId), eq(charges.orgId, orgId)))
     .where(and(
       eq(amenityBookings.id, bookingId),
       eq(amenityBookings.orgId, orgId),
       eq(amenityBookings.status, 'confirmed'),
-      ownership,
+      tenantId ? eq(amenityBookings.tenantId, tenantId) : undefined,
     ))
+    .limit(1);
+  if (!booking) return { status: 'not_found' };
+
+  const cancelBooking = db
+    .update(amenityBookings)
+    .set({ status: 'cancelled', updatedAt: now })
+    .where(and(eq(amenityBookings.id, bookingId), eq(amenityBookings.orgId, orgId), eq(amenityBookings.status, 'confirmed')))
     .returning({ id: amenityBookings.id });
-  return rows.length > 0;
+
+  const revert = booking.chargeId !== null && canRevertCharge(booking.bookedOn, booking.startTime, booking.cancelHours, now);
+  if (!revert || !booking.chargeId) {
+    const rows = await cancelBooking;
+    return rows.length > 0 ? { status: 'done', chargeReverted: false } : { status: 'not_found' };
+  }
+
+  const closed = await findClosedPeriod(orgId, [booking.chargePeriod]);
+  if (closed) return { status: 'period_closed', period: closed };
+
+  try {
+    const [rows] = await db.batch([
+      cancelBooking,
+      db.delete(charges).where(and(eq(charges.id, booking.chargeId), eq(charges.orgId, orgId))),
+    ]);
+    return rows.length > 0 ? { status: 'done', chargeReverted: true } : { status: 'not_found' };
+  } catch (error) {
+    if (isConstraintError(error, 'FOREIGN KEY constraint failed')) return { status: 'invoiced' };
+    throw error;
+  }
 }
 
 export function orgPropertyOptions(orgId: string) {
@@ -232,6 +356,7 @@ export async function getAmenity(orgId: string, amenityId: string) {
       closeTime: amenities.closeTime,
       slotMinutes: amenities.slotMinutes,
       capacity: amenities.capacity,
+      ...pricingColumns,
       active: amenities.active,
     })
     .from(amenities)

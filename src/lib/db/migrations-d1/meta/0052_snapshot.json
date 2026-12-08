@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "945b0c84-e0a9-4db2-8a77-68b6ff0a8ed9",
+  "id": "e34439e1-f303-4dfa-a7db-5384c8af0ab3",
   "prevId": "6c206043-7c58-4ef8-b06c-eb3b1dc86295",
   "tables": {
     "accounts": {
@@ -21319,22 +21319,6 @@
           "autoincrement": false,
           "default": 0
         },
-        "show_in_list": {
-          "name": "show_in_list",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "archived": {
-          "name": "archived",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "integer",
@@ -21489,6 +21473,107 @@
           "tableTo": "custom_field_definitions",
           "columnsFrom": [
             "definition_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "maintenance_orders": {
+      "name": "maintenance_orders",
+      "columns": {
+        "incident_id": {
+          "name": "incident_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "task_id": {
+          "name": "task_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "due_on": {
+          "name": "due_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "maintenance_orders_task_due_uniq": {
+          "name": "maintenance_orders_task_due_uniq",
+          "columns": [
+            "task_id",
+            "due_on"
+          ],
+          "isUnique": true
+        },
+        "idx_maintenance_orders_org": {
+          "name": "idx_maintenance_orders_org",
+          "columns": [
+            "org_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "maintenance_orders_incident_id_incidents_id_fk": {
+          "name": "maintenance_orders_incident_id_incidents_id_fk",
+          "tableFrom": "maintenance_orders",
+          "tableTo": "incidents",
+          "columnsFrom": [
+            "incident_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "maintenance_orders_org_id_organizations_id_fk": {
+          "name": "maintenance_orders_org_id_organizations_id_fk",
+          "tableFrom": "maintenance_orders",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "maintenance_orders_task_id_asset_tasks_id_fk": {
+          "name": "maintenance_orders_task_id_asset_tasks_id_fk",
+          "tableFrom": "maintenance_orders",
+          "tableTo": "asset_tasks",
+          "columnsFrom": [
+            "task_id"
           ],
           "columnsTo": [
             "id"

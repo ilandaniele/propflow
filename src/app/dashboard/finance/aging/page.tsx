@@ -3,6 +3,9 @@ import { getTranslations } from 'next-intl/server';
 import { requireAdmin } from '@/lib/auth/guards';
 import { AGING_BUCKETS } from '@/lib/finance/aging';
 import { loadAging } from '@/lib/finance/load-aging';
+import { getLateFeeSettings } from '@/lib/finance/late-fee-settings';
+import { limaToday } from '@/lib/document-expirations/status';
+import { LateFeeSettingsForm } from '@/components/late-fees/LateFeeSettingsForm';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 
@@ -18,9 +21,9 @@ export default async function AgingPage() {
     '61_90': t('aging.bucket.61_90'),
     '90_plus': t('aging.bucket.90_plus'),
   };
-  const rows = await loadAging(ctx.orgId, new Date().toISOString().slice(0, 10));
+  const [rows, lateFeeSettings] = await Promise.all([loadAging(ctx.orgId, limaToday()), getLateFeeSettings(ctx.orgId)]);
   const totals = AGING_BUCKETS.map((bucket) => rows.reduce((sum, row) => sum + row.buckets[bucket], 0));
-  const grandTotal = rows.reduce((sum, row) => sum + row.total, 0);
+  const sumOf = (field: 'capital' | 'interest' | 'total') => rows.reduce((sum, row) => sum + row[field], 0);
 
   return (
     <div className="p-6 space-y-6">
@@ -47,6 +50,8 @@ export default async function AgingPage() {
                   {AGING_BUCKETS.map((bucket) => (
                     <th key={bucket} className="text-right py-2 font-medium text-slate-600">{bucketLabels[bucket]}</th>
                   ))}
+                  <th className="text-right py-2 font-medium text-slate-600">{t('aging.capital')}</th>
+                  <th className="text-right py-2 font-medium text-slate-600">{t('aging.interest')}</th>
                   <th className="text-right py-2 font-medium text-slate-600">{t('aging.total')}</th>
                 </tr>
               </thead>
@@ -59,6 +64,8 @@ export default async function AgingPage() {
                     {AGING_BUCKETS.map((bucket) => (
                       <td key={bucket} className="py-2 text-right tabular-nums text-slate-700">{money(row.buckets[bucket])}</td>
                     ))}
+                    <td className="py-2 text-right tabular-nums text-slate-700">{money(row.capital)}</td>
+                    <td className="py-2 text-right tabular-nums text-slate-700">{money(row.interest)}</td>
                     <td className="py-2 text-right tabular-nums font-medium text-red-600">{money(row.total)}</td>
                   </tr>
                 ))}
@@ -69,13 +76,17 @@ export default async function AgingPage() {
                   {totals.map((value, index) => (
                     <td key={AGING_BUCKETS[index]} className="py-2 text-right tabular-nums text-slate-900">{money(value)}</td>
                   ))}
-                  <td className="py-2 text-right tabular-nums text-red-600">{money(grandTotal)}</td>
+                  <td className="py-2 text-right tabular-nums text-slate-900">{money(sumOf('capital'))}</td>
+                  <td className="py-2 text-right tabular-nums text-slate-900">{money(sumOf('interest'))}</td>
+                  <td className="py-2 text-right tabular-nums text-red-600">{money(sumOf('total'))}</td>
                 </tr>
               </tfoot>
             </table>
           </div>
         )}
       </Card>
+
+      <LateFeeSettingsForm settings={lateFeeSettings} />
     </div>
   );
 }

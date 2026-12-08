@@ -125,6 +125,7 @@
     "rentalTax": "Rental income tax",
     "suppliers": "Suppliers",
     "profitability": "Profitability",
+    "chargeBreakdown": "Charge breakdown",
     "ownerSettlements": "Settlements",
     "occupancyHistory": "Occupancy history",
     "adminNotifications": "Notifications",
@@ -150,7 +151,8 @@
     "payables": "Accounts payable",
     "averageRent": "Average rent",
     "managerPerformance": "Manager performance",
-    "customFields": "Custom fields"
+    "customFields": "Custom fields",
+    "maintenance": "Maintenance"
   },
   "tenants": {
     "title": "Tenants",
@@ -1076,7 +1078,8 @@
       "colActions": "Actions",
       "floor": "Floor",
       "view": "View"
-    }
+    },
+    "maintenanceTab": "Maintenance"
   },
   "landing": {
     "nav": {
@@ -1300,7 +1303,20 @@
     "mcpConfigHint": "Example config for clients that accept headers (Claude Code, Cursor, VS Code). Replace the key with yours."
   },
   "adminImport": {
-    "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
     "accountMapping": {
       "addTitle": "Add account mapping",
       "addSubtitle": "Link an external account code to an internal category.",
@@ -1377,6 +1393,8 @@
       "cardTitle": "Amount owed by days late",
       "tenant": "Tenant",
       "total": "Total",
+      "capital": "Principal",
+      "interest": "Interest",
       "emptyTitle": "No overdue debt",
       "emptyDesc": "Every overdue charge is covered by approved payments.",
       "bucket": {
@@ -2118,7 +2136,11 @@
       "slotMinutes": "Slot length (min)",
       "capacity": "Capacity (people, optional)",
       "submit": "Create",
-      "saved": "Common area created"
+      "saved": "Common area created",
+      "fee": "Fee (S/)",
+      "deposit": "Deposit (S/)",
+      "cancelHours": "Free cancellation up to (hours before)",
+      "monthlyLimit": "Max bookings per unit per month (optional)"
     },
     "portal": {
       "title": "Bookings",
@@ -2130,6 +2152,18 @@
       "noContractDesc": "You need an active contract to book common areas.",
       "noAmenitiesTitle": "No bookable areas",
       "noAmenitiesDesc": "Your building has no common areas to book yet."
+    },
+    "rules": {
+      "open": "Fee and rules",
+      "submit": "Save",
+      "saved": "Rules saved"
+    },
+    "pricing": {
+      "free": "Free",
+      "fee": "Fee {amount}",
+      "deposit": "Deposit {amount}",
+      "cancelUntil": "Refundable cancellation up to {hours} h before",
+      "monthlyLimit": "{count, plural, one {Max # booking} other {Max # bookings}} per unit per month"
     }
   },
   "assets": {
@@ -2354,6 +2388,38 @@
     "emptyTitle": "No activity",
     "emptyDesc": "No approved payments or expenses this year.",
     "expensesNote": "Expenses are recorded in soles (PEN). Dollar income is shown separately, without conversion."
+  },
+  "chargeBreakdown": {
+    "title": "Monthly charge breakdown",
+    "subtitle": "Charges issued by concept and month: rent, common expenses, utilities and additional charges.",
+    "exportCsv": "Export to Excel (CSV)",
+    "yearNav": "Change year",
+    "property": "Property",
+    "allProperties": "All properties",
+    "unit": "Unit",
+    "allUnits": "All units",
+    "apply": "Filter",
+    "concept": "Concept",
+    "rent": "Rent",
+    "noConcept": "No concept",
+    "total": "Total",
+    "emptyTitle": "No charges",
+    "emptyDesc": "No charges were issued for this filter in the year.",
+    "note": "Months follow the charge period (Lima calendar). Utilities show up once they are split across units.",
+    "months": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    }
   },
   "ownerSettlements": {
     "title": "Owner settlements",
@@ -3336,6 +3402,36 @@
     "linkAvailability": "Go to advisor availability",
     "linkInbox": "Go to agent inbox"
   },
+  "lateFees": {
+    "settings": {
+      "title": "Late fees",
+      "help": "After the grace days, a separate daily charge adds monthly interest on overdue debt or a fixed surcharge per charge.",
+      "status": "Status",
+      "enabled": "On",
+      "disabled": "Off",
+      "mode": "Type",
+      "modeRate": "Monthly rate",
+      "modeFixed": "Fixed surcharge",
+      "monthlyRate": "Monthly rate (%)",
+      "fixedAmount": "Surcharge amount (S/)",
+      "graceDays": "Grace days",
+      "capPercent": "Cap (% of the charge)",
+      "capHint": "Optional. Maximum total late fees per charge.",
+      "save": "Save",
+      "saved": "Settings saved"
+    },
+    "waive": {
+      "trigger": "Waive",
+      "title": "Waive late fee",
+      "reason": "Reason",
+      "confirm": "Waive",
+      "done": "Late fee waived"
+    },
+    "waivers": {
+      "title": "Waived late fees",
+      "by": "Waived by {name} on {date}"
+    }
+  },
   "rentSchedule": {
     "title": "Generate monthly rent charges",
     "offHelp": "Off. When on, each month creates the rent charge for every active contract and tenants get the payment reminder.",
@@ -4305,6 +4401,72 @@
       "MISSING_COLUMNS": "Missing columns: {columns}. Use the template.",
       "RATE_LIMITED": "Too many attempts. Wait a minute.",
       "GENERIC": "The file could not be processed. Try again."
+    }
+  },
+  "maintenance": {
+    "title": "Maintenance",
+    "subtitle": "Corrective requests and preventive orders per unit or common area.",
+    "newRequest": "New request",
+    "back": "← Back to maintenance",
+    "viewAll": "View all",
+    "generate": "Generate preventive orders",
+    "generated": "{count, plural, =0 {No orders are due} one {Created # order} other {Created # orders}}",
+    "planLink": "Preventive plan",
+    "statsLink": "Statistics",
+    "emptyTitle": "No maintenance requests",
+    "emptyDesc": "Create a request or generate the orders from your preventive plan.",
+    "filters": {
+      "label": "Filters",
+      "all": "All statuses",
+      "allKinds": "All types"
+    },
+    "kinds": {
+      "preventive": "Preventive",
+      "corrective": "Corrective"
+    },
+    "status": {
+      "pending": "Open",
+      "in_progress": "In progress",
+      "solved": "Resolved"
+    },
+    "moves": {
+      "pending_in_progress": "Start",
+      "pending_solved": "Resolve",
+      "in_progress_pending": "Pause",
+      "in_progress_solved": "Resolve",
+      "solved_in_progress": "Reopen"
+    },
+    "col": {
+      "request": "Request",
+      "location": "Location",
+      "assignee": "Assignee",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "indicators": {
+      "open": "Open",
+      "inProgress": "In progress",
+      "preventiveOverdue": "Overdue preventive",
+      "resolvedLast30": "Resolved (30 days)"
+    },
+    "commonArea": "Common areas · {property}",
+    "dueOn": "Due {date}",
+    "withPhoto": "With photo",
+    "unassigned": "Unassigned",
+    "unitEmpty": "This unit has no maintenance history.",
+    "form": {
+      "title": "Title",
+      "description": "Description",
+      "location": "Location",
+      "locationPlaceholder": "Choose a unit or common area",
+      "commonAreas": "Common areas",
+      "category": "Category",
+      "priority": "Priority",
+      "assignee": "Assignee",
+      "unassigned": "Unassigned",
+      "photo": "Photo",
+      "photoHint": "PNG, JPG or WebP, up to 5 MB.",
+      "submit": "Create request"
     }
   }
 }

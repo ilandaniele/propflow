@@ -9,6 +9,9 @@ import { BookSlotForm } from '@/components/amenities/BookSlotForm';
 import { CancelBookingButton } from '@/components/amenities/CancelBookingButton';
 import { DayNav } from '@/components/amenities/DayNav';
 import { BookingSummary } from '@/components/amenities/BookingSummary';
+import { PricingSummary } from '@/components/amenities/PricingSummary';
+import { limaToday } from '@/lib/document-expirations/status';
+import { AmenityRulesForm } from './AmenityRulesForm';
 
 export const metadata: Metadata = { title: 'Common area schedule' };
 
@@ -22,7 +25,7 @@ export default async function AmenitySchedulePage({ params, searchParams }: {
   try { ctx = await requireAdmin(); } catch { redirect('/login'); }
   const t = await getTranslations('amenities');
   const [{ id }, { date: rawDate }] = await Promise.all([params, searchParams]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = limaToday();
   const date = rawDate && DATE_RE.test(rawDate) ? rawDate : today;
 
   const amenity = await getAmenity(ctx.orgId, id);
@@ -44,9 +47,12 @@ export default async function AmenitySchedulePage({ params, searchParams }: {
             {amenity.propertyName} · {amenity.openTime}–{amenity.closeTime}
             {amenity.capacity !== null && <> · {t('capacity', { count: amenity.capacity })}</>}
           </p>
+          <PricingSummary rules={amenity} />
         </div>
         <DayNav date={date} basePath={`/dashboard/amenities/${amenity.id}`} />
       </div>
+
+      <AmenityRulesForm amenityId={amenity.id} rules={amenity} />
 
       <ul className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100" aria-label={t('slotsFor', { date })}>
         {grid.map((slot) => (

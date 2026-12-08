@@ -125,6 +125,7 @@
     "rentalTax": "Renta 1ra categoría",
     "suppliers": "Proveedores",
     "profitability": "Rentabilidad",
+    "chargeBreakdown": "Desglose de cargos",
     "ownerSettlements": "Liquidaciones",
     "occupancyHistory": "Ocupación histórica",
     "adminNotifications": "Notificaciones",
@@ -150,7 +151,8 @@
     "payables": "Cuentas por pagar",
     "averageRent": "Renta media",
     "managerPerformance": "Rendimiento de gestores",
-    "customFields": "Campos personalizados"
+    "customFields": "Campos personalizados",
+    "maintenance": "Mantenimiento"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1076,7 +1078,8 @@
       "colActions": "Acciones",
       "floor": "Piso",
       "view": "Ver"
-    }
+    },
+    "maintenanceTab": "Mantenimiento"
   },
   "landing": {
     "nav": {
@@ -1300,7 +1303,20 @@
     "mcpConfigHint": "Ejemplo de configuración para clientes que aceptan encabezados (Claude Code, Cursor, VS Code). Reemplaza la clave por la tuya."
   },
   "adminImport": {
-    "months": ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
+    "months": [
+      "Enero",
+      "Febrero",
+      "Marzo",
+      "Abril",
+      "Mayo",
+      "Junio",
+      "Julio",
+      "Agosto",
+      "Septiembre",
+      "Octubre",
+      "Noviembre",
+      "Diciembre"
+    ],
     "accountMapping": {
       "addTitle": "Agregar mapeo de cuenta",
       "addSubtitle": "Vincula un codigo de cuenta externo con una categoria interna del plan de cuentas.",
@@ -1402,6 +1418,8 @@
       "cardTitle": "Monto adeudado por días de atraso",
       "tenant": "Inquilino",
       "total": "Total",
+      "capital": "Capital",
+      "interest": "Intereses",
       "emptyTitle": "Sin deuda vencida",
       "emptyDesc": "Todos los cargos vencidos están cubiertos por pagos aprobados.",
       "bucket": {
@@ -2118,7 +2136,11 @@
       "slotMinutes": "Duración de franja (min)",
       "capacity": "Aforo (personas, opcional)",
       "submit": "Crear",
-      "saved": "Área creada"
+      "saved": "Área creada",
+      "fee": "Tarifa (S/)",
+      "deposit": "Garantía (S/)",
+      "cancelHours": "Cancelación sin cargo hasta (horas antes)",
+      "monthlyLimit": "Máx. reservas por unidad al mes (opcional)"
     },
     "portal": {
       "title": "Reservas",
@@ -2130,6 +2152,18 @@
       "noContractDesc": "Necesitas un contrato activo para reservar áreas comunes.",
       "noAmenitiesTitle": "Sin áreas reservables",
       "noAmenitiesDesc": "Tu edificio todavía no tiene áreas comunes para reservar."
+    },
+    "rules": {
+      "open": "Tarifa y reglas",
+      "submit": "Guardar",
+      "saved": "Reglas guardadas"
+    },
+    "pricing": {
+      "free": "Sin costo",
+      "fee": "Tarifa {amount}",
+      "deposit": "Garantía {amount}",
+      "cancelUntil": "Cancelación con devolución hasta {hours} h antes",
+      "monthlyLimit": "{count, plural, one {Máx. # reserva} other {Máx. # reservas}} por unidad al mes"
     }
   },
   "assets": {
@@ -2354,6 +2388,38 @@
     "emptyTitle": "Sin movimientos",
     "emptyDesc": "No hay pagos aprobados ni gastos en este año.",
     "expensesNote": "Los gastos se registran en soles (PEN). Los ingresos en dólares se muestran aparte, sin convertir."
+  },
+  "chargeBreakdown": {
+    "title": "Desglose mensual de cargos",
+    "subtitle": "Cargos emitidos por concepto y mes: alquiler, gastos comunes, servicios y cargos adicionales.",
+    "exportCsv": "Exportar a Excel (CSV)",
+    "yearNav": "Cambiar año",
+    "property": "Propiedad",
+    "allProperties": "Todas las propiedades",
+    "unit": "Unidad",
+    "allUnits": "Todas las unidades",
+    "apply": "Filtrar",
+    "concept": "Concepto",
+    "rent": "Alquiler",
+    "noConcept": "Sin concepto",
+    "total": "Total",
+    "emptyTitle": "Sin cargos",
+    "emptyDesc": "No hay cargos emitidos para este filtro en el año.",
+    "note": "Los meses siguen el período del cargo (calendario de Lima). Los servicios aparecen al repartirlos entre unidades.",
+    "months": {
+      "jan": "Ene",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Abr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Ago",
+      "sep": "Set",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dic"
+    }
   },
   "ownerSettlements": {
     "title": "Liquidación a propietarios",
@@ -3336,6 +3402,36 @@
     "linkAvailability": "Ir a Disponibilidad de asesores",
     "linkInbox": "Ir a Bandeja del agente"
   },
+  "lateFees": {
+    "settings": {
+      "title": "Intereses por mora",
+      "help": "Pasados los días de gracia, cada día se cobra como cargo aparte un interés mensual sobre la deuda vencida o un recargo fijo por cargo.",
+      "status": "Estado",
+      "enabled": "Activado",
+      "disabled": "Desactivado",
+      "mode": "Tipo",
+      "modeRate": "Tasa mensual",
+      "modeFixed": "Recargo fijo",
+      "monthlyRate": "Tasa mensual (%)",
+      "fixedAmount": "Monto del recargo (S/)",
+      "graceDays": "Días de gracia",
+      "capPercent": "Tope (% del cargo)",
+      "capHint": "Opcional. Máximo acumulado de intereses por cargo.",
+      "save": "Guardar",
+      "saved": "Configuración guardada"
+    },
+    "waive": {
+      "trigger": "Condonar",
+      "title": "Condonar interés por mora",
+      "reason": "Motivo",
+      "confirm": "Condonar",
+      "done": "Interés condonado"
+    },
+    "waivers": {
+      "title": "Intereses condonados",
+      "by": "Condonado por {name} el {date}"
+    }
+  },
   "rentSchedule": {
     "title": "Generar cargos de alquiler mensuales",
     "offHelp": "Apagado. Al activarlo, cada mes se crea el cargo de alquiler de cada contrato activo y los inquilinos reciben el recordatorio de pago.",
@@ -4305,6 +4401,72 @@
       "MISSING_COLUMNS": "Faltan columnas: {columns}. Usá la plantilla.",
       "RATE_LIMITED": "Demasiados intentos. Esperá un minuto.",
       "GENERIC": "No se pudo procesar el archivo. Intentá de nuevo."
+    }
+  },
+  "maintenance": {
+    "title": "Mantenimiento",
+    "subtitle": "Solicitudes correctivas y órdenes preventivas por unidad o área común.",
+    "newRequest": "Nueva solicitud",
+    "back": "← Volver a mantenimiento",
+    "viewAll": "Ver todo",
+    "generate": "Generar órdenes preventivas",
+    "generated": "{count, plural, =0 {No hay órdenes vencidas} one {Se creó # orden} other {Se crearon # órdenes}}",
+    "planLink": "Plan preventivo",
+    "statsLink": "Estadísticas",
+    "emptyTitle": "Sin solicitudes de mantenimiento",
+    "emptyDesc": "Crea una solicitud o genera las órdenes de tu plan preventivo.",
+    "filters": {
+      "label": "Filtros",
+      "all": "Todos los estados",
+      "allKinds": "Todos los tipos"
+    },
+    "kinds": {
+      "preventive": "Preventivo",
+      "corrective": "Correctivo"
+    },
+    "status": {
+      "pending": "Abierto",
+      "in_progress": "En curso",
+      "solved": "Resuelto"
+    },
+    "moves": {
+      "pending_in_progress": "Iniciar",
+      "pending_solved": "Resolver",
+      "in_progress_pending": "Pausar",
+      "in_progress_solved": "Resolver",
+      "solved_in_progress": "Reabrir"
+    },
+    "col": {
+      "request": "Solicitud",
+      "location": "Ubicación",
+      "assignee": "Responsable",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "indicators": {
+      "open": "Abiertas",
+      "inProgress": "En curso",
+      "preventiveOverdue": "Preventivas vencidas",
+      "resolvedLast30": "Resueltas (30 días)"
+    },
+    "commonArea": "Áreas comunes · {property}",
+    "dueOn": "Vence {date}",
+    "withPhoto": "Con foto",
+    "unassigned": "Sin asignar",
+    "unitEmpty": "Esta unidad no tiene historial de mantenimiento.",
+    "form": {
+      "title": "Título",
+      "description": "Descripción",
+      "location": "Ubicación",
+      "locationPlaceholder": "Elige una unidad o área común",
+      "commonAreas": "Áreas comunes",
+      "category": "Categoría",
+      "priority": "Prioridad",
+      "assignee": "Responsable",
+      "unassigned": "Sin asignar",
+      "photo": "Foto",
+      "photoHint": "PNG, JPG o WebP, máximo 5 MB.",
+      "submit": "Crear solicitud"
     }
   }
 }

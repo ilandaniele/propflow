@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 
 export function CancelBookingButton({ bookingId }: { bookingId: string }) {
   const t = useTranslations('amenities');
-  const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(cancelAmenityBooking, null);
+  const [state, formAction, pending] = useActionState<ActionResult<{ chargeReverted: boolean }> | null, FormData>(cancelAmenityBooking, null);
 
   return (
     <form action={formAction} className="inline-flex items-center gap-2">
