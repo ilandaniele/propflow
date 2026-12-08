@@ -9,6 +9,8 @@ import { BookSlotForm } from '@/components/amenities/BookSlotForm';
 import { CancelBookingButton } from '@/components/amenities/CancelBookingButton';
 import { DayNav } from '@/components/amenities/DayNav';
 import { BookingSummary } from '@/components/amenities/BookingSummary';
+import { PricingSummary } from '@/components/amenities/PricingSummary';
+import { limaToday } from '@/lib/document-expirations/status';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { formatDate } from '@/lib/format-date';
@@ -22,7 +24,7 @@ export default async function PortalAmenitiesPage({ searchParams }: { searchPara
   try { ctx = await requireTenant(); } catch { redirect('/login'); }
   const t = await getTranslations('amenities');
   const query = await searchParams;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = limaToday();
   const date = query.date && DATE_RE.test(query.date) && query.date >= today ? query.date : today;
 
   const scope = await tenantScope(ctx.orgId, ctx.userId);
@@ -80,6 +82,7 @@ export default async function PortalAmenitiesPage({ searchParams }: { searchPara
             </nav>
             <DayNav date={date} basePath="/portal/amenities" query={{ amenity: selected.id }} />
           </div>
+          <PricingSummary rules={selected} />
           <ul className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100" aria-label={t('slotsFor', { date })}>
             {grid.map((slot) => (
               <li key={slot.start} className="flex items-center justify-between gap-3 px-4 py-3">

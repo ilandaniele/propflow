@@ -82,6 +82,7 @@ describe('sql-smoke harness (local D1)', () => {
       '0051_common_charges',
       '0052_maintenance_orders',
       '0053_late_fees',
+      '0054_amenity_booking_charges',
     ]);
   });
 
