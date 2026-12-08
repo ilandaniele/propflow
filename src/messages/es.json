@@ -153,7 +153,8 @@
     "managerPerformance": "Rendimiento de gestores",
     "customFields": "Campos personalizados",
     "maintenance": "Mantenimiento",
-    "concierge": "Conserjería"
+    "concierge": "Conserjería",
+    "auditLog": "Auditoría"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1829,9 +1830,6 @@
       "rentCollectedSub": "Aprobado en {month} · por unidad",
       "openIncidents": "Incidentes Abiertos",
       "openIncidentsSub": "Sin resolver",
-      "overdueTenants": "Inquilinos Vencidos",
-      "overdueTenantsSubSingle": "Saldo negativo + vencido",
-      "financialTitle": "KPIs Financieros (MTD)",
       "additionalChargesTitle": "Facturación adicional",
       "totalAdditionalCharges": "Cargos Adicionales",
       "totalAdditionalChargesSub": "Este año",
@@ -1841,6 +1839,13 @@
       "avgFeedbackSub": "Calificación de inquilinos",
       "trueNetProfit": "Ganancia Neta Real",
       "trueNetProfitSub": "Ingresos − gastos (mes actual)",
+      "delinquency": "Morosidad",
+      "delinquencySub": "{count} inquilinos vencidos · {amount}",
+      "pendingApproval": "Pagos por aprobar",
+      "pendingApprovalSub": "{amount} en revisión",
+      "overdueTenants": "Inquilinos Vencidos",
+      "overdueTenantsSubSingle": "Saldo negativo + vencido",
+      "financialTitle": "KPIs Financieros (MTD)",
       "pastDueBalance": "Saldo Vencido",
       "pastDueBalanceSub": "Total vencido de todos los inquilinos",
       "occupancyFinancial": "Ocupación",
@@ -1858,6 +1863,10 @@
       "statementsSub": "Revisar estados de cuenta mensuales",
       "feedback": "Feedback de Inquilinos",
       "feedbackSub": "Ver calificaciones de satisfacción"
+    },
+    "sections": {
+      "finance": "Finanzas",
+      "general": "General"
     }
   },
   "rentCollected": {
@@ -3631,7 +3640,7 @@
   },
   "team": {
     "title": "Equipo y permisos",
-    "description": "Limitá qué puede ver y editar cada administrador de tu organización.",
+    "description": "Invitá a tu equipo y limitá qué puede ver y editar cada persona.",
     "roleLabel": "Rol",
     "save": "Guardar",
     "saving": "Guardando…",
@@ -3640,7 +3649,7 @@
     "you": "Vos (administrador)",
     "onlyYou": "Por ahora sos el único administrador de la organización.",
     "roles": {
-      "admin": "Administrador",
+      "admin": "Dueño / Administrador",
       "finance": "Finanzas",
       "operations": "Operaciones",
       "viewer": "Solo lectura"
@@ -3650,7 +3659,23 @@
       "finance": "ve y edita solo Finanzas.",
       "operations": "ve y edita solo Incidencias.",
       "viewer": "ve Finanzas e Incidencias sin editar."
-    }
+    },
+    "deactivate": "Desactivar",
+    "reactivate": "Reactivar",
+    "deactivated": "Desactivado",
+    "lastOwner": "La organización necesita al menos un dueño activo.",
+    "inviteTitle": "Invitar al equipo",
+    "inviteDescription": "La persona recibe un enlace válido por 7 días para crear su cuenta con el rol elegido.",
+    "inviteEmail": "Correo electrónico",
+    "invite": "Invitar",
+    "inviting": "Invitando…",
+    "inviteSent": "Invitación enviada por correo. También podés compartir este enlace:",
+    "inviteCopyLink": "Invitación creada. Copiá y compartí este enlace:",
+    "inviteLink": "Enlace de invitación",
+    "alreadyMember": "Esa persona ya es parte del equipo.",
+    "pendingTitle": "Invitaciones pendientes",
+    "expires": "vence el {date}",
+    "revoke": "Revocar"
   },
   "ownerAssistantBot": {
     "help": "Asistente Propflow. Escribí:\n• GASTO 120 pintura (gasto)\n• PAGO 1500 Juan Pérez (pago aprobado)\n• Enviá la foto de un comprobante para registrarlo como gasto.\n• También podés mandar un audio con lo mismo.",
@@ -3875,7 +3900,52 @@
       "announcement_published": "Publicó un aviso",
       "expense_recorded": "Registró un gasto",
       "incident_resolved": "Resolvió una incidencia",
-      "cleaning_scheduled": "Programó una limpieza"
+      "cleaning_scheduled": "Programó una limpieza",
+      "payment_created": "Registró un pago",
+      "payment_approved": "Aprobó un pago",
+      "payment_rejected": "Rechazó un pago",
+      "payments_imported": "Importó pagos",
+      "charge_created": "Creó un cargo",
+      "late_fee_waived": "Condonó una mora",
+      "statements_generated": "Generó estados de cuenta",
+      "statement_sent": "Envió un estado de cuenta",
+      "statement_status_changed": "Cambió el estado de un estado de cuenta",
+      "late_fee_settings_updated": "Actualizó la configuración de moras",
+      "charge_concept_created": "Creó un concepto de cobro",
+      "charge_concept_updated": "Editó un concepto de cobro",
+      "staff_role_changed": "Cambió el rol de un miembro",
+      "api_key_created": "Creó una clave API",
+      "api_key_revoked": "Revocó una clave API",
+      "branding_updated": "Actualizó la marca"
+    },
+    "module": {
+      "payments": "Pagos",
+      "charges": "Cargos",
+      "statements": "Estados de cuenta",
+      "settings": "Configuración",
+      "community": "Comunidad",
+      "expenses": "Gastos",
+      "incidents": "Incidencias",
+      "operations": "Operaciones"
+    },
+    "audit": {
+      "title": "Registro de auditoría",
+      "subtitle": "Quién hizo cada cambio y cuándo. Este registro no se puede editar.",
+      "user": "Usuario",
+      "module": "Módulo",
+      "from": "Desde",
+      "to": "Hasta",
+      "all": "Todos",
+      "filter": "Filtrar",
+      "clear": "Limpiar",
+      "date": "Fecha",
+      "action": "Acción",
+      "detail": "Detalle",
+      "empty": "No hay eventos para estos filtros.",
+      "unknownUser": "Usuario eliminado",
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page}"
     }
   },
   "staff": {
@@ -4453,7 +4523,9 @@
       "open": "Abiertas",
       "inProgress": "En curso",
       "preventiveOverdue": "Preventivas vencidas",
-      "resolvedLast30": "Resueltas (30 días)"
+      "resolvedLast30": "Resueltas (30 días)",
+      "avgResolution": "Resolución promedio (30 días)",
+      "days": "{days} días"
     },
     "commonArea": "Áreas comunes · {property}",
     "dueOn": "Vence {date}",
@@ -4550,6 +4622,26 @@
     "portalCollectedEmpty": "Aún no retiraste encomiendas.",
     "receivedOn": "Recibida el {date}",
     "collectedOn": "Retirada el {date} por {name}"
+  },
+  "teamInvite": {
+    "title": "Te invitaron al equipo de {orgName}",
+    "roleHint": "Rol asignado: {role}",
+    "emailHint": "La invitación es para {maskedEmail}",
+    "invalidTitle": "Invitación no válida",
+    "invalidDesc": "Este enlace venció, ya se usó o fue revocado. Pedile a tu administrador uno nuevo.",
+    "goToLogin": "Ir a iniciar sesión",
+    "signedInNotice": "Ya iniciaste sesión con otra cuenta. Cerrá sesión para aceptar esta invitación con una cuenta nueva.",
+    "goToDashboard": "Ir al panel",
+    "continueGoogle": "Continuar con Google",
+    "googleHint": "Usá la cuenta de Google del correo invitado.",
+    "orCreatePassword": "o creá una contraseña",
+    "fieldName": "Nombre completo",
+    "fieldPassword": "Contraseña (mínimo 8 caracteres)",
+    "createAccount": "Crear cuenta y unirme",
+    "emailTaken": "Ya existe una cuenta con este correo. Pedile a tu administrador que invite otro correo.",
+    "rateLimited": "Demasiados intentos. Esperá unos segundos.",
+    "validation": "Revisá el nombre y la contraseña.",
+    "error": "No pudimos crear tu cuenta. Intentá de nuevo."
   },
   "funds": {
     "title": "Fondos de reserva y obras",

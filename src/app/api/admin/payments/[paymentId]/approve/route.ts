@@ -10,6 +10,7 @@ import { eq, and, ne } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { payments } from '@/lib/db/schema';
 import { requireAdmin } from '@/lib/auth/guards';
+import { recordActivity } from '@/lib/activity/record';
 import { scheduleReceiptNotice } from '@/lib/receipts/receipt-notice';
 
 export async function PATCH(
@@ -45,7 +46,10 @@ export async function PATCH(
     return NextResponse.json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to approve payment.' } }, { status: 500 });
   }
 
-  if (result.length > 0) await scheduleReceiptNotice(ctx.orgId, paymentId);
+  if (result.length > 0) {
+    await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payment_approved', resourceType: 'payment', resourceId: paymentId });
+    await scheduleReceiptNotice(ctx.orgId, paymentId);
+  }
 
   return NextResponse.json({ success: true });
 }

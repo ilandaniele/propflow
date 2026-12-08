@@ -10,6 +10,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 const { loadMaintenanceStats } = await import('@/lib/incidents/stats');
+const { maintenanceIndicators } = await import('@/lib/maintenance/queries');
 
 let smoke: { db: SmokeDb; close: () => Promise<void> };
 
@@ -64,5 +65,39 @@ describe('loadMaintenanceStats', () => {
   it('returns empty stats for an org without incidents', async () => {
     const org = await seedOrg(smoke.db);
     expect(await loadMaintenanceStats(org.id)).toMatchObject({ total: 0, avgResolutionDays: null, byProperty: [] });
+  });
+});
+
+describe('maintenanceIndicators', () => {
+  const NOW = after(40);
+
+  it('averages resolution days over orders solved in the last 30 days, scoped to the org', async () => {
+    const { db } = smoke;
+    const org = await seedOrg(db);
+    const other = await seedOrg(db, { name: 'Other' });
+    const base = { description: 'x', title: 'x', category: 'other' };
+    const createdAt = after(20);
+
+    await db.insert(schema.incidents).values([
+      { ...base, orgId: org.id, status: 'solved', createdAt, resolvedAt: after(21) },
+      { ...base, orgId: org.id, status: 'solved', createdAt, resolvedAt: after(24) },
+      { ...base, orgId: org.id, status: 'solved', createdAt: T0, resolvedAt: after(5) },
+      { ...base, orgId: org.id, status: 'pending', createdAt },
+      { ...base, orgId: org.id, status: 'in_progress', createdAt },
+      { ...base, orgId: other.id, status: 'solved', createdAt, resolvedAt: after(39) },
+    ]);
+
+    expect(await maintenanceIndicators(org.id, NOW)).toEqual({
+      open: 1,
+      inProgress: 1,
+      preventiveOverdue: 0,
+      resolvedLast30: 2,
+      avgResolutionDays: 2.5,
+    });
+  });
+
+  it('returns null average when nothing was resolved recently', async () => {
+    const org = await seedOrg(smoke.db);
+    expect((await maintenanceIndicators(org.id, NOW)).avgResolutionDays).toBeNull();
   });
 });

@@ -55,6 +55,8 @@ async function seedFinanceOrg(db: SmokeDb, scale: number) {
     { ...owed, amount: String(200 * scale), paidAt: '2026-12-02', status: 'approved' },
     { ...owed, amount: String(100 * scale), paidAt: '2026-11-06', status: 'pending' },
     { ...owed, amount: String(50 * scale), paidAt: '2026-10-20', status: 'approved' },
+    { ...owed, amount: String(25 * scale), paidAt: '2026-11-07', status: 'under_review' },
+    { ...owed, amount: String(7 * scale), paidAt: '2026-11-08', status: 'rejected' },
   ]);
   await db.insert(schema.expenses).values([
     { orgId: org.id, amount: String(120 * scale), description: 'Paint', incurredOn: '2026-11-03' },
@@ -92,10 +94,13 @@ describe('dashboard queries (real SQL)', () => {
       openIncidents: 1,
       overdueCount: 1,
       pastDue: 1000 - 550,
+      activeTenants: 1,
+      pendingApprovalCount: 2,
+      pendingApprovalAmount: 125,
       additionalChargesTotal: 40,
       pendingStatements: 2,
       avgFeedback: 3,
-      entityCounts: { tenants: 2, properties: 1, payments: 4, contracts: 1 },
+      entityCounts: { tenants: 2, properties: 1, payments: 6, contracts: 1 },
       contractTypes: [{ contractType: 'unknown', count: 1 }],
     });
     expect(await getOrgOverdueSummary(a.org.id)).toEqual({ overdueCount: 1, pastDue: 450 });

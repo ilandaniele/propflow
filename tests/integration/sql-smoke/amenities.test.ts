@@ -3,13 +3,14 @@ import { eq } from 'drizzle-orm';
 import * as schema from '@/lib/db/schema';
 import { createSmokeDb, seedOrg, seedProfile, seedProperty, type SmokeDb } from './setup';
 
-const auth = vi.hoisted(() => ({ ctx: { userId: '', orgId: '', role: 'admin' } }));
-vi.mock('@/lib/auth/guards', () => ({
+const auth = vi.hoisted(() => ({ ctx: { userId: '', orgId: '', role: 'admin' } as { userId: string; orgId: string; role: string; staffRole?: string } }));
+vi.mock('@/lib/auth/guards', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/guards')>()),
   requireAdmin: vi.fn(async () => {
     if (auth.ctx.role !== 'admin') throw new Error('FORBIDDEN');
-    return auth.ctx;
+    return { staffRole: null, ...auth.ctx };
   }),
-  requireUser: vi.fn(async () => auth.ctx),
+  requireUser: vi.fn(async () => ({ staffRole: null, ...auth.ctx })),
 }));
 vi.mock('@/lib/ratelimit', () => ({ mutationRateLimit: vi.fn(() => ({ success: true })) }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
@@ -170,6 +171,10 @@ describe('common-area bookings (real SQL)', () => {
     auth.ctx = { userId: strangerAdmin.id, orgId: strangerOrg.id, role: 'admin' };
     expect((await book(amenityId, '12:00')).error?.code).toBe('NOT_FOUND');
     expect((await cancelAmenityBooking(null, form({ id: booked.data!.bookingId }))).error?.code).toBe('NOT_FOUND');
+
+    auth.ctx = { ...adminCtx, staffRole: 'operations' };
+    expect((await book(amenityId, '12:00', { tenant_id: tenant.tenantId })).error?.code).toBe('FORBIDDEN');
+    expect((await cancelAmenityBooking(null, form({ id: booked.data!.bookingId }))).error?.code).toBe('FORBIDDEN');
 
     auth.ctx = adminCtx;
     expect((await cancelAmenityBooking(null, form({ id: booked.data!.bookingId }))).error).toBeUndefined();

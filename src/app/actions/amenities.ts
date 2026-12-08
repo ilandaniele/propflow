@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { requireAdmin, requireUser } from '@/lib/auth/guards';
+import { isTenantOrFullAdmin, requireAdmin, requireUser, type AuthContext } from '@/lib/auth/guards';
 import { Errors, err, ok, type ActionResult } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
@@ -98,7 +98,8 @@ export async function updateAmenityRules(
   return ok(undefined);
 }
 
-async function callerScope(ctx: { role: string; orgId: string; userId: string }): Promise<TenantScope | null | undefined> {
+async function callerScope(ctx: AuthContext): Promise<TenantScope | null | undefined> {
+  if (!isTenantOrFullAdmin(ctx)) return null;
   if (ctx.role === 'admin') return undefined;
   if (ctx.role !== 'tenant') return null;
   return tenantScope(ctx.orgId, ctx.userId);

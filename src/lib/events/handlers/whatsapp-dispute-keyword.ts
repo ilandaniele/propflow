@@ -8,7 +8,7 @@
 
 import { db } from '@/lib/db';
 import { sanctions, profiles, notificationInbox } from '@/lib/db/schema';
-import { eq, and, gte, desc } from 'drizzle-orm';
+import { eq, and, gte, desc, isNull } from 'drizzle-orm';
 import { log } from '@/lib/log';
 import type { WhatsAppMessageReceivedPayload } from '../types';
 
@@ -79,7 +79,7 @@ export async function handleWhatsAppDisputeKeyword(
   const adminRows = await db
     .select({ id: profiles.id })
     .from(profiles)
-    .where(and(eq(profiles.orgId, orgId), eq(profiles.role, 'admin')))
+    .where(and(eq(profiles.orgId, orgId), eq(profiles.role, 'admin'), isNull(profiles.deactivatedAt)))
     .limit(1);
 
   const adminProfile = adminRows[0];

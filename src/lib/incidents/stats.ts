@@ -1,6 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { incidents, properties } from '@/lib/db/schema';
+import { averageOneDecimal } from '@/lib/dashboard/indicators';
 
 const DAY_MS = 86_400_000;
 
@@ -32,10 +33,6 @@ export type MaintenanceStats = {
   byCategory: CategoryCount[];
 };
 
-function average(sum: number, count: number): number | null {
-  return count === 0 ? null : Math.round((sum / count) * 10) / 10;
-}
-
 export function summarizeMaintenance(rows: PropertyMaintenanceRow[], byCategory: CategoryCount[]): MaintenanceStats {
   const total = rows.reduce((s, r) => s + r.total, 0);
   const open = rows.reduce((s, r) => s + r.open, 0);
@@ -48,7 +45,7 @@ export function summarizeMaintenance(rows: PropertyMaintenanceRow[], byCategory:
       propertyName: r.propertyName,
       total: r.total,
       open: r.open,
-      avgResolutionDays: average(r.resolutionDaysSum, r.resolvedCount),
+      avgResolutionDays: averageOneDecimal(r.resolutionDaysSum, r.resolvedCount),
     }))
     .sort((a, b) => b.total - a.total);
 
@@ -56,7 +53,7 @@ export function summarizeMaintenance(rows: PropertyMaintenanceRow[], byCategory:
     total,
     open,
     solved: total - open,
-    avgResolutionDays: average(daysSum, resolvedCount),
+    avgResolutionDays: averageOneDecimal(daysSum, resolvedCount),
     byProperty,
     byCategory: [...byCategory].sort((a, b) => b.total - a.total),
   };

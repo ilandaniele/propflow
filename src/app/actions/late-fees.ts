@@ -6,6 +6,7 @@ import { Errors, ok } from '@/lib/errors';
 import type { ActionResult } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { closedPeriodError } from '@/lib/period-close/guard';
 import { LateFeeSettingsSchema, WaiveLateFeeSchema } from '@/lib/schemas/late-fee';
@@ -23,6 +24,7 @@ export async function saveLateFeeSettings(_prev: ActionResult, formData: FormDat
   await persistLateFeeSettings(ctx.orgId, ctx.profile.id, parsed.data);
 
   log.adminAction(ctx.userId, 'save_late_fee_settings', 'organization', ctx.orgId);
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'late_fee_settings_updated', resourceType: 'organization', resourceId: ctx.orgId });
   revalidatePath('/dashboard/finance/aging');
   return ok(undefined);
 }
@@ -49,6 +51,7 @@ export async function waiveLateFee(_prev: ActionResult, formData: FormData): Pro
   }
 
   log.adminAction(ctx.userId, 'waive_late_fee', 'charge', charge.id);
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'late_fee_waived', resourceType: 'charge', resourceId: charge.id, summary: parsed.data.reason });
   revalidatePath(`/dashboard/tenants/${charge.tenantId}`);
   revalidatePath('/dashboard/finance/aging');
   return ok(undefined);

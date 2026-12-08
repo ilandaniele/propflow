@@ -7,7 +7,7 @@ import { db } from '@/lib/db';
 import { receiptUploads } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { getSignedUrl } from '@/lib/storage/index';
-import { requireUser } from '@/lib/auth/guards';
+import { canStaffWrite, requireUser } from '@/lib/auth/guards';
 import { Errors } from '@/lib/errors';
 import { ocrRateLimit } from '@/lib/ratelimit';
 import { assertServerEnv } from '@/lib/env';
@@ -22,6 +22,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try { ctx = await requireUser(); } catch {
     return NextResponse.json(Errors.UNAUTHORIZED(), { status: 401 });
   }
+  if (!canStaffWrite(ctx, 'finance')) return NextResponse.json(Errors.FORBIDDEN(), { status: 403 });
 
   // Rate limit: 15/day/user + 500/day/org (fail-closed)
   const rl = ocrRateLimit(ctx.userId, ctx.orgId);

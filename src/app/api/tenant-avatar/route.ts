@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
-import { requireUser } from '@/lib/auth/guards';
+import { isTenantOrFullAdmin, requireUser } from '@/lib/auth/guards';
 import { getSignedUrl } from '@/lib/storage/index';
 import { isSafeOrgScopedPath } from '@/lib/storage/path';
 import { Errors } from '@/lib/errors';
@@ -19,6 +19,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try { ctx = await requireUser(); } catch {
     return NextResponse.json(Errors.UNAUTHORIZED(), { status: 401 });
   }
+  if (!isTenantOrFullAdmin(ctx)) return NextResponse.json(Errors.FORBIDDEN(), { status: 403 });
 
   const path = request.nextUrl.searchParams.get('path');
   if (!isSafeOrgScopedPath(path, ctx.orgId)) {

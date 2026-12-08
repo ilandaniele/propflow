@@ -153,7 +153,8 @@
     "managerPerformance": "Manager performance",
     "customFields": "Custom fields",
     "maintenance": "Maintenance",
-    "concierge": "Concierge"
+    "concierge": "Concierge",
+    "auditLog": "Audit log"
   },
   "tenants": {
     "title": "Tenants",
@@ -1829,9 +1830,6 @@
       "rentCollectedSub": "Approved in {month} · by unit",
       "openIncidents": "Open Incidents",
       "openIncidentsSub": "Not yet solved",
-      "overdueTenants": "Overdue Tenants",
-      "overdueTenantsSubSingle": "Negative balance + past due",
-      "financialTitle": "Financial KPIs (MTD)",
       "additionalChargesTitle": "Additional Billing",
       "totalAdditionalCharges": "Additional Charges",
       "totalAdditionalChargesSub": "This year",
@@ -1841,6 +1839,13 @@
       "avgFeedbackSub": "Tenant satisfaction",
       "trueNetProfit": "True Net Profit",
       "trueNetProfitSub": "Income − expenses (MTD)",
+      "delinquency": "Delinquency",
+      "delinquencySub": "{count} overdue tenants · {amount}",
+      "pendingApproval": "Payments to approve",
+      "pendingApprovalSub": "{amount} under review",
+      "overdueTenants": "Overdue Tenants",
+      "overdueTenantsSubSingle": "Negative balance + past due",
+      "financialTitle": "Financial KPIs (MTD)",
       "pastDueBalance": "Past Due Balance",
       "pastDueBalanceSub": "Total overdue across all tenants",
       "occupancyFinancial": "Occupancy",
@@ -1858,6 +1863,10 @@
       "statementsSub": "Review monthly billing statements",
       "feedback": "Tenant Feedback",
       "feedbackSub": "View tenant satisfaction ratings"
+    },
+    "sections": {
+      "finance": "Finance",
+      "general": "General"
     }
   },
   "rentCollected": {
@@ -3631,7 +3640,7 @@
   },
   "team": {
     "title": "Team and permissions",
-    "description": "Limit what each admin in your organization can see and edit.",
+    "description": "Invite your team and limit what each person can see and edit.",
     "roleLabel": "Role",
     "save": "Save",
     "saving": "Saving…",
@@ -3640,7 +3649,7 @@
     "you": "You (admin)",
     "onlyYou": "You are the only admin in the organization for now.",
     "roles": {
-      "admin": "Admin",
+      "admin": "Owner / Admin",
       "finance": "Finance",
       "operations": "Operations",
       "viewer": "Read only"
@@ -3650,7 +3659,23 @@
       "finance": "sees and edits Finance only.",
       "operations": "sees and edits Incidents only.",
       "viewer": "sees Finance and Incidents without editing."
-    }
+    },
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivated": "Deactivated",
+    "lastOwner": "The organization needs at least one active owner.",
+    "inviteTitle": "Invite to the team",
+    "inviteDescription": "They get a link valid for 7 days to create their account with the chosen role.",
+    "inviteEmail": "Email",
+    "invite": "Invite",
+    "inviting": "Inviting…",
+    "inviteSent": "Invitation emailed. You can also share this link:",
+    "inviteCopyLink": "Invitation created. Copy and share this link:",
+    "inviteLink": "Invitation link",
+    "alreadyMember": "That person is already on the team.",
+    "pendingTitle": "Pending invitations",
+    "expires": "expires {date}",
+    "revoke": "Revoke"
   },
   "ownerAssistantBot": {
     "help": "Propflow assistant. Send:\n• GASTO 120 paint (expense)\n• PAGO 1500 John Smith (approved payment)\n• A photo of a receipt to record it as an expense.\n• A voice note saying the same.",
@@ -3875,7 +3900,52 @@
       "announcement_published": "Published a notice",
       "expense_recorded": "Recorded an expense",
       "incident_resolved": "Resolved an incident",
-      "cleaning_scheduled": "Scheduled a cleaning"
+      "cleaning_scheduled": "Scheduled a cleaning",
+      "payment_created": "Recorded a payment",
+      "payment_approved": "Approved a payment",
+      "payment_rejected": "Rejected a payment",
+      "payments_imported": "Imported payments",
+      "charge_created": "Created a charge",
+      "late_fee_waived": "Waived a late fee",
+      "statements_generated": "Generated statements",
+      "statement_sent": "Sent a statement",
+      "statement_status_changed": "Changed a statement status",
+      "late_fee_settings_updated": "Updated late fee settings",
+      "charge_concept_created": "Created a charge concept",
+      "charge_concept_updated": "Edited a charge concept",
+      "staff_role_changed": "Changed a member role",
+      "api_key_created": "Created an API key",
+      "api_key_revoked": "Revoked an API key",
+      "branding_updated": "Updated branding"
+    },
+    "module": {
+      "payments": "Payments",
+      "charges": "Charges",
+      "statements": "Statements",
+      "settings": "Settings",
+      "community": "Community",
+      "expenses": "Expenses",
+      "incidents": "Incidents",
+      "operations": "Operations"
+    },
+    "audit": {
+      "title": "Audit log",
+      "subtitle": "Who made each change and when. This log cannot be edited.",
+      "user": "User",
+      "module": "Module",
+      "from": "From",
+      "to": "To",
+      "all": "All",
+      "filter": "Filter",
+      "clear": "Clear",
+      "date": "Date",
+      "action": "Action",
+      "detail": "Detail",
+      "empty": "No events for these filters.",
+      "unknownUser": "Deleted user",
+      "prev": "Previous",
+      "next": "Next",
+      "page": "Page {page}"
     }
   },
   "staff": {
@@ -4453,7 +4523,9 @@
       "open": "Open",
       "inProgress": "In progress",
       "preventiveOverdue": "Overdue preventive",
-      "resolvedLast30": "Resolved (30 days)"
+      "resolvedLast30": "Resolved (30 days)",
+      "avgResolution": "Avg. resolution (30 days)",
+      "days": "{days} days"
     },
     "commonArea": "Common areas · {property}",
     "dueOn": "Due {date}",
@@ -4550,6 +4622,26 @@
     "portalCollectedEmpty": "You have not picked up any packages yet.",
     "receivedOn": "Received {date}",
     "collectedOn": "Picked up {date} by {name}"
+  },
+  "teamInvite": {
+    "title": "You've been invited to {orgName}'s team",
+    "roleHint": "Assigned role: {role}",
+    "emailHint": "This invitation is for {maskedEmail}",
+    "invalidTitle": "Invalid invitation",
+    "invalidDesc": "This link expired, was already used or was revoked. Ask your admin for a new one.",
+    "goToLogin": "Go to sign in",
+    "signedInNotice": "You're already signed in with another account. Sign out to accept this invitation with a new account.",
+    "goToDashboard": "Go to dashboard",
+    "continueGoogle": "Continue with Google",
+    "googleHint": "Use the Google account of the invited email.",
+    "orCreatePassword": "or create a password",
+    "fieldName": "Full name",
+    "fieldPassword": "Password (at least 8 characters)",
+    "createAccount": "Create account and join",
+    "emailTaken": "An account with this email already exists. Ask your admin to invite a different email.",
+    "rateLimited": "Too many attempts. Wait a few seconds.",
+    "validation": "Check your name and password.",
+    "error": "We couldn't create your account. Try again."
   },
   "funds": {
     "title": "Reserve and works funds",
