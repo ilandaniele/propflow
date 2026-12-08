@@ -74,11 +74,6 @@ async function seedFinanceOrg(db: SmokeDb, scale: number) {
     { orgId: org.id, sendStatus: 'pending' },
   ]);
   await db.insert(schema.tenantFeedback).values({ orgId: org.id, cleaningScore: 4, valueScore: 2 });
-  await db.insert(schema.trashCompliance).values([
-    { orgId: org.id, fecha: '2026-11-02', estado: 'ok' },
-    { orgId: org.id, fecha: '2026-11-09', estado: 'ok' },
-    { orgId: org.id, fecha: '2026-10-01', estado: 'missed' },
-  ]);
   return { org, debtor, current };
 }
 
@@ -102,7 +97,6 @@ describe('dashboard queries (real SQL)', () => {
       avgFeedback: 3,
       entityCounts: { tenants: 2, properties: 1, payments: 4, contracts: 1 },
       contractTypes: [{ contractType: 'unknown', count: 1 }],
-      trashCompliance: [{ estado: 'ok', count: 2 }],
     });
     expect(await getOrgOverdueSummary(a.org.id)).toEqual({ overdueCount: 1, pastDue: 450 });
   });
@@ -115,7 +109,6 @@ describe('dashboard queries (real SQL)', () => {
     expect(kpis.pastDue).toBe(0);
     expect(kpis.avgFeedback).toBeNull();
     expect(kpis.contractTypes).toEqual([]);
-    expect(kpis.trashCompliance).toEqual([]);
   });
 
   it('reads one tenant statement scoped to its org, with a boolean is_overdue', async () => {

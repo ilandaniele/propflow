@@ -6,6 +6,7 @@ import { db } from '@/lib/db';
 import { payments as paymentsTable, contracts, tenants, chargeConcepts } from '@/lib/db/schema';
 import { eq, desc, and, asc } from 'drizzle-orm';
 import { computePaymentKpis } from '@/lib/finance/payment-kpis';
+import { currentMonth, shiftMonth } from '@/lib/finance/month';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -83,12 +84,8 @@ export default async function PaymentsPage() {
   const topMethods = Object.entries(byMethod).sort(([, a], [, b]) => b - a).slice(0, 4);
 
   // Monthly collected trend (last 6 months)
-  const now = new Date();
-  const last6months: string[] = [];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    last6months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
-  }
+  const thisMonth = currentMonth(new Date());
+  const last6months = [5, 4, 3, 2, 1, 0].map((monthsAgo) => shiftMonth(thisMonth, -monthsAgo));
   const maxMonthAmount = Math.max(1, ...last6months.map((k) => byMonth[k] ?? 0));
 
   // Shape for CreateChargeForm

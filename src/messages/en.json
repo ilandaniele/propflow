@@ -1791,7 +1791,7 @@
       "occupancy": "Occupancy",
       "occupancySub": "{occupied} / {total} units",
       "rentCollected": "Rent Collected",
-      "rentCollectedSub": "This month (approved)",
+      "rentCollectedSub": "Approved in {month} · by unit",
       "openIncidents": "Open Incidents",
       "openIncidentsSub": "Not yet solved",
       "overdueTenants": "Overdue Tenants",
@@ -1824,6 +1824,16 @@
       "feedback": "Tenant Feedback",
       "feedbackSub": "View tenant satisfaction ratings"
     }
+  },
+  "rentCollected": {
+    "title": "Rent collected by unit · {month}",
+    "month": "Month",
+    "property": "Property",
+    "allProperties": "All properties",
+    "apply": "Apply",
+    "colUnit": "Unit",
+    "colCollected": "Collected",
+    "total": "Total"
   },
   "announcements": {
     "title": "Announcements",
