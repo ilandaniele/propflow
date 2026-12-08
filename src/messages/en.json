@@ -151,7 +151,8 @@
     "payables": "Accounts payable",
     "averageRent": "Average rent",
     "managerPerformance": "Manager performance",
-    "customFields": "Custom fields"
+    "customFields": "Custom fields",
+    "maintenance": "Maintenance"
   },
   "tenants": {
     "title": "Tenants",
@@ -1077,7 +1078,8 @@
       "colActions": "Actions",
       "floor": "Floor",
       "view": "View"
-    }
+    },
+    "maintenanceTab": "Maintenance"
   },
   "landing": {
     "nav": {
@@ -1301,7 +1303,20 @@
     "mcpConfigHint": "Example config for clients that accept headers (Claude Code, Cursor, VS Code). Replace the key with yours."
   },
   "adminImport": {
-    "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
     "accountMapping": {
       "addTitle": "Add account mapping",
       "addSubtitle": "Link an external account code to an internal category.",
@@ -4332,6 +4347,72 @@
       "MISSING_COLUMNS": "Missing columns: {columns}. Use the template.",
       "RATE_LIMITED": "Too many attempts. Wait a minute.",
       "GENERIC": "The file could not be processed. Try again."
+    }
+  },
+  "maintenance": {
+    "title": "Maintenance",
+    "subtitle": "Corrective requests and preventive orders per unit or common area.",
+    "newRequest": "New request",
+    "back": "← Back to maintenance",
+    "viewAll": "View all",
+    "generate": "Generate preventive orders",
+    "generated": "{count, plural, =0 {No orders are due} one {Created # order} other {Created # orders}}",
+    "planLink": "Preventive plan",
+    "statsLink": "Statistics",
+    "emptyTitle": "No maintenance requests",
+    "emptyDesc": "Create a request or generate the orders from your preventive plan.",
+    "filters": {
+      "label": "Filters",
+      "all": "All statuses",
+      "allKinds": "All types"
+    },
+    "kinds": {
+      "preventive": "Preventive",
+      "corrective": "Corrective"
+    },
+    "status": {
+      "pending": "Open",
+      "in_progress": "In progress",
+      "solved": "Resolved"
+    },
+    "moves": {
+      "pending_in_progress": "Start",
+      "pending_solved": "Resolve",
+      "in_progress_pending": "Pause",
+      "in_progress_solved": "Resolve",
+      "solved_in_progress": "Reopen"
+    },
+    "col": {
+      "request": "Request",
+      "location": "Location",
+      "assignee": "Assignee",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "indicators": {
+      "open": "Open",
+      "inProgress": "In progress",
+      "preventiveOverdue": "Overdue preventive",
+      "resolvedLast30": "Resolved (30 days)"
+    },
+    "commonArea": "Common areas · {property}",
+    "dueOn": "Due {date}",
+    "withPhoto": "With photo",
+    "unassigned": "Unassigned",
+    "unitEmpty": "This unit has no maintenance history.",
+    "form": {
+      "title": "Title",
+      "description": "Description",
+      "location": "Location",
+      "locationPlaceholder": "Choose a unit or common area",
+      "commonAreas": "Common areas",
+      "category": "Category",
+      "priority": "Priority",
+      "assignee": "Assignee",
+      "unassigned": "Unassigned",
+      "photo": "Photo",
+      "photoHint": "PNG, JPG or WebP, up to 5 MB.",
+      "submit": "Create request"
     }
   }
 }

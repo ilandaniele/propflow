@@ -18,6 +18,8 @@ import { rentCollectedDetailHref, resolveRentCollectedFilter } from '@/lib/dashb
 import { RentCollectedFilterForm } from '@/components/finance/RentCollectedFilterForm';
 import { RentCollectedByUnit } from '@/components/finance/RentCollectedByUnit';
 import { ExpiringDocumentsBanner } from '@/components/document-expirations/ExpiringDocumentsBanner';
+import { maintenanceIndicators } from '@/lib/maintenance/queries';
+import { MaintenanceDashboardSection } from '@/components/maintenance/MaintenanceDashboardSection';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
@@ -31,7 +33,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const t = await getTranslations('adminDashboard');
 
   const { filter: rentFilter, properties, showUnits } = await resolveRentCollectedFilter(ctx.orgId, await searchParams);
-  const kpis = await getDashboardKpis(ctx.orgId, new Date(), rentFilter);
+  const [kpis, maintenance] = await Promise.all([
+    getDashboardKpis(ctx.orgId, new Date(), rentFilter),
+    maintenanceIndicators(ctx.orgId, new Date()),
+  ]);
 
   // Entity health — derived from counts
   type EntityName = 'tenants' | 'properties' | 'payments' | 'contracts';
@@ -82,6 +87,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       <ExpiringDocumentsBanner orgId={ctx.orgId} />
+
+      {hasData && <MaintenanceDashboardSection indicators={maintenance} />}
 
       {!hasData ? (
         <Card>

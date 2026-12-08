@@ -35,7 +35,7 @@ describe('homePathFor / navHrefsFor / isStaffRole', () => {
   it('limits sidebar links for restricted roles', () => {
     expect(navHrefsFor(null)).toBeNull();
     expect(navHrefsFor('finance')).not.toContain('/dashboard/incidents');
-    expect(navHrefsFor('operations')).toEqual(['/dashboard/incidents']);
+    expect(navHrefsFor('operations')).toEqual(['/dashboard/incidents', '/dashboard/maintenance']);
     expect(navHrefsFor('viewer')).toEqual(expect.arrayContaining(['/dashboard/finance', '/dashboard/incidents']));
   });
 
