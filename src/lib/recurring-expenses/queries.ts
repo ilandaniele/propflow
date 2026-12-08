@@ -97,6 +97,7 @@ export async function generateRecurringExpenses(orgId: string, period: string): 
         incurredOn: sql<string>`${period} || '-' || printf('%02d', ${recurringExpenses.dayOfMonth})`.as('incurred_on'),
         receiptPath: sql<string | null>`NULL`.as('receipt_path'),
         kind: sql<string>`'ordinary'`.as('kind'),
+        fundId: sql<string | null>`NULL`.as('fund_id'),
         createdAt: sql<number>`${nowMs}`.as('created_at'),
         updatedAt: sql<number>`${nowMs}`.as('updated_at'),
       }).from(recurringExpenses).where(due),

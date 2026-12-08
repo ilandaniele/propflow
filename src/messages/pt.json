@@ -1469,7 +1469,8 @@
       "next": "Próximo",
       "noData": "Nenhum quarto registrado.",
       "pageInfo": "Página {page} de {total}"
-    }
+    },
+    "fundsLink": "Fundos de reserva"
   },
   "portfolio": {
     "title": "Portfólio",
@@ -3833,7 +3834,8 @@
     "kind": {
       "ordinary": "Ordinária",
       "extraordinary": "Extraordinária"
-    }
+    },
+    "fundLabel": "Fundo"
   },
   "visitorAccess": {
     "portalTitle": "Visitas",
@@ -4548,5 +4550,76 @@
     "portalCollectedEmpty": "Você ainda não retirou encomendas.",
     "receivedOn": "Recebida em {date}",
     "collectedOn": "Retirada em {date} por {name}"
+  },
+  "funds": {
+    "title": "Fundos de reserva e obras",
+    "subtitle": "Contribuições, cotas extraordinárias e saldo de cada fundo",
+    "back": "Voltar para finanças",
+    "balanceNote": "Saldo = contribuições recebidas − despesas imputadas. Os pagamentos quitam primeiro as cobranças mais antigas de cada inquilino.",
+    "rulePercent": "{percent}% da despesa comum",
+    "kind": {
+      "reserve": "Reserva",
+      "works": "Obras"
+    },
+    "rule": {
+      "percent": "% da despesa comum",
+      "installments": "Cota extraordinária parcelada"
+    },
+    "method": {
+      "equal": "Partes iguais",
+      "area": "Por m² (fração ideal)"
+    },
+    "columns": {
+      "fund": "Fundo",
+      "rule": "Regra de contribuição",
+      "billed": "Faturado",
+      "collected": "Recebido",
+      "spent": "Gasto",
+      "balance": "Saldo"
+    },
+    "actions": {
+      "bill": "Faturar contribuição",
+      "levy": "Emitir cota",
+      "edit": "Editar",
+      "delete": "Excluir"
+    },
+    "empty": {
+      "title": "Sem fundos",
+      "description": "Crie um fundo de reserva ou de obras para um edifício."
+    },
+    "form": {
+      "createTitle": "Novo fundo",
+      "editTitle": "Editar fundo",
+      "deleteTitle": "Excluir fundo",
+      "billTitle": "Faturar contribuição do mês",
+      "levyTitle": "Emitir cota extraordinária",
+      "property": "Edifício",
+      "chooseProperty": "Escolha um edifício",
+      "name": "Nome",
+      "kind": "Tipo",
+      "rule": "Regra de contribuição",
+      "percent": "Percentual (%)",
+      "percentHint": "Percentual (%) — só para % da despesa comum",
+      "month": "Mês",
+      "dueDate": "Vencimento",
+      "description": "Descrição",
+      "total": "Valor total (S/)",
+      "installments": "Número de parcelas",
+      "startMonth": "Primeiro mês",
+      "dueDay": "Dia de vencimento",
+      "method": "Rateio",
+      "contributionHint": "O percentual é cobrado sobre cada cobrança de despesa comum do edifício naquele mês.",
+      "deleteHint": "Só é possível excluir fundos sem faturamentos nem despesas imputadas.",
+      "create": "Criar fundo",
+      "save": "Salvar",
+      "delete": "Excluir",
+      "bill": "Faturar",
+      "levy": "Emitir parcelas",
+      "saving": "Salvando…",
+      "created": "Fundo criado",
+      "saved": "Alterações salvas",
+      "deleted": "Fundo excluído",
+      "billed": "{created} cobranças criadas. Faturado: S/ {billed}. Não faturado (unidades vagas): S/ {unbilled}."
+    }
   }
 }

@@ -2,6 +2,7 @@ import { sqliteTable, text, integer, uniqueIndex, index, check, type AnySQLiteCo
 import { sql } from 'drizzle-orm';
 import { id, json, ts, money, dateStr, bool } from './columns';
 import { contracts, organizations, profiles, properties, tenants, units, whatsappMessages } from './core';
+import { fundBillings, funds } from './funds';
 
 export const charges = sqliteTable('charges', {
   id:          id(),
@@ -16,6 +17,7 @@ export const charges = sqliteTable('charges', {
   commonChargeId: text('common_charge_id').references((): AnySQLiteColumn => commonCharges.id, { onDelete: 'set null' }),
   lateFeeSourceChargeId: text('late_fee_source_charge_id').references((): AnySQLiteColumn => charges.id, { onDelete: 'cascade' }),
   lateFeeSeq:  integer('late_fee_seq'),
+  fundBillingId: text('fund_billing_id').references(() => fundBillings.id, { onDelete: 'set null' }),
   createdAt:   ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt:   ts('updated_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
@@ -23,6 +25,7 @@ export const charges = sqliteTable('charges', {
   index('idx_charges_contract_id').on(t.contractId),
   index('idx_charges_tenant_period').on(t.tenantId, t.period),
   index('idx_charges_common_charge').on(t.commonChargeId),
+  index('idx_charges_fund_billing').on(t.fundBillingId),
   uniqueIndex('uq_charges_rent_contract_period').on(t.contractId, t.period).where(sql`kind = 'rent'`),
   uniqueIndex('uq_charges_late_fee_source_seq').on(t.lateFeeSourceChargeId, t.lateFeeSeq),
   check('charges_amount_check', sql`CAST(amount AS REAL) > 0`),
@@ -348,6 +351,7 @@ export const expenses = sqliteTable('expenses', {
   incurredOn:  dateStr('incurred_on').notNull(),
   receiptPath: text('receipt_path'),
   kind:        text('kind').notNull().default('ordinary'),  // 'ordinary' | 'extraordinary'
+  fundId:      text('fund_id').references(() => funds.id, { onDelete: 'set null' }),
   createdAt:   ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt:   ts('updated_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
@@ -355,6 +359,7 @@ export const expenses = sqliteTable('expenses', {
   index('idx_expenses_org_date').on(t.orgId, t.incurredOn),
   index('idx_expenses_property').on(t.propertyId),
   index('idx_expenses_category').on(t.categoryId),
+  index('idx_expenses_fund').on(t.fundId),
   check('expenses_amount_check', sql`CAST(amount AS REAL) > 0`),
 ]);
 
