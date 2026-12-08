@@ -5,6 +5,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { Errors, ok, type ActionResult } from '@/lib/errors';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import { SetStaffRoleSchema } from '@/lib/schemas/team';
 import { setStaffRole } from '@/lib/team/queries';
 
@@ -24,6 +25,7 @@ export async function setStaffRoleAction(_prev: ActionResult | null, formData: F
   if (!changed) return Errors.NOT_FOUND();
 
   log.adminAction(ctx.userId, 'set_staff_role', 'profile', profile_id);
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'staff_role_changed', resourceType: 'profile', resourceId: profile_id, summary: role });
   revalidatePath('/dashboard/admin/team');
   return ok(undefined);
 }

@@ -8,6 +8,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, ok, type ActionResult } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import { closedPeriodError } from '@/lib/period-close/guard';
 import { CreateAdditionalChargeSchema } from '@/lib/schemas/manual-charges';
 import { buildAdditionalChargeRows } from '@/lib/finance/additional-charge-rows';
@@ -68,6 +69,7 @@ export async function createAdditionalCharge(_prev: ActionResult, formData: Form
   }
 
   log.adminAction(ctx.userId, 'create_additional_charge', 'additional_charge');
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'charge_created', resourceType: 'additional_charge', summary: `${rows.charge.description} · ${data.amount}` });
   revalidatePath('/dashboard/additional-charges');
   revalidatePath('/dashboard/account-statements');
   revalidatePath('/dashboard/payments');

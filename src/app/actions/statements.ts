@@ -6,6 +6,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, ok, type ActionResult } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import { db } from '@/lib/db';
 import { asBatch, chunk } from '@/lib/db/batch';
 import { accountStatements } from '@/lib/db/schema';
@@ -41,6 +42,7 @@ export async function generateMonthlyStatements(
       dueDate: parsed.data.due_date,
     });
     log.adminAction(ctx.userId, 'generate_account_statements', 'account_statement');
+    await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'statements_generated', resourceType: 'account_statement', summary: `${parsed.data.month} · ${result.created}` });
     revalidatePath('/dashboard/account-statements');
     return ok(result);
   } catch (e) {
@@ -70,8 +72,11 @@ export async function updateStatementStatus(
         .where(and(eq(accountStatements.orgId, ctx.orgId), inArray(accountStatements.id, part)))
         .returning({ id: accountStatements.id })));
     const results = batch ? await db.batch(batch) : [];
-    const updated = results.reduce((sum, rows) => sum + (rows as unknown[]).length, 0);
+    const updatedIds = results.flatMap((rows) => (rows as { id: string }[]).map((row) => row.id));
+    const updated = updatedIds.length;
     log.adminAction(ctx.userId, 'update_account_statement_status', 'account_statement');
+    const action = status === 'sent' ? 'statement_sent' : 'statement_status_changed';
+    await recordActivity(updatedIds.map((id) => ({ orgId: ctx.orgId, actorId: ctx.userId, action, resourceType: 'account_statement', resourceId: id, summary: status })));
     revalidatePath('/dashboard/account-statements');
     return ok({ updated });
   } catch (e) {

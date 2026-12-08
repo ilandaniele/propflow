@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
+import { recordActivity } from '@/lib/activity/record';
 import { db } from '@/lib/db';
 import { payments } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -59,5 +60,6 @@ export async function PATCH(
     return NextResponse.json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to reject payment.' } }, { status: 500 });
   }
 
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payment_rejected', resourceType: 'payment', resourceId: paymentId, summary: reason ?? undefined });
   return NextResponse.json({ success: true });
 }
