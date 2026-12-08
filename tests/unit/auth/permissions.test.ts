@@ -40,6 +40,14 @@ describe('homePathFor / navHrefsFor / isStaffRole', () => {
     expect(navHrefsFor('viewer')).toEqual(expect.arrayContaining(['/dashboard/finance', '/dashboard/incidents']));
   });
 
+  it('keeps the exact staff link sets', () => {
+    expect(navHrefsFor('finance')).toEqual(['/dashboard', '/dashboard/finance', '/dashboard/finance/utilities', '/dashboard/finance/accounting']);
+    expect(navHrefsFor('viewer')).toEqual([
+      '/dashboard', '/dashboard/finance', '/dashboard/finance/utilities', '/dashboard/finance/accounting',
+      '/dashboard/incidents', '/dashboard/maintenance', '/dashboard/concierge',
+    ]);
+  });
+
   it('accepts only known roles', () => {
     expect(isStaffRole('viewer')).toBe(true);
     expect(isStaffRole('admin')).toBe(false);

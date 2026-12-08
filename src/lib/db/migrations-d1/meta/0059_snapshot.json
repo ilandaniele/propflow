@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2e7c3a69-61a6-46f4-9866-0db6c5b5bc73",
+  "id": "802195a0-0f62-450d-a429-0660462fdb5a",
   "prevId": "cdceea7d-eb4d-49e0-9ec8-76f0582b1a4a",
   "tables": {
     "accounts": {
@@ -3945,6 +3945,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "fund_billing_id": {
+          "name": "fund_billing_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "integer",
@@ -3987,6 +3994,13 @@
           "name": "idx_charges_common_charge",
           "columns": [
             "common_charge_id"
+          ],
+          "isUnique": false
+        },
+        "idx_charges_fund_billing": {
+          "name": "idx_charges_fund_billing",
+          "columns": [
+            "fund_billing_id"
           ],
           "isUnique": false
         },
@@ -4072,6 +4086,19 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "charges_fund_billing_id_fund_billings_id_fk": {
+          "name": "charges_fund_billing_id_fund_billings_id_fk",
+          "tableFrom": "charges",
+          "tableTo": "fund_billings",
+          "columnsFrom": [
+            "fund_billing_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -4786,6 +4813,13 @@
           "autoincrement": false,
           "default": "'ordinary'"
         },
+        "fund_id": {
+          "name": "fund_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "integer",
@@ -4828,6 +4862,13 @@
           "name": "idx_expenses_category",
           "columns": [
             "category_id"
+          ],
+          "isUnique": false
+        },
+        "idx_expenses_fund": {
+          "name": "idx_expenses_fund",
+          "columns": [
+            "fund_id"
           ],
           "isUnique": false
         }
@@ -4878,6 +4919,19 @@
           "tableTo": "expense_categories",
           "columnsFrom": [
             "category_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "expenses_fund_id_funds_id_fk": {
+          "name": "expenses_fund_id_funds_id_fk",
+          "tableFrom": "expenses",
+          "tableTo": "funds",
+          "columnsFrom": [
+            "fund_id"
           ],
           "columnsTo": [
             "id"
@@ -22358,6 +22412,320 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "fund_billings": {
+      "name": "fund_billings",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fund_id": {
+          "name": "fund_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "period": {
+          "name": "period",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "installments": {
+          "name": "installments",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "total_cents": {
+          "name": "total_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "method": {
+          "name": "method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "uq_fund_billings_fund_kind_period_description": {
+          "name": "uq_fund_billings_fund_kind_period_description",
+          "columns": [
+            "fund_id",
+            "kind",
+            "period",
+            "description"
+          ],
+          "isUnique": true
+        },
+        "idx_fund_billings_org": {
+          "name": "idx_fund_billings_org",
+          "columns": [
+            "org_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "fund_billings_org_id_organizations_id_fk": {
+          "name": "fund_billings_org_id_organizations_id_fk",
+          "tableFrom": "fund_billings",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "fund_billings_fund_id_funds_id_fk": {
+          "name": "fund_billings_fund_id_funds_id_fk",
+          "tableFrom": "fund_billings",
+          "tableTo": "funds",
+          "columnsFrom": [
+            "fund_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "fund_billings_created_by_profiles_id_fk": {
+          "name": "fund_billings_created_by_profiles_id_fk",
+          "tableFrom": "fund_billings",
+          "tableTo": "profiles",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "fund_billings_kind_check": {
+          "name": "fund_billings_kind_check",
+          "value": "kind IN ('contribution', 'fee')"
+        },
+        "fund_billings_installments_check": {
+          "name": "fund_billings_installments_check",
+          "value": "installments BETWEEN 1 AND 60"
+        },
+        "fund_billings_total_check": {
+          "name": "fund_billings_total_check",
+          "value": "total_cents > 0"
+        },
+        "fund_billings_method_check": {
+          "name": "fund_billings_method_check",
+          "value": "method IS NULL OR method IN ('equal', 'area')"
+        }
+      }
+    },
+    "funds": {
+      "name": "funds",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "property_id": {
+          "name": "property_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rule": {
+          "name": "rule",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "percent_bp": {
+          "name": "percent_bp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "uq_funds_org_property_name": {
+          "name": "uq_funds_org_property_name",
+          "columns": [
+            "org_id",
+            "property_id",
+            "name"
+          ],
+          "isUnique": true
+        },
+        "idx_funds_org_created": {
+          "name": "idx_funds_org_created",
+          "columns": [
+            "org_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "funds_org_id_organizations_id_fk": {
+          "name": "funds_org_id_organizations_id_fk",
+          "tableFrom": "funds",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "funds_property_id_properties_id_fk": {
+          "name": "funds_property_id_properties_id_fk",
+          "tableFrom": "funds",
+          "tableTo": "properties",
+          "columnsFrom": [
+            "property_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "funds_created_by_profiles_id_fk": {
+          "name": "funds_created_by_profiles_id_fk",
+          "tableFrom": "funds",
+          "tableTo": "profiles",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "funds_kind_check": {
+          "name": "funds_kind_check",
+          "value": "kind IN ('reserve', 'works')"
+        },
+        "funds_rule_check": {
+          "name": "funds_rule_check",
+          "value": "rule IN ('percent', 'installments')"
+        },
+        "funds_percent_check": {
+          "name": "funds_percent_check",
+          "value": "(rule = 'percent' AND percent_bp BETWEEN 1 AND 10000) OR (rule = 'installments' AND percent_bp IS NULL)"
+        }
+      }
+    },
     "team_invitations": {
       "name": "team_invitations",
       "columns": {
@@ -22496,195 +22864,6 @@
         "team_invitations_status_check": {
           "name": "team_invitations_status_check",
           "value": "status IN ('pending', 'accepted', 'revoked')"
-        }
-      }
-    },
-    "building_insurance_policies": {
-      "name": "building_insurance_policies",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "property_id": {
-          "name": "property_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "insurer": {
-          "name": "insurer",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "coverage_type": {
-          "name": "coverage_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "coverage_description": {
-          "name": "coverage_description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "policy_number": {
-          "name": "policy_number",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "start_date": {
-          "name": "start_date",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "end_date": {
-          "name": "end_date",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "premium_amount": {
-          "name": "premium_amount",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "currency": {
-          "name": "currency",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'PEN'"
-        },
-        "document_id": {
-          "name": "document_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "expiry_notified_for": {
-          "name": "expiry_notified_for",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "archived_at": {
-          "name": "archived_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "idx_building_insurance_org_end": {
-          "name": "idx_building_insurance_org_end",
-          "columns": [
-            "org_id",
-            "archived_at",
-            "end_date"
-          ],
-          "isUnique": false
-        },
-        "idx_building_insurance_property": {
-          "name": "idx_building_insurance_property",
-          "columns": [
-            "property_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "building_insurance_policies_org_id_organizations_id_fk": {
-          "name": "building_insurance_policies_org_id_organizations_id_fk",
-          "tableFrom": "building_insurance_policies",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "building_insurance_policies_property_id_properties_id_fk": {
-          "name": "building_insurance_policies_property_id_properties_id_fk",
-          "tableFrom": "building_insurance_policies",
-          "tableTo": "properties",
-          "columnsFrom": [
-            "property_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "building_insurance_policies_document_id_documents_id_fk": {
-          "name": "building_insurance_policies_document_id_documents_id_fk",
-          "tableFrom": "building_insurance_policies",
-          "tableTo": "documents",
-          "columnsFrom": [
-            "document_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "building_insurance_coverage_type_check": {
-          "name": "building_insurance_coverage_type_check",
-          "value": "coverage_type IN ('fire','earthquake','all_risk','liability','other')"
-        },
-        "building_insurance_dates_check": {
-          "name": "building_insurance_dates_check",
-          "value": "end_date >= start_date"
         }
       }
     }

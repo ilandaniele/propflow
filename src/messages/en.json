@@ -137,12 +137,11 @@
     "taxReceipts": "Tax Receipts",
     "einvoices": "E-invoices",
     "tenantFeedback": "Tenant Feedback",
-    "sectionFinance": "Finance",
-    "sectionOps": "Operations",
-    "sectionIntelligence": "Intelligence",
-    "sectionCommunity": "Community",
-    "sectionPhase4": "Phase 4",
-    "sectionAdmin": "Admin",
+    "moduleIndicators": "Indicators",
+    "moduleFinance": "Finance & collections",
+    "moduleMaintenance": "Maintenance",
+    "moduleOperations": "Operations",
+    "moduleAdministrative": "Administration",
     "closeNav": "Close navigation",
     "mainNav": "Main navigation",
     "utilities": "Utilities",
@@ -155,6 +154,7 @@
     "maintenance": "Maintenance",
     "concierge": "Concierge",
     "auditLog": "Audit log",
+    "accounting": "Accounting",
     "insurance": "Insurance"
   },
   "tenants": {
@@ -1471,6 +1471,14 @@
       "next": "Next",
       "noData": "No rooms registered.",
       "pageInfo": "Page {page} of {total}"
+    },
+    "fundsLink": "Reserve funds",
+    "accountingBookLabel": "Book",
+    "accountingOpenBooks": "Open accounting books",
+    "accountingBooks": {
+      "journal": "Journal",
+      "ledger": "General ledger",
+      "trialBalance": "Trial balance"
     }
   },
   "portfolio": {
@@ -1842,7 +1850,14 @@
       "delinquency": "Delinquency",
       "delinquencySub": "{count} overdue tenants · {amount}",
       "pendingApproval": "Payments to approve",
-      "pendingApprovalSub": "{amount} under review"
+      "pendingApprovalSub": "{amount} under review",
+      "overdueTenants": "Overdue Tenants",
+      "overdueTenantsSubSingle": "Negative balance + past due",
+      "financialTitle": "Financial KPIs (MTD)",
+      "pastDueBalance": "Past Due Balance",
+      "pastDueBalanceSub": "Total overdue across all tenants",
+      "occupancyFinancial": "Occupancy",
+      "occupancyFinancialSub": "{occupied} of {total} units"
     },
     "quickActions": {
       "title": "Quick Actions",
@@ -3852,7 +3867,8 @@
     "kind": {
       "ordinary": "Ordinary",
       "extraordinary": "Extraordinary"
-    }
+    },
+    "fundLabel": "Fund"
   },
   "visitorAccess": {
     "portalTitle": "Visitors",
@@ -3878,7 +3894,8 @@
     "addAuthorized": "Add authorized person",
     "saving": "Saving…",
     "remove": "Remove",
-    "emptyAuthorized": "No authorized people."
+    "emptyAuthorized": "No authorized people.",
+    "myAccessQr": "My access QR"
   },
   "activity": {
     "title": "Management activity",
@@ -4613,7 +4630,8 @@
     "portalCollected": "Picked up",
     "portalCollectedEmpty": "You have not picked up any packages yet.",
     "receivedOn": "Received {date}",
-    "collectedOn": "Picked up {date} by {name}"
+    "collectedOn": "Picked up {date} by {name}",
+    "openAccess": "QR access control"
   },
   "teamInvite": {
     "title": "You've been invited to {orgName}'s team",
@@ -4634,6 +4652,201 @@
     "rateLimited": "Too many attempts. Wait a few seconds.",
     "validation": "Check your name and password.",
     "error": "We couldn't create your account. Try again."
+  },
+  "funds": {
+    "title": "Reserve and works funds",
+    "subtitle": "Contributions, extraordinary fees and each fund’s balance",
+    "back": "Back to finance",
+    "balanceNote": "Balance = contributions collected − imputed expenses. Payments settle each tenant’s oldest charges first.",
+    "rulePercent": "{percent}% of common expenses",
+    "kind": {
+      "reserve": "Reserve",
+      "works": "Works"
+    },
+    "rule": {
+      "percent": "% of common expenses",
+      "installments": "Extraordinary fee in installments"
+    },
+    "method": {
+      "equal": "Equal shares",
+      "area": "By m² (proration)"
+    },
+    "columns": {
+      "fund": "Fund",
+      "rule": "Contribution rule",
+      "billed": "Billed",
+      "collected": "Collected",
+      "spent": "Spent",
+      "balance": "Balance"
+    },
+    "actions": {
+      "bill": "Bill contribution",
+      "levy": "Levy fee",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "empty": {
+      "title": "No funds",
+      "description": "Create a reserve or works fund for a building."
+    },
+    "form": {
+      "createTitle": "New fund",
+      "editTitle": "Edit fund",
+      "deleteTitle": "Delete fund",
+      "billTitle": "Bill monthly contribution",
+      "levyTitle": "Levy extraordinary fee",
+      "property": "Building",
+      "chooseProperty": "Choose a building",
+      "name": "Name",
+      "kind": "Type",
+      "rule": "Contribution rule",
+      "percent": "Percentage (%)",
+      "percentHint": "Percentage (%) — only for % of common expenses",
+      "month": "Month",
+      "dueDate": "Due date",
+      "description": "Description",
+      "total": "Total amount (S/)",
+      "installments": "Number of installments",
+      "startMonth": "First month",
+      "dueDay": "Due day",
+      "method": "Split",
+      "contributionHint": "The percentage is charged on each common-expense charge of the building that month.",
+      "deleteHint": "Only funds without billings or imputed expenses can be deleted.",
+      "create": "Create fund",
+      "save": "Save",
+      "delete": "Delete",
+      "bill": "Bill",
+      "levy": "Levy installments",
+      "saving": "Saving…",
+      "created": "Fund created",
+      "saved": "Changes saved",
+      "deleted": "Fund deleted",
+      "billed": "{created} charges created. Billed: S/ {billed}. Unbilled (vacant units): S/ {unbilled}."
+    }
+  },
+  "accounting": {
+    "title": "Accounting",
+    "subtitle": "Every approved payment and every expense posts a balanced entry. A closed month is read-only.",
+    "periodLabel": "Month",
+    "show": "Show",
+    "exportCsv": "Download CSV",
+    "periodClosed": "Closed month: entries are locked.",
+    "missingAccounts": "Assign the cash, bank, income and expense accounts to post automatic entries.",
+    "tabs": {
+      "journal": "General journal",
+      "ledger": "General ledger",
+      "trialBalance": "Trial balance",
+      "accounts": "Chart of accounts"
+    },
+    "columns": {
+      "date": "Date",
+      "entryNo": "Entry",
+      "account": "Account",
+      "description": "Description",
+      "debit": "Debit",
+      "credit": "Credit",
+      "balance": "Balance",
+      "currency": "Currency",
+      "opening": "Opening balance",
+      "closingDebit": "Debit balance",
+      "closingCredit": "Credit balance",
+      "source": "Source"
+    },
+    "sources": {
+      "payment": "Payment",
+      "expense": "Expense",
+      "manual": "Manual"
+    },
+    "totals": "Totals",
+    "emptyTitle": "No entries this month",
+    "emptyDesc": "The month's approved payments and expenses show up here automatically.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageLabel": "Page {page}",
+    "allAccounts": "All accounts",
+    "deleteEntry": "Delete entry",
+    "errors": {
+      "generic": "Could not save. Try again.",
+      "ACCOUNT_IN_USE": "The account has entries: deactivate it instead of deleting it.",
+      "CONFLICT": "An account with that code or role already exists.",
+      "PERIOD_CLOSED": "The month is closed.",
+      "INVALID_ACCOUNT": "An account does not exist or is inactive.",
+      "VALIDATION_ERROR": "Check the data: the entry must balance (debits = credits).",
+      "FORBIDDEN": "You do not have permission for this action."
+    },
+    "accounts": {
+      "code": "Code",
+      "name": "Name",
+      "type": "Type",
+      "role": "Automatic role",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "none": "None",
+      "add": "Add account",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "seedTitle": "Load template",
+      "seedButton": "Load",
+      "seedHint": "Adds the missing template accounts; existing ones are left untouched.",
+      "emptyTitle": "No chart of accounts",
+      "emptyDesc": "Load a template or add accounts by hand.",
+      "types": {
+        "asset": "Asset",
+        "liability": "Liability",
+        "equity": "Equity",
+        "income": "Income",
+        "expense": "Expense"
+      },
+      "roles": {
+        "cash": "Cash",
+        "bank": "Bank",
+        "income": "Rental income",
+        "expense": "Expenses"
+      },
+      "templates": {
+        "pcge": "PCGE (Peru)",
+        "cl": "Chile chart of accounts"
+      }
+    },
+    "manual": {
+      "title": "Manual entry",
+      "date": "Date",
+      "description": "Description",
+      "currency": "Currency",
+      "account": "Account",
+      "debit": "Debit",
+      "credit": "Credit",
+      "addLine": "Add line",
+      "removeLine": "Remove line",
+      "submit": "Post entry",
+      "difference": "Difference: {amount}"
+    }
+  },
+  "accessControl": {
+    "portalTitle": "My access QR",
+    "noActiveContract": "You need an active contract to get an access QR.",
+    "qrLabel": "Access QR code",
+    "qrHint": "Show this code at the front desk. It refreshes automatically and each code expires after {minutes} minutes.",
+    "myEntriesTitle": "My entries",
+    "conciergeTitle": "Access control",
+    "backToConcierge": "Back to front desk",
+    "verifyTitle": "Verify QR",
+    "verifyHint": "Scan the resident's QR with the phone camera or a scanner, or paste the code.",
+    "codeLabel": "QR code or link",
+    "verifySubmit": "Verify and log entry",
+    "logTitle": "Entry log",
+    "emptyLog": "No entries logged yet.",
+    "unknownResident": "Unrecognized code",
+    "granted": "Access granted",
+    "denied": "Access denied",
+    "reason": {
+      "invalid_code": "Invalid code or from another organization.",
+      "expired_code": "The code expired. Ask the resident to refresh their QR.",
+      "contract_not_found": "Contract not found.",
+      "contract_inactive": "The contract is not active."
+    }
   },
   "insurance": {
     "title": "Building insurance",
