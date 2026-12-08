@@ -155,7 +155,8 @@
     "concierge": "Conserjería",
     "auditLog": "Auditoría",
     "accounting": "Contabilidad",
-    "insurance": "Seguros"
+    "insurance": "Seguros",
+    "unitDeliveries": "Entregas de unidades"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1082,7 +1083,8 @@
       "floor": "Piso",
       "view": "Ver"
     },
-    "maintenanceTab": "Mantenimiento"
+    "maintenanceTab": "Mantenimiento",
+    "transferTab": "Transferir"
   },
   "landing": {
     "nav": {
@@ -3937,6 +3939,7 @@
       "payments_imported": "Importó pagos",
       "charge_created": "Creó un cargo",
       "unit_areas_updated": "Actualizó las superficies de unidades",
+      "unit_transferred": "Transfirió una unidad",
       "late_fee_waived": "Condonó una mora",
       "statements_generated": "Generó estados de cuenta",
       "statement_sent": "Envió un estado de cuenta",
@@ -4917,6 +4920,46 @@
     "banner": {
       "summary": "Seguros: {expired} vencidos y {soon} por vencer en 30 días.",
       "review": "Revisar"
+    }
+  },
+  "unitTransfers": {
+    "title": "Transferir unidad",
+    "subtitle": "Cambia el responsable de la unidad desde la fecha de entrega. Los cargos del mes se prorratean por días y cada parte conserva su historial y deuda.",
+    "deliveryDate": "Fecha de entrega",
+    "existingParty": "Nuevo responsable",
+    "newPartyOption": "Crear un responsable nuevo",
+    "newPartyHint": "Responsable nuevo (solo si no lo elegiste arriba)",
+    "fullName": "Nombre completo",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "prorationHint": "Los días anteriores a la entrega quedan con el responsable actual; desde la entrega, con el nuevo. Los cargos de meses posteriores pasan completos al nuevo responsable.",
+    "submit": "Transferir unidad",
+    "done": "Unidad transferida.",
+    "history": "Historial de transferencias",
+    "historyEmpty": "Esta unidad no tiene transferencias.",
+    "historyRow": "{from} → {to}",
+    "errors": {
+      "NO_ACTIVE_CONTRACT": "La unidad no tiene un contrato activo para transferir.",
+      "SAME_PARTY": "El nuevo responsable ya tiene la unidad.",
+      "DELIVERY_BEFORE_START": "La fecha de entrega debe ser posterior al inicio del contrato actual.",
+      "PERIOD_CLOSED": "El período de la entrega está cerrado.",
+      "VALIDATION_ERROR": "Revisa los datos: indica una fecha y elige un responsable o escribe el nombre de uno nuevo, no ambos.",
+      "generic": "No se pudo transferir la unidad."
+    },
+    "deliveries": {
+      "title": "Entregas de unidades",
+      "subtitle": "Unidades pendientes de entrega y entregadas, por inmobiliaria.",
+      "markTitle": "Marcar responsable como inmobiliaria",
+      "markLabel": "Responsable",
+      "markPlaceholder": "Elige un responsable",
+      "mark": "Marcar como inmobiliaria",
+      "unmark": "Quitar marca",
+      "error": "No se pudo guardar.",
+      "empty": "Aún no hay inmobiliarias marcadas.",
+      "pending": "Pendientes de entrega ({count})",
+      "delivered": "Entregadas ({count})",
+      "none": "Ninguna.",
+      "since": "Desde {date}"
     }
   }
 }

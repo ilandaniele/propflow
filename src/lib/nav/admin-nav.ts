@@ -81,6 +81,7 @@ export const ADMIN_NAV_MODULES: AdminNavModule[] = [
     items: [
       { href: '/dashboard/properties', labelKey: 'properties' },
       { href: '/dashboard/units', labelKey: 'units' },
+      { href: '/dashboard/units/deliveries', labelKey: 'unitDeliveries' },
       { href: '/dashboard/tenants', labelKey: 'tenants' },
       { href: '/dashboard/contracts', labelKey: 'contracts' },
       { href: '/dashboard/leads', labelKey: 'leads' },

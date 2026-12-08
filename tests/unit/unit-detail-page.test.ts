@@ -105,6 +105,14 @@ vi.mock('@/components/maintenance/MaintenanceUnitHistory', () => ({
   MaintenanceUnitHistory: () => null,
 }));
 
+vi.mock('@/lib/unit-transfers/queries', () => ({
+  listUnitTransfers: vi.fn(async () => []),
+}));
+
+vi.mock('@/components/unit-transfers/UnitTransferSection', () => ({
+  UnitTransferSection: () => null,
+}));
+
 vi.mock('@/components/custom-fields/CustomFieldsCard', () => ({
   CustomFieldsCard: () => null,
 }));

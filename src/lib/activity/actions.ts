@@ -16,6 +16,7 @@ const ACTION_MODULE = {
   expense_recorded: 'expenses',
   incident_resolved: 'incidents',
   cleaning_scheduled: 'operations',
+  unit_transferred: 'operations',
   payment_created: 'payments',
   payment_approved: 'payments',
   payment_rejected: 'payments',

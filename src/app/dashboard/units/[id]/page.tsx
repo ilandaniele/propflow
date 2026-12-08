@@ -20,6 +20,8 @@ import { CustomFieldsCard } from '@/components/custom-fields/CustomFieldsCard';
 import { formatDate } from '@/lib/format-date';
 import { listMaintenanceOrders } from '@/lib/maintenance/queries';
 import { MaintenanceUnitHistory } from '@/components/maintenance/MaintenanceUnitHistory';
+import { UnitTransferSection } from '@/components/unit-transfers/UnitTransferSection';
+import { listUnitTransfers } from '@/lib/unit-transfers/queries';
 
 export const metadata: Metadata = { title: 'Unit Details' };
 
@@ -76,11 +78,12 @@ export default async function UnitDetailPage({ params }: Props) {
         : t('toiletType.none');
 
   // Pre-fetch images for the Images tab (server-side, avoids client waterfall)
-  const [imagesResult, beds, tenantOptions, maintenanceRows] = await Promise.all([
+  const [imagesResult, beds, tenantOptions, maintenanceRows, transfers] = await Promise.all([
     getUnitImagesAdmin(id),
     listUnitBeds(ctx.orgId, id),
     listTenantOptions(ctx.orgId),
     listMaintenanceOrders(ctx.orgId, { unitId: id }),
+    listUnitTransfers(ctx.orgId, id),
   ]);
   const initialImages = imagesResult.data ?? [];
 
@@ -192,6 +195,12 @@ export default async function UnitDetailPage({ params }: Props) {
       label: t('maintenanceTab'),
       badge: maintenanceRows.length,
       content: <MaintenanceUnitHistory rows={maintenanceRows} />,
+    },
+    {
+      id: 'transfer',
+      label: t('transferTab'),
+      badge: transfers.length,
+      content: <UnitTransferSection unitId={id} tenants={tenantOptions} transfers={transfers} />,
     },
   ];
 

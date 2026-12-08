@@ -155,7 +155,8 @@
     "concierge": "Concierge",
     "auditLog": "Audit log",
     "accounting": "Accounting",
-    "insurance": "Insurance"
+    "insurance": "Insurance",
+    "unitDeliveries": "Unit deliveries"
   },
   "tenants": {
     "title": "Tenants",
@@ -1082,7 +1083,8 @@
       "floor": "Floor",
       "view": "View"
     },
-    "maintenanceTab": "Maintenance"
+    "maintenanceTab": "Maintenance",
+    "transferTab": "Transfer"
   },
   "landing": {
     "nav": {
@@ -3937,6 +3939,7 @@
       "payments_imported": "Imported payments",
       "charge_created": "Created a charge",
       "unit_areas_updated": "Updated unit areas",
+      "unit_transferred": "Transferred a unit",
       "late_fee_waived": "Waived a late fee",
       "statements_generated": "Generated statements",
       "statement_sent": "Sent a statement",
@@ -4917,6 +4920,46 @@
     "banner": {
       "summary": "Insurance: {expired} expired and {soon} expiring within 30 days.",
       "review": "Review"
+    }
+  },
+  "unitTransfers": {
+    "title": "Transfer unit",
+    "subtitle": "Change who is responsible for the unit from the delivery date. The month's charges are prorated by day and each party keeps its own history and debt.",
+    "deliveryDate": "Delivery date",
+    "existingParty": "New responsible party",
+    "newPartyOption": "Create a new party",
+    "newPartyHint": "New party (only if you did not pick one above)",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "prorationHint": "Days before delivery stay with the current party; from delivery on, with the new one. Charges for later months move entirely to the new party.",
+    "submit": "Transfer unit",
+    "done": "Unit transferred.",
+    "history": "Transfer history",
+    "historyEmpty": "This unit has no transfers.",
+    "historyRow": "{from} → {to}",
+    "errors": {
+      "NO_ACTIVE_CONTRACT": "The unit has no active contract to transfer.",
+      "SAME_PARTY": "The new party already holds the unit.",
+      "DELIVERY_BEFORE_START": "The delivery date must be after the current contract starts.",
+      "PERIOD_CLOSED": "The delivery period is closed.",
+      "VALIDATION_ERROR": "Check the data: give a date and either pick a party or type a new one's name, not both.",
+      "generic": "The unit could not be transferred."
+    },
+    "deliveries": {
+      "title": "Unit deliveries",
+      "subtitle": "Units pending delivery and delivered, per developer.",
+      "markTitle": "Flag a party as developer",
+      "markLabel": "Party",
+      "markPlaceholder": "Pick a party",
+      "mark": "Flag as developer",
+      "unmark": "Remove flag",
+      "error": "Could not save.",
+      "empty": "No developers flagged yet.",
+      "pending": "Pending delivery ({count})",
+      "delivered": "Delivered ({count})",
+      "none": "None.",
+      "since": "Since {date}"
     }
   }
 }
