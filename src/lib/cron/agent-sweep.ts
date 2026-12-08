@@ -3,6 +3,8 @@ import { ensureCalendarSyncJobs } from '@/lib/calendar/sync';
 import { scanSpeedToLead, scanVisitConfirmationCalls } from '@/lib/agent/voice/scanners';
 import { failStaleCalls } from '@/lib/agent/voice/usage';
 import { syncDueUnitCalendars } from '@/lib/unit-calendar/sync';
+import { runChargeNotices } from '@/lib/notifications/charge-notices';
+import { limaToday } from '@/lib/document-expirations/status';
 import { withDbRetry } from '@/lib/db/retry';
 import { log } from '@/lib/log';
 
@@ -13,6 +15,7 @@ const SWEEP_STEPS = {
   visitConfirmationCalls: scanVisitConfirmationCalls,
   staleCallsFailed: failStaleCalls,
   unitCalendarsSynced: syncDueUnitCalendars,
+  billingNoticesSent: () => runChargeNotices(limaToday()),
 } satisfies Record<string, () => Promise<number>>;
 
 export type AgentSweepResult = Record<keyof typeof SWEEP_STEPS, number> & { failed: number };

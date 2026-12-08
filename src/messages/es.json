@@ -4713,5 +4713,32 @@
       "deleted": "Fondo eliminado",
       "billed": "{created} cargos creados. Facturado: S/ {billed}. Sin facturar (unidades vacías): S/ {unbilled}."
     }
+  },
+  "billingNotices": {
+    "defaultDescription": "Cargo",
+    "noDueDate": "fecha por confirmar",
+    "chargeIssued": {
+      "inboxTitle": "Nuevo cargo emitido",
+      "inboxBody": "{description} por {amount}, vence el {dueDate}.",
+      "subject": "Nuevo cargo: {description}",
+      "greeting": "Hola {name},",
+      "body": "Se emitió un nuevo cargo: {description} por {amount}, con vencimiento el {dueDate}.",
+      "cta": "Ver y pagar en el portal"
+    },
+    "paymentDue": {
+      "inboxTitle": "Pago por vencer",
+      "inboxBody": "{description} por {amount} vence el {dueDate}.",
+      "subject": "Tu pago vence el {dueDate}",
+      "greeting": "Hola {name},",
+      "body": "Te recordamos que tu pago {description} por {amount} vence el {dueDate}.",
+      "cta": "Pagar en el portal"
+    },
+    "settings": {
+      "title": "Avisos de cobro a inquilinos",
+      "help": "Los inquilinos reciben un aviso cuando se emite un cargo y otro antes de su vencimiento. Elige con cuántos días de anticipación (0 = el mismo día).",
+      "daysLabel": "Días antes",
+      "save": "Guardar",
+      "saved": "Guardado"
+    }
   }
 }

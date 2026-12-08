@@ -110,7 +110,6 @@ describe('runReminderEngine honours email opt-outs (real SQL)', () => {
       const [contract] = await db.insert(schema.contracts)
         .values({ orgId: org.id, tenantId: tenant.id, unitId: unit.id, startDate: '2026-01-01', endDate: addDays(today, 10), monthlyRent: '800.00', status: 'active' })
         .returning();
-      await db.insert(schema.charges).values({ orgId: org.id, contractId: contract.id, tenantId: tenant.id, amount: '800.00', dueDate: today });
       return { profile, contract };
     }
 
@@ -124,7 +123,6 @@ describe('runReminderEngine honours email opt-outs (real SQL)', () => {
       .map(([opts]) => `${opts.to}:${opts.context}`)
       .sort();
     expect(recipients).toContain('opted-in@example.com:lease_renewal');
-    expect(recipients).toContain('opted-in@example.com:payment_due');
     expect(recipients.filter((r) => r.startsWith('opted-out@example.com'))).toEqual([]);
 
     const [skipped] = await db.select({ status: schema.reminders.status, channel: schema.reminders.channel })
@@ -135,6 +133,6 @@ describe('runReminderEngine honours email opt-outs (real SQL)', () => {
     const inbox = await db.select({ type: schema.notificationInbox.type })
       .from(schema.notificationInbox)
       .where(eq(schema.notificationInbox.profileId, optedOut.profile.id));
-    expect(inbox.map((i) => i.type).sort()).toEqual(['lease_renewal', 'payment_due']);
+    expect(inbox.map((i) => i.type)).toEqual(['lease_renewal']);
   });
 });

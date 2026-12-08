@@ -34,6 +34,11 @@ vi.mock('@/lib/receipts/payment-receipt', () => ({
   })),
 }));
 
+vi.mock('@/lib/notifications/billing-notice-ledger', () => ({
+  claimNotices: vi.fn(async (claims: { kind: string; targetId: string }[]) => new Map(claims.map((c) => [`${c.kind}:${c.targetId}`, 'notice-1']))),
+  recordNoticeOutcomes: vi.fn(async () => undefined),
+}));
+
 vi.mock('@/lib/log', () => ({
   log: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), paymentApproved: vi.fn() },
 }));

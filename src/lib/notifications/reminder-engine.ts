@@ -1,7 +1,7 @@
 /**
  * Reminder engine — IC-D1
  *
- * Pure logic: evaluates lease-renewal + payment-due reminders.
+ * Pure logic: evaluates lease-renewal + task reminders.
  * Called from POST /api/cron/reminders.
  * Constraints:
  *   - Must complete < 60s for an org with thousands of active charges/contracts
@@ -9,7 +9,7 @@
  *   - Deduplicates via existing `reminders` rows to prevent double-send
  *   - On email failure: logs + marks reminder as failed; cron retries next run (A10)
  *   - Lease-renewal window: 30 days before end_date
- *   - Payment-due window: due_date and 3 days before
+ *   - Payment-due notices live in charge-notices.ts
  *
  * Migrated from Supabase admin client to Drizzle ORM (W6).
  */
@@ -20,7 +20,6 @@ import {
   contracts,
   tenants,
   units,
-  charges,
   reminders,
   notificationInbox,
   tenantTasks,
@@ -36,7 +35,6 @@ import { emit } from '@/lib/events/emit';
 import { formatDate } from '@/lib/format-date';
 
 const LEASE_RENEWAL_DAYS = 30;
-const PAYMENT_DUE_DAYS_AHEAD = 3;
 const TASK_REMINDER_HOURS = 24;
 const PAGE_SIZE = 200; // rows per pagination batch
 const OPTED_OUT: SendEmailResult = { success: false, error: 'email_opt_out' };
@@ -44,7 +42,6 @@ const OPTED_OUT: SendEmailResult = { success: false, error: 'email_opt_out' };
 export interface ReminderRunResult {
   orgId: string;
   contractsProcessed: number;
-  chargesProcessed: number;
   remindersSent: number;
   remindersFailed: number;
   durationMs: number;
@@ -99,17 +96,12 @@ async function processOrg(
 ): Promise<ReminderRunResult> {
   const start = Date.now();
   let contractsProcessed = 0;
-  let chargesProcessed = 0;
   let remindersSent = 0;
   let remindersFailed = 0;
 
   const today = todayStr();
   const renewalCutoff = addDays(today, LEASE_RENEWAL_DAYS);
-  const paymentCutoff = addDays(today, PAYMENT_DUE_DAYS_AHEAD);
-  const [leaseRenewalOptOuts, paymentDueOptOuts] = await Promise.all([
-    loadEmailOptOuts(orgId, 'lease_renewal'),
-    loadEmailOptOuts(orgId, 'payment_due'),
-  ]);
+  const leaseRenewalOptOuts = await loadEmailOptOuts(orgId, 'lease_renewal');
 
   // ── Lease-renewal reminders ────────────────────────────────────────────────
   let contractOffset = 0;
@@ -225,108 +217,6 @@ async function processOrg(
     }
 
     if (contractRows.length < PAGE_SIZE) break;
-    if (Date.now() - globalStart > 50_000) break;
-  }
-
-  // ── Payment-due reminders ──────────────────────────────────────────────────
-  let chargeOffset = 0;
-  while (true) {
-    const chargeRows = await db
-      .select({
-        id:          charges.id,
-        amount:      charges.amount,
-        dueDate:     charges.dueDate,
-        description: charges.description,
-        tenantId:    charges.tenantId,
-      })
-      .from(charges)
-      .where(and(
-        eq(charges.orgId, orgId),
-        gte(charges.dueDate, today),
-        lte(charges.dueDate, paymentCutoff),
-      ))
-      .orderBy(charges.dueDate)
-      .limit(PAGE_SIZE)
-      .offset(chargeOffset);
-
-    if (!chargeRows || chargeRows.length === 0) break;
-    chargeOffset += chargeRows.length;
-    chargesProcessed += chargeRows.length;
-
-    const tenantIds2 = chargeRows.map((c) => c.tenantId).filter(Boolean) as string[];
-    const tenantMap2 = new Map<string, { fullName: string | null; email: string | null; profileId: string | null }>();
-    if (tenantIds2.length > 0) {
-      const tenantRows2 = await db
-        .select({ id: tenants.id, fullName: tenants.fullName, email: tenants.email, profileId: tenants.profileId })
-        .from(tenants)
-        .where(and(eq(tenants.orgId, orgId), inArray(tenants.id, tenantIds2)));
-      for (const t of tenantRows2) tenantMap2.set(t.id, { fullName: t.fullName, email: t.email, profileId: t.profileId });
-    }
-
-    for (const charge of chargeRows) {
-      const tenant = tenantMap2.get(charge.tenantId ?? '');
-      if (!tenant?.email) continue;
-
-      const existing = await db
-        .select({ id: reminders.id })
-        .from(reminders)
-        .where(and(
-          eq(reminders.orgId, orgId),
-          eq(reminders.type, 'payment_due'),
-          eq(reminders.targetType, 'charge'),
-          eq(reminders.targetId, charge.id),
-          eq(reminders.scheduledFor, today),
-          inArray(reminders.status, ['sent', 'scheduled']),
-        ))
-        .limit(1);
-
-      if (existing.length > 0) continue;
-
-      const message = `A payment of $${charge.amount} is due on ${charge.dueDate}${charge.description ? ` (${charge.description})` : ''}. Please log in to your portal to make your payment.`;
-
-      const { subject, html } = buildReminderEmail({
-        recipientName: tenant.fullName ?? 'Tenant',
-        type: 'payment_due',
-        message,
-        siteUrl,
-      });
-
-      const emailResult = acceptsEmail(paymentDueOptOuts, tenant.profileId)
-        ? await sendEmail({ to: tenant.email, subject, html, context: 'payment_due' })
-        : OPTED_OUT;
-
-      const [reminder] = await db
-        .insert(reminders)
-        .values({
-          orgId,
-          type: 'payment_due',
-          targetType: 'charge',
-          targetId: charge.id,
-          channel: emailResult === OPTED_OUT ? 'in_app' : 'both',
-          scheduledFor: today,
-          sentAt: emailResult.success ? new Date() : null,
-          status: emailStatus(emailResult),
-          messagePreview: message.slice(0, 200),
-          error: emailResult.success ? null : emailResult.error,
-        })
-        .returning({ id: reminders.id });
-
-      if (reminder && tenant.profileId) {
-        await db.insert(notificationInbox).values({
-          orgId,
-          profileId: tenant.profileId,
-          type: 'payment_due',
-          title: 'Payment Due Reminder',
-          body: message.slice(0, 200),
-          relatedType: 'charge',
-          relatedId: charge.id,
-        });
-      }
-
-      if (emailResult.success) { remindersSent++; } else if (emailResult !== OPTED_OUT) { remindersFailed++; }
-    }
-
-    if (chargeRows.length < PAGE_SIZE) break;
     if (Date.now() - globalStart > 50_000) break;
   }
 
@@ -491,7 +381,6 @@ async function processOrg(
   return {
     orgId,
     contractsProcessed,
-    chargesProcessed,
     remindersSent,
     remindersFailed,
     durationMs: Date.now() - start,

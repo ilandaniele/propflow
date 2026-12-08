@@ -4713,5 +4713,32 @@
       "deleted": "Fundo excluído",
       "billed": "{created} cobranças criadas. Faturado: S/ {billed}. Não faturado (unidades vagas): S/ {unbilled}."
     }
+  },
+  "billingNotices": {
+    "defaultDescription": "Cobrança",
+    "noDueDate": "data a confirmar",
+    "chargeIssued": {
+      "inboxTitle": "Nova cobrança emitida",
+      "inboxBody": "{description} de {amount}, vence em {dueDate}.",
+      "subject": "Nova cobrança: {description}",
+      "greeting": "Olá {name},",
+      "body": "Foi emitida uma nova cobrança: {description} de {amount}, com vencimento em {dueDate}.",
+      "cta": "Ver e pagar no portal"
+    },
+    "paymentDue": {
+      "inboxTitle": "Pagamento a vencer",
+      "inboxBody": "{description} de {amount} vence em {dueDate}.",
+      "subject": "Seu pagamento vence em {dueDate}",
+      "greeting": "Olá {name},",
+      "body": "Lembramos que seu pagamento {description} de {amount} vence em {dueDate}.",
+      "cta": "Pagar no portal"
+    },
+    "settings": {
+      "title": "Avisos de cobrança aos inquilinos",
+      "help": "Os inquilinos recebem um aviso quando uma cobrança é emitida e outro antes do vencimento. Escolha com quantos dias de antecedência (0 = no dia do vencimento).",
+      "daysLabel": "Dias antes",
+      "save": "Salvar",
+      "saved": "Salvo"
+    }
   }
 }

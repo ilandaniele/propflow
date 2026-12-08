@@ -101,6 +101,22 @@ export const WHATSAPP_TEMPLATE_CATALOG: TemplateDefinition[] = [
     bodyExamples: ['María', 'Olva Courier', 'Depto 302'],
     usedBy: 'src/lib/concierge/notify.ts (PACKAGE_TEMPLATE)',
   },
+  {
+    name: 'cargo_emitido',
+    category: 'UTILITY',
+    language: 'es',
+    body: 'Hola {{1}}, se emitió un nuevo cargo: *{{2}}* por {{3}}, con vencimiento el {{4}}. Puedes verlo y pagarlo en tu portal de inquilino.',
+    bodyExamples: ['María', 'Alquiler diciembre 2026', 'S/ 1,200.00', '05/12/2026'],
+    usedBy: 'src/lib/notifications/charge-notices.ts (CHARGE_NOTICE_TEMPLATES.charge_issued)',
+  },
+  {
+    name: 'pago_por_vencer',
+    category: 'UTILITY',
+    language: 'es',
+    body: 'Hola {{1}}, te recordamos que tu pago *{{2}}* por {{3}} vence el {{4}}. Puedes pagarlo desde tu portal de inquilino.',
+    bodyExamples: ['María', 'Alquiler diciembre 2026', 'S/ 1,200.00', '05/12/2026'],
+    usedBy: 'src/lib/notifications/charge-notices.ts (CHARGE_NOTICE_TEMPLATES.payment_due)',
+  },
 ];
 
 /** Number of `{{n}}` placeholders referenced in a template body. */
