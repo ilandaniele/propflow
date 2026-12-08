@@ -16,6 +16,7 @@ import { phantomRooms, units, properties } from '@/lib/db/schema';
 import { eq, asc, and } from 'drizzle-orm';
 import { getTranslations } from 'next-intl/server';
 import { PhantomRoomForm } from './PhantomRoomForm';
+import { formatDate } from '@/lib/format-date';
 
 export const dynamic = 'force-dynamic';
 
@@ -145,7 +146,7 @@ export default async function PhantomRoomsPage() {
                       {unit ? `${unit.label}${unit.property_name ? ` — ${unit.property_name}` : ''}` : '—'}
                     </td>
                     <td className="px-4 py-3 text-slate-400 text-xs">
-                      {room.resolvedAt ? new Date(room.resolvedAt).toLocaleDateString('es-AR') : '—'}
+                      {room.resolvedAt ? formatDate(room.resolvedAt) : '—'}
                     </td>
                   </tr>
                 );

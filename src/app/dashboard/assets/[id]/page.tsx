@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { DueBadge } from '../DueBadge';
 import { TaskForm } from './TaskForm';
 import { CompleteTaskForm } from './CompleteTaskForm';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Asset' };
 
@@ -88,7 +89,7 @@ export default async function AssetPage({ params }: { params: Promise<{ id: stri
             {logs.map((entry) => (
               <li key={entry.id} className="px-4 py-3 text-sm flex flex-wrap justify-between gap-2">
                 <span>
-                  <span className="tabular-nums text-slate-500 mr-2">{entry.doneOn}</span>
+                  <span className="tabular-nums text-slate-500 mr-2">{formatDate(entry.doneOn)}</span>
                   <span className="font-medium text-slate-900">{entry.taskTitle}</span>
                   {entry.notes && <span className="block text-xs text-slate-500">{entry.notes}</span>}
                 </span>

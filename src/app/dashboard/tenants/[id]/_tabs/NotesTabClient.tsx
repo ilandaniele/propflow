@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { addInternalNote } from '@/app/actions/tenants';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import type { ActionResult } from '@/lib/errors';
+import { formatDateTime } from '@/lib/format-date';
 
 export interface Note {
   id: string;
@@ -68,7 +69,7 @@ export function NotesTabClient({ notes, tenantId }: NotesTabClientProps) {
             {notes.map((n) => (
               <div key={n.id} className="border border-slate-100 rounded-lg p-3">
                 <p className="text-sm text-slate-800 whitespace-pre-wrap">{n.content}</p>
-                <p className="text-xs text-slate-400 mt-2">{new Date(n.created_at).toLocaleString()}</p>
+                <p className="text-xs text-slate-400 mt-2">{formatDateTime(n.created_at)}</p>
               </div>
             ))}
           </div>

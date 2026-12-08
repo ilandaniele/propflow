@@ -15,6 +15,7 @@ import { ContractDocumentPanel } from './ContractDocumentPanel';
 import { SignatureEvidenceList } from './SignatureEvidenceList';
 import { HandoverCards } from './HandoverCards';
 import { CustomFieldsCard } from '@/components/custom-fields/CustomFieldsCard';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Contract' };
 
@@ -78,7 +79,7 @@ export default async function ContractDetailPage({ params }: Props) {
         </div>
         <p className="text-sm text-slate-500 mt-1">
           {[contract.contractCode, contract.propertyName, contract.unitLabel].filter(Boolean).join(' · ')}
-          {' · '}{contract.startDate} → {contract.endDate ?? '—'}
+          {' · '}{formatDate(contract.startDate)} → {contract.endDate ? formatDate(contract.endDate) : '—'}
           {' · '}S/ {Number(contract.monthlyRent).toLocaleString('es-PE', { minimumFractionDigits: 2 })}
         </p>
       </div>

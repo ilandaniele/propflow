@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { redirect } from 'next/navigation';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { getPortalPreviewVisitors } from '@/lib/portal-preview/queries';
+import { formatDate } from '@/lib/format-date';
 
 interface Props {
   tenantId: string;
@@ -57,7 +58,7 @@ export async function VisitorsSection({ tenantId }: Props) {
               {visitors.map((v) => (
                 <tr key={v.id} className="hover:bg-slate-50 transition-colors">
                   <td className="py-2 pr-4 text-slate-700">
-                    {v.visit_date}
+                    {formatDate(v.visit_date)}
                   </td>
                   <td className="py-2 pr-4 font-medium text-slate-900">
                     {v.visitor_name}

@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusPill } from '@/components/ui/Badge';
 import type { IncidentStatusEvent } from '@/lib/incidents/history';
+import { formatDateTime } from '@/lib/format-date';
 
 export async function IncidentStatusHistory({ events }: { events: IncidentStatusEvent[] }) {
   const t = await getTranslations('incidentHistory');
@@ -20,7 +21,7 @@ export async function IncidentStatusHistory({ events }: { events: IncidentStatus
                 <StatusPill status={event.toStatus} />
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                {event.changedByName ?? t('unknown')} · {event.createdAt.toLocaleString('es-PE')}
+                {event.changedByName ?? t('unknown')} · {formatDateTime(event.createdAt)}
               </p>
             </li>
           ))}

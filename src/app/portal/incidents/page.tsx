@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { StatusPill, PriorityPill } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Button } from '@/components/ui/Button';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'My Incidents' };
 
@@ -69,7 +70,7 @@ export default async function PortalIncidentsPage() {
                     </div>
                     <p className="font-medium text-slate-900 text-sm truncate">{incident.title}</p>
                     <p className="text-xs text-slate-400">
-                      {incident.createdAt ? new Date(incident.createdAt).toLocaleDateString() : '—'}
+                      {incident.createdAt ? formatDate(incident.createdAt) : '—'}
                     </p>
                   </div>
                   <StatusPill status={incident.status} />

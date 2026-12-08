@@ -4,6 +4,7 @@ import { useActionState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { requestOwnerLinkCode, unlinkOwnerAssistant } from '@/app/actions/owner-assistant';
 import type { AssistantActivity } from '@/lib/owner-assistant/activity';
+import { formatDateTime } from '@/lib/format-date';
 
 const BUTTON = 'rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50';
 
@@ -81,7 +82,7 @@ export function OwnerAssistant({ linkedPhone, activity, voiceEnabled }: { linked
             {activity.map((row) => (
               <li key={row.id} className="flex justify-between gap-3 py-2">
                 <span className="text-slate-700">{t.has(`kinds.${row.kind}`) ? t(`kinds.${row.kind}`) : row.kind} · {row.outcome}</span>
-                <time className="text-xs text-slate-500" dateTime={new Date(row.createdAt).toISOString()}>{new Date(row.createdAt).toLocaleString()}</time>
+                <time className="text-xs text-slate-500" dateTime={new Date(row.createdAt).toISOString()}>{formatDateTime(row.createdAt)}</time>
               </li>
             ))}
           </ul>

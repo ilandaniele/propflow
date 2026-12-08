@@ -18,8 +18,6 @@ describe('CreateUtilityContractSchema', () => {
       monthly_estimate: '',
       start_date: '',
       notes: '',
-      holder_kind: 'owner',
-      holder_name: ' Ana Pérez ',
     });
     expect(parsed).toEqual({
       property_id: propertyId,
@@ -30,22 +28,30 @@ describe('CreateUtilityContractSchema', () => {
       monthly_estimate: undefined,
       start_date: undefined,
       notes: undefined,
-      holder_kind: 'owner',
-      holder_name: 'Ana Pérez',
     });
+  });
+
+  it('keeps holder fields optional and trims them when sent', () => {
+    const base = { property_id: propertyId, utility_type: 'luz', provider: 'Luz del Sur' };
+    const withoutHolder = CreateUtilityContractSchema.parse(base);
+    expect(withoutHolder.holder_kind).toBeUndefined();
+    expect(withoutHolder.holder_name).toBeUndefined();
+    expect(CreateUtilityContractSchema.parse({ ...base, holder_kind: 'owner', holder_name: ' Ana Pérez ' }))
+      .toMatchObject({ holder_kind: 'owner', holder_name: 'Ana Pérez' });
   });
 
   it('coerces the monthly estimate', () => {
     const parsed = CreateUtilityContractSchema.parse({
-      property_id: propertyId, utility_type: 'agua', provider: 'Sedapal', holder_kind: 'tenant', holder_name: 'X', monthly_estimate: '85.5',
+      property_id: propertyId, utility_type: 'agua', provider: 'Sedapal', monthly_estimate: '85.5',
     });
     expect(parsed.monthly_estimate).toBe(85.5);
   });
 
   it('rejects unknown types, holder kinds, negative estimates and bad dates', () => {
-    const base = { property_id: propertyId, utility_type: 'gas', provider: 'Calidda', holder_kind: 'owner', holder_name: 'X' };
+    const base = { property_id: propertyId, utility_type: 'gas', provider: 'Calidda' };
     expect(CreateUtilityContractSchema.safeParse({ ...base, utility_type: 'cable' }).success).toBe(false);
     expect(CreateUtilityContractSchema.safeParse({ ...base, holder_kind: 'bank' }).success).toBe(false);
+    expect(CreateUtilityContractSchema.safeParse({ ...base, holder_name: 'x'.repeat(121) }).success).toBe(false);
     expect(CreateUtilityContractSchema.safeParse({ ...base, monthly_estimate: '-1' }).success).toBe(false);
     expect(CreateUtilityContractSchema.safeParse({ ...base, start_date: '01/02/2026' }).success).toBe(false);
     expect(CreateUtilityContractSchema.safeParse({ ...base, provider: '  ' }).success).toBe(false);

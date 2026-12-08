@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { MessageBadges } from '@/components/messages/MessageBadges';
 import { MessageAttachmentLink } from '@/components/messages/MessageAttachmentLink';
 import { CloseMessageForm, ReplyForm } from './InboxForms';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Mensajes' };
 
@@ -50,7 +51,7 @@ export default async function TenantMessagesInboxPage({ searchParams }: { search
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="font-medium text-slate-900">{message.subject}</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">{message.senderName ?? t('unknownSender')} · {message.createdAt.toISOString().slice(0, 10)}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{message.senderName ?? t('unknownSender')} · {formatDate(message.createdAt)}</p>
                 </div>
                 <MessageBadges kind={message.kind} status={message.status} />
               </div>

@@ -7,12 +7,11 @@ import { getAppOrigin } from '@/lib/widget/origins';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CreateApiKeyForm, RevokeApiKeyForm } from './ApiKeyForms';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'API' };
 
 const ENDPOINTS = ['/api/v1/properties', '/api/v1/units', '/api/v1/tenants', '/api/v1/payments?month=YYYY-MM'];
-
-const formatDate = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : '—');
 
 const mcpConfigExample = (url: string) =>
   JSON.stringify(
@@ -61,8 +60,8 @@ export default async function ApiKeysPage() {
                 <tr key={key.id} className="border-b border-slate-50">
                   <td className="py-2 pr-4 text-slate-900">{key.name}</td>
                   <td className="py-2 pr-4 font-mono text-xs text-slate-600">pf_{key.prefix}_…</td>
-                  <td className="py-2 pr-4 text-slate-500">{formatDate(key.createdAt)}</td>
-                  <td className="py-2 pr-4 text-slate-500">{formatDate(key.lastUsedAt)}</td>
+                  <td className="py-2 pr-4 text-slate-500">{formatDate(key.createdAt) || '—'}</td>
+                  <td className="py-2 pr-4 text-slate-500">{formatDate(key.lastUsedAt) || '—'}</td>
                   <td className="py-2">
                     {key.revokedAt ? <span className="text-slate-400">{t('revoked')}</span> : <RevokeApiKeyForm id={key.id} />}
                   </td>

@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import type { ActivityEvent } from '@/lib/tenants/activity-feed';
+import { formatDateTime } from '@/lib/format-date';
 
 const TYPE_COLORS: Record<string, string> = {
   payment: 'bg-green-100 text-green-700',
@@ -34,7 +35,7 @@ export async function ActivityTab({ events }: { events: ActivityEvent[] }) {
                     {e.status && (
                       <p className="text-xs text-slate-400">{e.status}</p>
                     )}
-                    <p className="text-xs text-slate-400 mt-0.5">{new Date(e.createdAt).toLocaleString()}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{formatDateTime(e.createdAt)}</p>
                   </div>
                 </div>
               </li>

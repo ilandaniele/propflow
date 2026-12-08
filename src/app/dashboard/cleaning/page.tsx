@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Card } from '@/components/ui/Card';
 import { CreateCleaningTaskForm } from './CreateCleaningTaskForm';
+import { formatDate } from '@/lib/format-date';
 
 export default async function CleaningPage() {
   const ctx = await requireAdmin();
@@ -53,7 +54,7 @@ export default async function CleaningPage() {
                 {grouped[status].map(task => (
                   <div key={task.id} className="border border-slate-200 rounded-lg p-3 bg-white text-sm">
                     <p className="font-medium text-slate-900">{task.title}</p>
-                    <p className="text-xs text-slate-500 mt-1">{task.scheduledDate}</p>
+                    <p className="text-xs text-slate-500 mt-1">{formatDate(task.scheduledDate)}</p>
                     {task.notes && <p className="text-xs text-slate-400 mt-0.5">{task.notes}</p>}
                   </div>
                 ))}

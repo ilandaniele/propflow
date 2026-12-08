@@ -17,6 +17,7 @@ import { AdminPaymentsCsvButtons } from './AdminPaymentsCsvButtons';
 import { ReceiptButton } from '@/components/payments/ReceiptButton';
 import { resolveStoredFileUrl } from '@/lib/storage/resolve';
 import { PAYMENT_PROOF_BUCKET } from '@/lib/finance/payment-proof';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Payments' };
 
@@ -191,7 +192,7 @@ export default async function PaymentsPage() {
                   <td className="px-5 py-4 text-sm font-semibold text-slate-900">
                     S/ {Number(payment.amount).toLocaleString('es-PE', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="px-5 py-4 text-sm text-slate-500 hidden sm:table-cell">{payment.paidAt}</td>
+                  <td className="px-5 py-4 text-sm text-slate-500 hidden sm:table-cell">{formatDate(payment.paidAt)}</td>
                   <td className="px-5 py-4 text-sm text-slate-500 capitalize hidden md:table-cell">{payment.method}</td>
                   <td className="px-5 py-4"><StatusPill status={payment.status} /></td>
                   <td className="px-5 py-4 text-right space-x-3">

@@ -14,6 +14,7 @@ import { propertyMappings, properties } from '@/lib/db/schema';
 import { eq, asc } from 'drizzle-orm';
 import { getTranslations } from 'next-intl/server';
 import { PropertyMappingForm } from './PropertyMappingForm';
+import { formatDate } from '@/lib/format-date';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,7 +90,7 @@ export default async function PropertyMappingPage() {
                   </td>
                   <td className="px-4 py-3 text-slate-400 text-xs">
                     {row.lastMatchedAt
-                      ? new Date(row.lastMatchedAt).toLocaleDateString('es-AR')
+                      ? formatDate(row.lastMatchedAt)
                       : '—'}
                   </td>
                 </tr>

@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireAdmin } from '@/lib/auth/guards';
 import { listCsvImports } from '@/lib/dashboard/queries';
+import { formatDateTime } from '@/lib/format-date';
 
 export const dynamic = 'force-dynamic';
 
@@ -116,10 +117,7 @@ export default async function ImportLogsPage({
                   )}
                 </td>
                 <td className="px-4 py-3 text-slate-400 text-xs whitespace-nowrap">
-                  {new Date(row.createdAt).toLocaleDateString(undefined, {
-                    day: '2-digit', month: 'short', year: 'numeric',
-                    hour: '2-digit', minute: '2-digit',
-                  })}
+                  {formatDateTime(row.createdAt)}
                 </td>
               </tr>
             ))}

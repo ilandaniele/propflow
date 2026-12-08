@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { StatusPill, PriorityPill } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
 import { PortalCommentForm } from './PortalCommentForm';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Incident Details' };
 
@@ -63,9 +64,9 @@ export default async function PortalIncidentDetailPage({ params }: Props) {
       <div>
         <h1 className="text-xl font-bold text-slate-900">{incident.title}</h1>
         <p className="text-xs text-slate-400 mt-0.5">
-          Reported {incident.createdAt ? new Date(incident.createdAt).toLocaleDateString() : '—'} ·
+          Reported {incident.createdAt ? formatDate(incident.createdAt) : '—'} ·
           <span className="capitalize ml-1">{incident.category}</span>
-          {incident.resolvedAt && ` · Resolved ${new Date(incident.resolvedAt).toLocaleDateString()}`}
+          {incident.resolvedAt && ` · Resolved ${formatDate(incident.resolvedAt)}`}
         </p>
       </div>
 
@@ -87,7 +88,7 @@ export default async function PortalIncidentDetailPage({ params }: Props) {
                   <div className="flex items-center gap-2 mb-0.5">
                     <p className="text-xs font-medium text-slate-900">{comment.authorName ?? 'Team'}</p>
                     <p className="text-xs text-slate-400">
-                      {comment.createdAt ? new Date(comment.createdAt).toLocaleString() : '—'}
+                      {comment.createdAt ? formatDateTime(comment.createdAt) : '—'}
                     </p>
                   </div>
                   <p className="text-sm text-slate-700">{comment.body}</p>

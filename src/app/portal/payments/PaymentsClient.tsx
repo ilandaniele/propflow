@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { SkeletonTable, SkeletonStats } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CsvImportModal } from './CsvImportModal';
+import { formatDate } from '@/lib/format-date';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -57,7 +58,7 @@ function fmtAmount(n: number, currency: string): string {
 
 function fmtDate(d: string | null): string {
   if (!d) return '—';
-  return new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return formatDate(d);
 }
 
 // ── Component ────────────────────────────────────────────────────────────────

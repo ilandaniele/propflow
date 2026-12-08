@@ -10,6 +10,7 @@ import { listLinkableCharges, listPaymentIntents } from '@/lib/online-payments/q
 import { formatAmount, isIntentPayable } from '@/lib/online-payments/format';
 import { payLinkPath } from '@/lib/online-payments/token';
 import { CreatePaymentLinkForm } from './CreatePaymentLinkForm';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Online Payments' };
 
@@ -31,7 +32,7 @@ export default async function OnlinePaymentsPage({ searchParams }: Props) {
   ]);
   const chargeOptions = linkable.map((c) => ({
     id: c.id,
-    label: `${c.tenantName ?? t('unknownTenant')} — ${c.description ?? t('defaultConcept')} — ${formatAmount(c.amount, 'PEN')}${c.dueDate ? ` (${c.dueDate})` : ''}`,
+    label: `${c.tenantName ?? t('unknownTenant')} — ${c.description ?? t('defaultConcept')} — ${formatAmount(c.amount, 'PEN')}${c.dueDate ? ` (${formatDate(c.dueDate)})` : ''}`,
   }));
   const now = new Date();
 
@@ -77,7 +78,7 @@ export default async function OnlinePaymentsPage({ searchParams }: Props) {
                     </td>
                     <td className="px-4 py-3 text-slate-600">
                       {intent.paidAt && intent.amountPaid
-                        ? `${formatAmount(intent.amountPaid, intent.currency)} · ${intent.paidAt.toLocaleDateString('es-PE')}`
+                        ? `${formatAmount(intent.amountPaid, intent.currency)} · ${formatDate(intent.paidAt)}`
                         : '—'}
                     </td>
                     <td className="px-4 py-3">

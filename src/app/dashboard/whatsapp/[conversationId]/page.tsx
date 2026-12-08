@@ -8,6 +8,7 @@ import { whatsappConversations, whatsappMessages, tenants, agentSessions } from 
 import { eq, and, desc } from 'drizzle-orm';
 import { SendMessageForm } from '../_components/SendMessageForm';
 import { MarkReadOnView } from '../_components/MarkReadOnView';
+import { formatDateTime } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'WhatsApp' };
 
@@ -96,7 +97,7 @@ export default async function ConversationPage({
                 >
                   <p className="whitespace-pre-wrap break-words">{m.body ?? `[${m.classification ?? 'attachment'}]`}</p>
                   <p className={`text-xs mt-1 ${m.direction === 'outbound' ? 'text-brand-200' : 'text-slate-400'}`}>
-                    {m.createdAt ? new Date(m.createdAt).toLocaleString() : '—'}
+                    {m.createdAt ? formatDateTime(m.createdAt) : '—'}
                   </p>
                 </div>
               </div>

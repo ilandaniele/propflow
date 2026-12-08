@@ -13,6 +13,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CashMovementForm } from './CashMovementForm';
 import { MonthNav } from '../MonthNav';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Account movements' };
 
@@ -100,7 +101,7 @@ export default async function CashAccountPage({ params, searchParams }: {
             <tbody className="divide-y divide-slate-100">
               {rows.map((row) => (
                 <tr key={row.id}>
-                  <td className="px-4 py-2 text-slate-500 tabular-nums">{row.occurredOn}</td>
+                  <td className="px-4 py-2 text-slate-500 tabular-nums">{formatDate(row.occurredOn)}</td>
                   <td className="px-4 py-2">{row.concept}</td>
                   <td className="px-4 py-2 text-slate-500 hidden md:table-cell">{row.document ?? '—'}</td>
                   <td className="px-4 py-2 text-right tabular-nums text-green-700">{row.direction === 'in' ? formatMoney(Number(row.amount)) : ''}</td>

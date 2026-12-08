@@ -5,11 +5,10 @@ import { useFormStatus } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { createOwnerPortalLinkAction, revokeOwnerPortalLinkAction } from '@/app/actions/owner-portal';
 import { actionErrorMessage, type ActionResult } from '@/lib/errors';
+import { formatDate } from '@/lib/format-date';
 
 type Option = { id: string; name: string | null };
 type ActiveLink = { id: string; ownerName: string | null; expiresAt: Date; lastViewedAt: Date | null };
-
-const formatDate = (value: Date) => value.toISOString().slice(0, 10);
 
 function SubmitButton({ label, pendingLabel, variant }: { label: string; pendingLabel: string; variant: 'primary' | 'ghost' }) {
   const { pending } = useFormStatus();
