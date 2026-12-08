@@ -11,6 +11,7 @@ import { entityLabel } from '@/lib/dashboard/health';
 import { getDashboardKpis } from '@/lib/dashboard/queries';
 import { resolveRentCollectedFilter } from '@/lib/dashboard/rent-collected';
 import { ExpiringDocumentsBanner } from '@/components/document-expirations/ExpiringDocumentsBanner';
+import { ExpiringPoliciesBanner } from '@/components/insurance/ExpiringPoliciesBanner';
 import { maintenanceIndicators } from '@/lib/maintenance/queries';
 import { MaintenanceDashboardSection } from '@/components/maintenance/MaintenanceDashboardSection';
 import { FinanceIndicatorsSection } from '@/components/dashboard/FinanceIndicatorsSection';
@@ -106,6 +107,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       <ExpiringDocumentsBanner orgId={ctx.orgId} />
+      <ExpiringPoliciesBanner orgId={ctx.orgId} />
 
       {!hasData ? (
         <Card>

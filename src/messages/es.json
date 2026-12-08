@@ -154,7 +154,8 @@
     "customFields": "Campos personalizados",
     "maintenance": "Mantenimiento",
     "concierge": "Conserjería",
-    "auditLog": "Auditoría"
+    "auditLog": "Auditoría",
+    "insurance": "Seguros"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -4633,5 +4634,54 @@
     "rateLimited": "Demasiados intentos. Esperá unos segundos.",
     "validation": "Revisá el nombre y la contraseña.",
     "error": "No pudimos crear tu cuenta. Intentá de nuevo."
+  },
+  "insurance": {
+    "title": "Seguros de edificio",
+    "subtitle": "Pólizas por propiedad. Te avisamos 30 días antes de que venzan.",
+    "newTitle": "Nueva póliza",
+    "emptyTitle": "Sin pólizas",
+    "emptyDesc": "Registra la póliza de seguro de cada edificio para no perder su vencimiento.",
+    "edit": "Editar",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "archived": "Archivada",
+    "openDocument": "Ver PDF",
+    "openError": "No se pudo abrir el documento.",
+    "policyNumber": "Póliza {number}",
+    "period": "Vigencia {start} – {end}",
+    "premium": "Prima {amount}",
+    "status": {
+      "expired": "Vencida",
+      "soon": "Vence pronto",
+      "ok": "Vigente"
+    },
+    "coverage": {
+      "fire": "Incendio",
+      "earthquake": "Terremoto",
+      "all_risk": "Todo riesgo",
+      "liability": "Responsabilidad civil",
+      "other": "Otra"
+    },
+    "form": {
+      "property": "Propiedad",
+      "chooseProperty": "Elige una propiedad",
+      "insurer": "Aseguradora",
+      "coverageType": "Tipo de cobertura",
+      "coverageDescription": "Descripción de la cobertura",
+      "policyNumber": "Número de póliza",
+      "startDate": "Inicio",
+      "endDate": "Vencimiento",
+      "premium": "Prima",
+      "currency": "Moneda",
+      "document": "PDF de la póliza (opcional)",
+      "replaceDocument": "Reemplazar PDF (opcional)",
+      "create": "Registrar póliza",
+      "save": "Guardar",
+      "saved": "Guardado"
+    },
+    "banner": {
+      "summary": "Seguros: {expired} vencidos y {soon} por vencer en 30 días.",
+      "review": "Revisar"
+    }
   }
 }
