@@ -154,7 +154,8 @@
     "customFields": "Custom fields",
     "maintenance": "Maintenance",
     "concierge": "Concierge",
-    "auditLog": "Audit log"
+    "auditLog": "Audit log",
+    "accounting": "Accounting"
   },
   "tenants": {
     "title": "Tenants",
@@ -1471,7 +1472,14 @@
       "noData": "No rooms registered.",
       "pageInfo": "Page {page} of {total}"
     },
-    "fundsLink": "Reserve funds"
+    "fundsLink": "Reserve funds",
+    "accountingBookLabel": "Book",
+    "accountingOpenBooks": "Open accounting books",
+    "accountingBooks": {
+      "journal": "Journal",
+      "ledger": "General ledger",
+      "trialBalance": "Trial balance"
+    }
   },
   "portfolio": {
     "title": "Portfolio",
@@ -4712,6 +4720,106 @@
       "saved": "Changes saved",
       "deleted": "Fund deleted",
       "billed": "{created} charges created. Billed: S/ {billed}. Unbilled (vacant units): S/ {unbilled}."
+    }
+  },
+  "accounting": {
+    "title": "Accounting",
+    "subtitle": "Every approved payment and every expense posts a balanced entry. A closed month is read-only.",
+    "periodLabel": "Month",
+    "show": "Show",
+    "exportCsv": "Download CSV",
+    "periodClosed": "Closed month: entries are locked.",
+    "missingAccounts": "Assign the cash, bank, income and expense accounts to post automatic entries.",
+    "tabs": {
+      "journal": "General journal",
+      "ledger": "General ledger",
+      "trialBalance": "Trial balance",
+      "accounts": "Chart of accounts"
+    },
+    "columns": {
+      "date": "Date",
+      "entryNo": "Entry",
+      "account": "Account",
+      "description": "Description",
+      "debit": "Debit",
+      "credit": "Credit",
+      "balance": "Balance",
+      "currency": "Currency",
+      "opening": "Opening balance",
+      "closingDebit": "Debit balance",
+      "closingCredit": "Credit balance",
+      "source": "Source"
+    },
+    "sources": {
+      "payment": "Payment",
+      "expense": "Expense",
+      "manual": "Manual"
+    },
+    "totals": "Totals",
+    "emptyTitle": "No entries this month",
+    "emptyDesc": "The month's approved payments and expenses show up here automatically.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageLabel": "Page {page}",
+    "allAccounts": "All accounts",
+    "deleteEntry": "Delete entry",
+    "errors": {
+      "generic": "Could not save. Try again.",
+      "ACCOUNT_IN_USE": "The account has entries: deactivate it instead of deleting it.",
+      "CONFLICT": "An account with that code or role already exists.",
+      "PERIOD_CLOSED": "The month is closed.",
+      "INVALID_ACCOUNT": "An account does not exist or is inactive.",
+      "VALIDATION_ERROR": "Check the data: the entry must balance (debits = credits).",
+      "FORBIDDEN": "You do not have permission for this action."
+    },
+    "accounts": {
+      "code": "Code",
+      "name": "Name",
+      "type": "Type",
+      "role": "Automatic role",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "none": "None",
+      "add": "Add account",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "seedTitle": "Load template",
+      "seedButton": "Load",
+      "seedHint": "Adds the missing template accounts; existing ones are left untouched.",
+      "emptyTitle": "No chart of accounts",
+      "emptyDesc": "Load a template or add accounts by hand.",
+      "types": {
+        "asset": "Asset",
+        "liability": "Liability",
+        "equity": "Equity",
+        "income": "Income",
+        "expense": "Expense"
+      },
+      "roles": {
+        "cash": "Cash",
+        "bank": "Bank",
+        "income": "Rental income",
+        "expense": "Expenses"
+      },
+      "templates": {
+        "pcge": "PCGE (Peru)",
+        "cl": "Chile chart of accounts"
+      }
+    },
+    "manual": {
+      "title": "Manual entry",
+      "date": "Date",
+      "description": "Description",
+      "currency": "Currency",
+      "account": "Account",
+      "debit": "Debit",
+      "credit": "Credit",
+      "addLine": "Add line",
+      "removeLine": "Remove line",
+      "submit": "Post entry",
+      "difference": "Difference: {amount}"
     }
   }
 }
