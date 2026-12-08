@@ -30,6 +30,7 @@ import { db } from '@/lib/db';
 import { users, accounts, sessions, verificationTokens, profiles } from '@/lib/db/schema';
 import { provisionOrgAndProfile, getExistingProfile, attemptAutoLink, attachToPrimaryOrgAsAdmin } from './provision';
 import { isAllowlistedAdmin } from './admin-allowlist';
+import { acceptLatestInvitationForEmail } from '@/lib/team/invitations';
 import { shouldUseSecureAuthCookies } from './secure-cookies';
 import { log } from '@/lib/log';
 import { toPublicSession } from './public-session';
@@ -85,9 +86,13 @@ export const authConfig: NextAuthConfig = {
       try {
         const profile = await db.query.profiles.findFirst({
           where: eq(profiles.userId, user.id),
-          columns: { orgId: true, role: true },
+          columns: { orgId: true, role: true, deactivatedAt: true },
         });
 
+        if (profile?.deactivatedAt) {
+          log.warn('[auth] session callback: profile deactivated — invalidating session', { userId: user.id });
+          return null as unknown as typeof session;
+        }
         if (!profile?.orgId) {
           log.error('[auth] session callback: profile missing or has no orgId — invalidating session', { userId: user.id });
           // Returning null invalidates the session in NextAuth v5
@@ -151,8 +156,8 @@ export const authConfig: NextAuthConfig = {
         if (isAllowlistedAdmin(email)) {
           // Allowlisted co-admin — attach to the primary org as admin.
           await attachToPrimaryOrgAsAdmin(user.id, email, user.name ?? null);
-        } else {
-          // Default self-serve — fresh org + admin profile, then best-effort
+        } else if (!(await acceptLatestInvitationForEmail({ id: user.id, email, name: user.name ?? null }))) {
+          // Not an invited team member. Default self-serve — fresh org + admin profile, then best-effort
           // auto-link to an existing tenant row.
           await provisionOrgAndProfile(user.id, email, user.name ?? email);
           await attemptAutoLink(user.id, email);

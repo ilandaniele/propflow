@@ -72,7 +72,8 @@ export const profiles = sqliteTable('profiles', {
   termsVersion:      text('terms_version'),
   privacyAcceptedAt: ts('privacy_accepted_at'),
   privacyVersion:    text('privacy_version'),
-  createdAt:         ts('created_at').notNull().$defaultFn(() => new Date()),
+  deactivatedAt:     ts('deactivated_at'),
+  createdAt:        ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt:         ts('updated_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
   index('idx_profiles_org_id').on(t.orgId),

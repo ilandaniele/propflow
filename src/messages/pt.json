@@ -3630,7 +3630,7 @@
   },
   "team": {
     "title": "Equipe e permissões",
-    "description": "Limite o que cada administrador da sua organização pode ver e editar.",
+    "description": "Convide sua equipe e limite o que cada pessoa pode ver e editar.",
     "roleLabel": "Função",
     "save": "Salvar",
     "saving": "Salvando…",
@@ -3639,7 +3639,7 @@
     "you": "Você (administrador)",
     "onlyYou": "Por enquanto você é o único administrador da organização.",
     "roles": {
-      "admin": "Administrador",
+      "admin": "Proprietário / Administrador",
       "finance": "Finanças",
       "operations": "Operações",
       "viewer": "Somente leitura"
@@ -3649,7 +3649,23 @@
       "finance": "vê e edita apenas Finanças.",
       "operations": "vê e edita apenas Incidentes.",
       "viewer": "vê Finanças e Incidentes sem editar."
-    }
+    },
+    "deactivate": "Desativar",
+    "reactivate": "Reativar",
+    "deactivated": "Desativado",
+    "lastOwner": "A organização precisa de pelo menos um proprietário ativo.",
+    "inviteTitle": "Convidar para a equipe",
+    "inviteDescription": "A pessoa recebe um link válido por 7 dias para criar a conta com a função escolhida.",
+    "inviteEmail": "E-mail",
+    "invite": "Convidar",
+    "inviting": "Convidando…",
+    "inviteSent": "Convite enviado por e-mail. Você também pode compartilhar este link:",
+    "inviteCopyLink": "Convite criado. Copie e compartilhe este link:",
+    "inviteLink": "Link do convite",
+    "alreadyMember": "Essa pessoa já faz parte da equipe.",
+    "pendingTitle": "Convites pendentes",
+    "expires": "vence em {date}",
+    "revoke": "Revogar"
   },
   "ownerAssistantBot": {
     "help": "Assistente Propflow. Envie:\n• GASTO 120 pintura (despesa)\n• PAGO 1500 João Silva (pagamento aprovado)\n• A foto de um comprovante para registrá-lo como despesa.\n• Um áudio dizendo o mesmo.",
@@ -4548,5 +4564,25 @@
     "portalCollectedEmpty": "Você ainda não retirou encomendas.",
     "receivedOn": "Recebida em {date}",
     "collectedOn": "Retirada em {date} por {name}"
+  },
+  "teamInvite": {
+    "title": "Você foi convidado para a equipe de {orgName}",
+    "roleHint": "Função atribuída: {role}",
+    "emailHint": "O convite é para {maskedEmail}",
+    "invalidTitle": "Convite inválido",
+    "invalidDesc": "Este link expirou, já foi usado ou foi revogado. Peça um novo ao administrador.",
+    "goToLogin": "Ir para o login",
+    "signedInNotice": "Você já entrou com outra conta. Saia para aceitar este convite com uma conta nova.",
+    "goToDashboard": "Ir para o painel",
+    "continueGoogle": "Continuar com Google",
+    "googleHint": "Use a conta Google do e-mail convidado.",
+    "orCreatePassword": "ou crie uma senha",
+    "fieldName": "Nome completo",
+    "fieldPassword": "Senha (mínimo 8 caracteres)",
+    "createAccount": "Criar conta e entrar",
+    "emailTaken": "Já existe uma conta com este e-mail. Peça ao administrador para convidar outro e-mail.",
+    "rateLimited": "Muitas tentativas. Aguarde alguns segundos.",
+    "validation": "Verifique o nome e a senha.",
+    "error": "Não foi possível criar sua conta. Tente novamente."
   }
 }

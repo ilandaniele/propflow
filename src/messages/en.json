@@ -3630,7 +3630,7 @@
   },
   "team": {
     "title": "Team and permissions",
-    "description": "Limit what each admin in your organization can see and edit.",
+    "description": "Invite your team and limit what each person can see and edit.",
     "roleLabel": "Role",
     "save": "Save",
     "saving": "Saving…",
@@ -3639,7 +3639,7 @@
     "you": "You (admin)",
     "onlyYou": "You are the only admin in the organization for now.",
     "roles": {
-      "admin": "Admin",
+      "admin": "Owner / Admin",
       "finance": "Finance",
       "operations": "Operations",
       "viewer": "Read only"
@@ -3649,7 +3649,23 @@
       "finance": "sees and edits Finance only.",
       "operations": "sees and edits Incidents only.",
       "viewer": "sees Finance and Incidents without editing."
-    }
+    },
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivated": "Deactivated",
+    "lastOwner": "The organization needs at least one active owner.",
+    "inviteTitle": "Invite to the team",
+    "inviteDescription": "They get a link valid for 7 days to create their account with the chosen role.",
+    "inviteEmail": "Email",
+    "invite": "Invite",
+    "inviting": "Inviting…",
+    "inviteSent": "Invitation emailed. You can also share this link:",
+    "inviteCopyLink": "Invitation created. Copy and share this link:",
+    "inviteLink": "Invitation link",
+    "alreadyMember": "That person is already on the team.",
+    "pendingTitle": "Pending invitations",
+    "expires": "expires {date}",
+    "revoke": "Revoke"
   },
   "ownerAssistantBot": {
     "help": "Propflow assistant. Send:\n• GASTO 120 paint (expense)\n• PAGO 1500 John Smith (approved payment)\n• A photo of a receipt to record it as an expense.\n• A voice note saying the same.",
@@ -4548,5 +4564,25 @@
     "portalCollectedEmpty": "You have not picked up any packages yet.",
     "receivedOn": "Received {date}",
     "collectedOn": "Picked up {date} by {name}"
+  },
+  "teamInvite": {
+    "title": "You've been invited to {orgName}'s team",
+    "roleHint": "Assigned role: {role}",
+    "emailHint": "This invitation is for {maskedEmail}",
+    "invalidTitle": "Invalid invitation",
+    "invalidDesc": "This link expired, was already used or was revoked. Ask your admin for a new one.",
+    "goToLogin": "Go to sign in",
+    "signedInNotice": "You're already signed in with another account. Sign out to accept this invitation with a new account.",
+    "goToDashboard": "Go to dashboard",
+    "continueGoogle": "Continue with Google",
+    "googleHint": "Use the Google account of the invited email.",
+    "orCreatePassword": "or create a password",
+    "fieldName": "Full name",
+    "fieldPassword": "Password (at least 8 characters)",
+    "createAccount": "Create account and join",
+    "emailTaken": "An account with this email already exists. Ask your admin to invite a different email.",
+    "rateLimited": "Too many attempts. Wait a few seconds.",
+    "validation": "Check your name and password.",
+    "error": "We couldn't create your account. Try again."
   }
 }

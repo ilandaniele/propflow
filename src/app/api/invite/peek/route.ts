@@ -15,13 +15,7 @@ import { db } from '@/lib/db';
 import { tenantInvitations, organizations } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { sha256 } from '@/lib/crypto/hash';
-
-function maskEmail(email: string): string {
-  const [local, domain] = email.split('@');
-  if (!domain) return '***';
-  const visible = local && local.length > 2 ? local.slice(0, 2) : local?.slice(0, 1) ?? '';
-  return `${visible}***@${domain}`;
-}
+import { maskEmail } from '@/lib/mask-email';
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const token = request.nextUrl.searchParams.get('token');

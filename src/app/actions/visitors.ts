@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { visitorLogs } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
-import { requireUser } from '@/lib/auth/guards';
+import { canStaffWrite, requireUser } from '@/lib/auth/guards';
 import { Errors, ok } from '@/lib/errors';
 import type { AuthContext } from '@/lib/auth/guards';
 import { mutationRateLimit } from '@/lib/ratelimit';
@@ -25,6 +25,7 @@ export async function createVisitorLog(
 ): Promise<ActionResult> {
   let ctx;
   try { ctx = await requireUser(); } catch { return Errors.UNAUTHORIZED(); }
+  if (!canStaffWrite(ctx, 'operations')) return Errors.FORBIDDEN();
 
   const rl = mutationRateLimit(ctx.userId, 'create-visitor-log');
   if (!rl.success) return Errors.RATE_LIMITED();
@@ -75,6 +76,7 @@ export async function updateVisitorLog(
 ): Promise<ActionResult> {
   let ctx;
   try { ctx = await requireUser(); } catch { return Errors.UNAUTHORIZED(); }
+  if (!canStaffWrite(ctx, 'operations')) return Errors.FORBIDDEN();
 
   const rl = mutationRateLimit(ctx.userId, 'update-visitor-log');
   if (!rl.success) return Errors.RATE_LIMITED();
@@ -123,6 +125,7 @@ export async function addAuthorizedVisitor(
 ): Promise<ActionResult> {
   let ctx;
   try { ctx = await requireUser(); } catch { return Errors.UNAUTHORIZED(); }
+  if (!canStaffWrite(ctx, 'operations')) return Errors.FORBIDDEN();
 
   if (!mutationRateLimit(ctx.userId, 'add-authorized-visitor').success) return Errors.RATE_LIMITED();
 
@@ -156,6 +159,7 @@ export async function removeAuthorizedVisitor(
 ): Promise<ActionResult> {
   let ctx;
   try { ctx = await requireUser(); } catch { return Errors.UNAUTHORIZED(); }
+  if (!canStaffWrite(ctx, 'operations')) return Errors.FORBIDDEN();
 
   if (!mutationRateLimit(ctx.userId, 'remove-authorized-visitor').success) return Errors.RATE_LIMITED();
 

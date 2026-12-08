@@ -3,7 +3,7 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireUser } from '@/lib/auth/guards';
+import { isTenantOrFullAdmin, requireUser } from '@/lib/auth/guards';
 import { Errors } from '@/lib/errors';
 import { log } from '@/lib/log';
 import { actionRateLimit } from '@/lib/ratelimit';
@@ -23,6 +23,7 @@ export async function GET(
   try { ctx = await requireUser(); } catch {
     return NextResponse.json(Errors.UNAUTHORIZED(), { status: 401 });
   }
+  if (!isTenantOrFullAdmin(ctx)) return NextResponse.json(Errors.FORBIDDEN(), { status: 403 });
   if (!actionRateLimit(`tenant-message-attachment:${ctx.userId}`, 60, 60_000).success) {
     return NextResponse.json(Errors.RATE_LIMITED(), { status: 429 });
   }

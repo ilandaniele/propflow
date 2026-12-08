@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
-import { requireUser } from '@/lib/auth/guards';
+import { canStaffRead, requireUser } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
 import { receiptUploads } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -21,6 +21,7 @@ export async function GET(
   try { ctx = await requireUser(); } catch {
     return NextResponse.json(Errors.UNAUTHORIZED(), { status: 401 });
   }
+  if (!canStaffRead(ctx, 'finance')) return NextResponse.json(Errors.FORBIDDEN(), { status: 403 });
 
   // Load the receipt — must belong to this org (AC8: org_id isolation) — Drizzle (AC1)
   const rows = await db

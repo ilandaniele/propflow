@@ -5,7 +5,7 @@ const ORG_ID = '22222222-2222-4222-8222-222222222222';
 const USER_ID = '33333333-3333-4333-8333-333333333333';
 
 const state = vi.hoisted(() => ({
-  ctx: null as null | { userId: string; orgId: string; role: 'admin' | 'tenant' },
+  ctx: null as null | { userId: string; orgId: string; role: 'admin' | 'tenant'; staffRole?: 'finance' | null },
   rateLimited: false,
   attachment: null as null | { key: string; name: string; mime: string },
 }));
@@ -13,7 +13,11 @@ const state = vi.hoisted(() => ({
 const findMessageAttachment = vi.hoisted(() => vi.fn(async () => state.attachment));
 const getSignedUrl = vi.hoisted(() => vi.fn(async () => 'https://acct.r2.cloudflarestorage.com/propflow-files/key?sig=1'));
 
-vi.mock('@/lib/auth/guards', () => ({
+vi.mock('@/auth', () => ({ auth: vi.fn() }));
+vi.mock('@/lib/db', () => ({ db: {} }));
+vi.mock('@/lib/memberships/active-org', () => ({ resolveActiveOrg: vi.fn() }));
+vi.mock('@/lib/auth/guards', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/guards')>()),
   requireUser: vi.fn(async () => {
     if (!state.ctx) throw new Error('UNAUTHORIZED');
     return state.ctx;
@@ -31,7 +35,7 @@ function call(id: string) {
 }
 
 beforeEach(() => {
-  state.ctx = { userId: USER_ID, orgId: ORG_ID, role: 'admin' };
+  state.ctx = { userId: USER_ID, orgId: ORG_ID, role: 'admin', staffRole: null };
   state.rateLimited = false;
   state.attachment = { key: `${ORG_ID}/tenant-messages/abc.pdf`, name: 'lease.pdf', mime: 'application/pdf' };
   findMessageAttachment.mockClear();
@@ -42,6 +46,12 @@ describe('GET /api/tenant-messages/[id]/attachment', () => {
   it('returns 401 without a session', async () => {
     state.ctx = null;
     expect((await call(MESSAGE_ID)).status).toBe(401);
+  });
+
+  it('returns 403 for restricted staff', async () => {
+    state.ctx = { userId: USER_ID, orgId: ORG_ID, role: 'admin', staffRole: 'finance' };
+    expect((await call(MESSAGE_ID)).status).toBe(403);
+    expect(findMessageAttachment).not.toHaveBeenCalled();
   });
 
   it('returns 429 when rate limited', async () => {
