@@ -1,7 +1,10 @@
 import Papa from 'papaparse';
+import { isZip, readXlsxRows } from './read-xlsx';
 
 export const MAX_STATEMENT_LINES = 1000;
 const HEADER_SEARCH_ROWS = 20;
+const EXCEL_EPOCH_MS = Date.UTC(1899, 11, 30);
+const DAY_MS = 86_400_000;
 
 export type StatementLine = {
   fingerprint: string;
@@ -12,6 +15,7 @@ export type StatementLine = {
 };
 
 export type ParsedStatement =
+  | { status: 'unreadable' }
   | { status: 'no_header' }
   | { status: 'too_many_rows' }
   | { status: 'ok'; lines: StatementLine[]; skipped: number };
@@ -44,6 +48,7 @@ function detectColumns(row: string[]): Columns | null {
 
 export function parseStatementDate(raw: string): string | null {
   const value = raw.trim();
+  if (/^\d{5}(\.\d+)?$/.test(value)) return new Date(EXCEL_EPOCH_MS + Math.floor(Number(value)) * DAY_MS).toISOString().slice(0, 10);
   const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
   if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
   const local = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/.exec(value);
@@ -78,7 +83,16 @@ function lineAmount(row: string[], columns: Columns): number | null {
 }
 
 export function parseStatement(text: string): ParsedStatement {
-  const rows = Papa.parse<string[]>(text.replace(/^﻿/, ''), { skipEmptyLines: 'greedy' }).data;
+  return parseStatementRows(Papa.parse<string[]>(text.replace(/^﻿/, ''), { skipEmptyLines: 'greedy' }).data);
+}
+
+export async function parseStatementFile(bytes: Uint8Array): Promise<ParsedStatement> {
+  if (!isZip(bytes)) return parseStatement(new TextDecoder().decode(bytes));
+  const rows = await readXlsxRows(bytes);
+  return rows ? parseStatementRows(rows.filter((row) => row.some((cell) => cell.trim()))) : { status: 'unreadable' };
+}
+
+function parseStatementRows(rows: string[][]): ParsedStatement {
   const headerIndex = rows.slice(0, HEADER_SEARCH_ROWS).findIndex((row) => detectColumns(row) !== null);
   if (headerIndex < 0) return { status: 'no_header' };
   const columns = detectColumns(rows[headerIndex])!;

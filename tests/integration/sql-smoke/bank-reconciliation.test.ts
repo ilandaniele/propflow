@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import * as schema from '@/lib/db/schema';
 import { createSmokeDb, seedOrg, seedProfile, seedProperty, type SmokeDb } from './setup';
+import { buildXlsx, buildZip } from '../../fixtures/xlsx';
 
 const auth = vi.hoisted(() => ({ ctx: { userId: '', orgId: '', role: 'admin' } }));
 vi.mock('@/lib/auth/guards', () => ({
@@ -14,6 +15,7 @@ vi.mock('@/lib/ratelimit', () => ({ mutationRateLimit: vi.fn(() => ({ success: t
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 import {
+  autoMatchBankStatement,
   createPaymentFromBankLine,
   importBankStatement,
   matchBankLine,
@@ -48,7 +50,7 @@ const STATEMENT = [
 
 const upload = (text = STATEMENT) => importBankStatement(null, form({ file: new File([text], 'marzo.csv', { type: 'text/csv' }) }));
 
-async function seedAdmin() {
+async function seedAdmin(paidAt = '2026-01-15') {
   const org = await seedOrg(db);
   const admin = await seedProfile(db, org.id, { email: `admin-${org.id}@example.com` });
   const property = await seedProperty(db, org.id);
@@ -58,7 +60,7 @@ async function seedAdmin() {
     .values({ orgId: org.id, tenantId: tenant.id, unitId: unit.id, startDate: '2026-01-01', monthlyRent: '1200.00' })
     .returning();
   const [payment] = await db.insert(schema.payments)
-    .values({ orgId: org.id, contractId: contract.id, tenantId: tenant.id, amount: '1200.00', paidAt: '2026-03-04', status: 'pending' })
+    .values({ orgId: org.id, contractId: contract.id, tenantId: tenant.id, amount: '1200.00', paidAt, status: 'pending' })
     .returning();
   auth.ctx = { userId: admin.id, orgId: org.id, role: 'admin' };
   return { org, admin, contract, payment };
@@ -67,8 +69,8 @@ async function seedAdmin() {
 describe('bank statement reconciliation (real SQL)', () => {
   it('imports credits once and skips duplicates on re-upload', async () => {
     const { org } = await seedAdmin();
-    expect((await upload()).data).toEqual({ inserted: 2, duplicates: 0, skipped: 1 });
-    expect((await upload()).data).toEqual({ inserted: 0, duplicates: 2, skipped: 1 });
+    expect((await upload()).data).toEqual({ inserted: 2, duplicates: 0, skipped: 1, matched: 0 });
+    expect((await upload()).data).toEqual({ inserted: 0, duplicates: 2, skipped: 1, matched: 0 });
     expect((await listBankLines(org.id, 'unmatched')).length).toBe(2);
 
     expect((await upload('a,b\n1,2')).error?.code).toBe('NO_HEADER');
@@ -117,5 +119,54 @@ describe('bank statement reconciliation (real SQL)', () => {
 
     auth.ctx = { ...auth.ctx, role: 'tenant' };
     expect((await upload()).error?.code).toBe('UNAUTHORIZED');
+    expect((await autoMatchBankStatement(null)).error?.code).toBe('UNAUTHORIZED');
+  });
+
+  it('imports an Excel statement and auto-matches by amount, date and reference', async () => {
+    const { org, payment } = await seedAdmin('2026-03-04');
+    const bytes = await buildXlsx([
+      ['Fecha', 'Descripción', 'Referencia', 'Monto'],
+      [46086, 'TRANSF JUAN PEREZ', 'OP-1', 1200],
+      ['06/03/2026', 'DEPOSITO VARIOS', '', 350],
+    ]);
+    const result = await importBankStatement(null, form({ file: new File([bytes as BlobPart], 'marzo.xlsx') }));
+    expect(result.data).toEqual({ inserted: 2, duplicates: 0, skipped: 0, matched: 1 });
+
+    const [matched] = await listBankLines(org.id, 'matched');
+    expect(matched).toMatchObject({ postedOn: '2026-03-05', paymentId: payment.id });
+    const [approved] = await db.select().from(schema.payments).where(eq(schema.payments.id, payment.id));
+    expect(approved).toMatchObject({ status: 'approved', approvedBy: auth.ctx.userId });
+    expect((await listBankLines(org.id, 'unmatched')).map((line) => line.amount)).toEqual(['350.00']);
+
+    const broken = await importBankStatement(null, form({ file: new File([(await buildZip({ 'a.txt': 'a' })) as BlobPart], 'x.xlsx') }));
+    expect(broken.error?.code).toBe('UNREADABLE_FILE');
+  });
+
+  it('auto-matches pending lines on demand, leaving ambiguous ones for manual review', async () => {
+    const { org, contract, payment } = await seedAdmin('2026-01-15');
+    await upload();
+    expect((await autoMatchBankStatement(null)).data).toEqual({ matched: 0 });
+
+    await db.update(schema.payments).set({ paidAt: '2026-03-04' }).where(eq(schema.payments.id, payment.id));
+    const [twin] = await db.insert(schema.payments)
+      .values({ orgId: org.id, contractId: contract.id, tenantId: payment.tenantId, amount: '1200.00', paidAt: '2026-03-06', status: 'pending' })
+      .returning();
+    expect((await autoMatchBankStatement(null)).data).toEqual({ matched: 0 });
+
+    await db.delete(schema.payments).where(eq(schema.payments.id, twin.id));
+    expect((await autoMatchBankStatement(null)).data).toEqual({ matched: 1 });
+    expect((await listBankLines(org.id, 'matched')).map((line) => line.paymentId)).toEqual([payment.id]);
+  });
+
+  it('never auto-matches against another org payments', async () => {
+    const victim = await seedAdmin('2026-03-04');
+    await seedAdmin('2026-01-15');
+    await db.update(schema.payments).set({ paidAt: '2026-01-15' }).where(eq(schema.payments.orgId, auth.ctx.orgId));
+    expect((await upload()).data?.matched).toBe(0);
+    expect((await autoMatchBankStatement(null)).data).toEqual({ matched: 0 });
+
+    const [untouched] = await db.select().from(schema.payments).where(eq(schema.payments.id, victim.payment.id));
+    expect(untouched.status).toBe('pending');
+    expect(await listBankLines(victim.org.id, 'unmatched')).toEqual([]);
   });
 });

@@ -6,8 +6,9 @@ import { Errors, err, ok, type ActionResult } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
 import { recordActivity } from '@/lib/activity/record';
-import { parseStatement } from '@/lib/bank/parse-statement';
+import { parseStatementFile } from '@/lib/bank/parse-statement';
 import {
+  autoMatchBankLines,
   createPaymentFromLine,
   importBankLines,
   matchBankLine as saveMatch,
@@ -20,7 +21,7 @@ import {
   SetBankLineIgnoredSchema,
 } from '@/lib/schemas/bank';
 
-type ImportSummary = { inserted: number; duplicates: number; skipped: number };
+type ImportSummary = { inserted: number; duplicates: number; skipped: number; matched: number };
 
 const revalidateReconciliation = () => {
   revalidatePath('/dashboard/payments/reconciliation');
@@ -50,14 +51,27 @@ export async function importBankStatement(
   if (!(file instanceof File) || file.size === 0) return Errors.VALIDATION_ERROR({ fieldErrors: { file: ['Required'] } });
   if (file.size > MAX_STATEMENT_BYTES) return err('FILE_TOO_LARGE', 'Statement file is too large');
 
-  const parsed = parseStatement(await file.text());
+  const parsed = await parseStatementFile(new Uint8Array(await file.arrayBuffer()));
+  if (parsed.status === 'unreadable') return err('UNREADABLE_FILE', 'Could not read the spreadsheet');
   if (parsed.status === 'no_header') return err('NO_HEADER', 'Could not find date, description and amount columns');
   if (parsed.status === 'too_many_rows') return err('TOO_MANY_ROWS', 'Statement has too many rows');
 
   const result = await importBankLines(ctx.orgId, ctx.userId, file.name, parsed.lines);
+  const matched = await autoMatchBankLines(ctx.orgId, ctx.userId);
   log.adminAction(ctx.userId, 'import_bank_statement', 'bank_import', result.importId);
   revalidateReconciliation();
-  return ok({ inserted: result.inserted, duplicates: result.duplicates, skipped: parsed.skipped });
+  return ok({ inserted: result.inserted, duplicates: result.duplicates, skipped: parsed.skipped, matched });
+}
+
+export async function autoMatchBankStatement(_prev: ActionResult<{ matched: number }> | null): Promise<ActionResult<{ matched: number }>> {
+  const auth = await adminContext('auto-match-bank-lines');
+  if (auth.error) return auth.error;
+  const { ctx } = auth;
+
+  const matched = await autoMatchBankLines(ctx.orgId, ctx.userId);
+  log.adminAction(ctx.userId, 'auto_match_bank_lines', 'bank_line');
+  revalidateReconciliation();
+  return ok({ matched });
 }
 
 export async function matchBankLine(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {

@@ -1,12 +1,14 @@
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, exists, inArray, not } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { asBatch, chunk, rowsPerInsert } from '@/lib/db/batch';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { bankImports, bankLines, contracts, payments, tenants } from '@/lib/db/schema';
 import type { StatementLine } from './parse-statement';
+import { autoMatches } from './match-math';
 
 const LIST_LIMIT = 200;
 const CANDIDATE_LIMIT = 500;
+const IDS_PER_STATEMENT = 90;
 const OPEN_PAYMENT_STATUSES = ['pending', 'under_review'];
 
 export type ImportResult = { importId: string; inserted: number; duplicates: number };
@@ -151,4 +153,33 @@ export async function setBankLineIgnored(orgId: string, userId: string, lineId: 
     .where(and(eq(bankLines.id, lineId), eq(bankLines.orgId, orgId), eq(bankLines.status, from)))
     .returning({ id: bankLines.id });
   return rows.length === 1;
+}
+
+export async function autoMatchBankLines(orgId: string, userId: string): Promise<number> {
+  const [lines, candidates] = await Promise.all([listBankLines(orgId, 'unmatched'), openPaymentCandidates(orgId)]);
+  const pairs = autoMatches(lines, candidates);
+  const now = new Date();
+  const lineUpdates = pairs.map(({ lineId, paymentId }) =>
+    db.update(bankLines)
+      .set({ status: 'matched', paymentId, resolvedBy: userId, resolvedAt: now })
+      .where(and(
+        eq(bankLines.id, lineId),
+        eq(bankLines.orgId, orgId),
+        eq(bankLines.status, 'unmatched'),
+        not(exists(db.select({ id: bankLines.id }).from(bankLines).where(eq(bankLines.paymentId, paymentId)))),
+      ))
+      .returning({ id: bankLines.id }),
+  );
+  const linkedLine = db.select({ id: bankLines.id })
+    .from(bankLines)
+    .where(and(eq(bankLines.paymentId, payments.id), eq(bankLines.orgId, orgId), eq(bankLines.status, 'matched')));
+  const paymentUpdates = chunk(pairs.map((pair) => pair.paymentId), IDS_PER_STATEMENT).map((ids) =>
+    db.update(payments)
+      .set({ status: 'approved', approvedBy: userId, approvedAt: now, updatedAt: now })
+      .where(and(inArray(payments.id, ids), eq(payments.orgId, orgId), inArray(payments.status, OPEN_PAYMENT_STATUSES), exists(linkedLine))),
+  );
+  const batch = asBatch([...lineUpdates, ...paymentUpdates]);
+  if (!batch) return 0;
+  const results = await db.batch(batch);
+  return (results.slice(0, lineUpdates.length) as { id: string }[][]).filter((rows) => rows.length === 1).length;
 }

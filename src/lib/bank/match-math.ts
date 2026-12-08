@@ -26,10 +26,30 @@ export function amountCandidates<T extends MatchCandidate>(line: MatchLine, cand
   return candidates.filter((candidate) => sameAmount(line, candidate));
 }
 
-export function suggestMatch<T extends MatchCandidate>(line: MatchLine, candidates: T[]): T | null {
-  const ranked = amountCandidates(line, candidates)
+function rankCandidates<T extends MatchCandidate>(line: MatchLine, candidates: T[]) {
+  return amountCandidates(line, candidates)
     .filter((candidate) => daysApart(line.postedOn, candidate.paidAt) <= MATCH_WINDOW_DAYS)
     .map((candidate) => ({ candidate, score: matchScore(line, candidate), distance: daysApart(line.postedOn, candidate.paidAt) }))
     .sort((a, b) => b.score - a.score || a.distance - b.distance);
-  return ranked[0]?.candidate ?? null;
+}
+
+export function suggestMatch<T extends MatchCandidate>(line: MatchLine, candidates: T[]): T | null {
+  return rankCandidates(line, candidates)[0]?.candidate ?? null;
+}
+
+function confidentMatch<T extends MatchCandidate>(line: MatchLine, candidates: T[]): T | null {
+  const [best, next] = rankCandidates(line, candidates);
+  return best && (!next || best.score > next.score) ? best.candidate : null;
+}
+
+export type AutoMatch = { lineId: string; paymentId: string };
+
+export function autoMatches(lines: (MatchLine & { id: string })[], candidates: MatchCandidate[]): AutoMatch[] {
+  const picks = lines.flatMap((line) => {
+    const candidate = confidentMatch(line, candidates);
+    return candidate ? [{ lineId: line.id, paymentId: candidate.id }] : [];
+  });
+  const uses = new Map<string, number>();
+  for (const pick of picks) uses.set(pick.paymentId, (uses.get(pick.paymentId) ?? 0) + 1);
+  return picks.filter((pick) => uses.get(pick.paymentId) === 1);
 }
