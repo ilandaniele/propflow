@@ -2470,6 +2470,59 @@
     "colRent": "Rent",
     "colDueDate": "Due Date",
     "colSendStatus": "Send Status",
+    "colPdf": "PDF",
+    "status": {
+      "pending": "Pending",
+      "to_send": "To send",
+      "sent": "Sent",
+      "error": "Error"
+    },
+    "filters": {
+      "view": "View",
+      "views": {
+        "unit": "By unit",
+        "tenant": "By tenant"
+      },
+      "status": "Status",
+      "allStatuses": "All",
+      "noMatches": "No statements match the filter."
+    },
+    "unitView": {
+      "noUnit": "No unit"
+    },
+    "bulk": {
+      "markAs": "Mark as",
+      "apply": "Apply",
+      "hint": "Only records the status; nothing is sent. Select rows in the table.",
+      "done": "{updated} updated",
+      "select": "Select",
+      "selectRow": "Select {name}"
+    },
+    "pdf": {
+      "download": "PDF",
+      "generating": "Generating…",
+      "error": "Could not generate the PDF",
+      "title": "Account statement",
+      "number": "No.",
+      "tenant": "Tenant",
+      "property": "Property",
+      "unit": "Unit",
+      "period": "Period",
+      "issueDate": "Issued",
+      "dueDate": "Due date",
+      "charges": "Charges for the period",
+      "rent": "Rent",
+      "additional": "Additional charge",
+      "payments": "Payments applied",
+      "noPayments": "No payments in the period",
+      "summary": "Summary",
+      "previousBalance": "Previous balance",
+      "overdue": "Overdue",
+      "upcoming": "Not yet due",
+      "totalDue": "Total due",
+      "asOf": "Overdue and not yet due computed on",
+      "footer": "Informational document. Not a SUNAT electronic receipt."
+    },
     "kpi": {
       "totalDue": "Total Due",
       "sent": "Sent",

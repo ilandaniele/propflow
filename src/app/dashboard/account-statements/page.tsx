@@ -1,31 +1,30 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
-import { accountStatements, contracts, tenants } from '@/lib/db/schema';
+import { accountStatements, contracts, properties, tenants, units } from '@/lib/db/schema';
 import { eq, desc, and } from 'drizzle-orm';
 import { computeStatementKpis } from '@/lib/finance/statement-kpis';
+import { normalizeSendStatus, STATEMENT_STATUS_CLASSES } from '@/lib/finance/statement-status';
+import { groupStatements, unitDisplayLabel } from '@/lib/finance/statement-view';
+import { StatementListQuerySchema } from '@/lib/schemas/statement';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { GenerateStatementsForm } from './GenerateStatementsForm';
+import { StatementFilters } from './StatementFilters';
+import { StatementPdfButton } from './StatementPdfButton';
+import { StatusUpdateForm, STATUS_FORM_ID } from './StatusUpdateForm';
 
 export const metadata: Metadata = { title: 'Account Statements' };
 
-function statusClass(status: string | null): string {
-  switch (status) {
-    case 'sent':    return 'bg-green-100 text-green-700';
-    case 'error':   return 'bg-red-100 text-red-700';
-    case 'pending': return 'bg-amber-100 text-amber-700';
-    default:        return 'bg-slate-100 text-slate-600';
-  }
-}
-
-export default async function AccountStatementsPage() {
+export default async function AccountStatementsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   let ctx;
   try { ctx = await requireAdmin(); } catch { redirect('/login'); }
 
   const t = await getTranslations('accountStatements');
+  const { view, status } = StatementListQuerySchema.parse(await searchParams);
 
   const rows = await db
     .select({
@@ -41,10 +40,15 @@ export default async function AccountStatementsPage() {
       whatsappMessageId:   accountStatements.whatsappMessageId,
       sendError:           accountStatements.sendError,
       tenantFullName:      tenants.fullName,
+      unitId:              contracts.unitId,
+      unitLabel:           units.label,
+      propertyName:        properties.name,
     })
     .from(accountStatements)
     .leftJoin(contracts, and(eq(contracts.id, accountStatements.contractId), eq(contracts.orgId, ctx.orgId)))
     .leftJoin(tenants, and(eq(tenants.id, contracts.tenantId), eq(tenants.orgId, ctx.orgId)))
+    .leftJoin(units, and(eq(units.id, contracts.unitId), eq(units.orgId, ctx.orgId)))
+    .leftJoin(properties, and(eq(properties.id, units.propertyId), eq(properties.orgId, ctx.orgId)))
     .where(eq(accountStatements.orgId, ctx.orgId))
     .orderBy(desc(accountStatements.anio), desc(accountStatements.mes));
   // No .limit(): KPI totals (total due, sent count, billing composition) must
@@ -56,6 +60,9 @@ export default async function AccountStatementsPage() {
     sentCount, errorCount, totalDue, totalRent, totalAddl,
     additionalsPct, withWhatsapp, withError, overdue, dueToday,
   } = computeStatementKpis(rows, today);
+
+  const filteredRows = status === 'all' ? rows : rows.filter((row) => normalizeSendStatus(row.sendStatus) === status);
+  const groups = groupStatements(filteredRows.slice(0, 200), view, t('unitView.noUnit'));
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -144,47 +151,74 @@ export default async function AccountStatementsPage() {
           <EmptyState title={t('emptyTitle')} description={t('emptyDesc')} />
         </Card>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <table className="w-full" aria-label={t('title')}>
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50">
-                <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('colTenant')}</th>
-                <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden sm:table-cell">{t('colPeriod')}</th>
-                <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('colTotalDue')}</th>
-                <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">{t('colRent')}</th>
-                <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden lg:table-cell">{t('colDueDate')}</th>
-                <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('colSendStatus')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {rows.slice(0, 200).map((stmt) => {
-                const period = stmt.mes && stmt.anio ? `${stmt.mes} ${stmt.anio}` : '—';
-                const isOverdue = stmt.dueDate && stmt.dueDate < today && stmt.sendStatus !== 'sent';
-                const statusLabel = stmt.sendStatus ? stmt.sendStatus.charAt(0).toUpperCase() + stmt.sendStatus.slice(1) : '—';
-                return (
-                  <tr key={stmt.id} className={`transition-colors ${isOverdue ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-slate-50'}`}>
-                    <td className="px-5 py-4 text-sm font-medium text-slate-900">{stmt.tenantFullName ?? '—'}</td>
-                    <td className="px-5 py-4 text-sm text-slate-500 hidden sm:table-cell">{period}</td>
-                    <td className="px-5 py-4 text-sm font-semibold text-slate-900">
-                      S/ {Number(stmt.totalDue ?? 0).toLocaleString('es-PE', { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="px-5 py-4 text-sm text-slate-500 hidden md:table-cell">
-                      S/ {Number(stmt.rentAmount ?? 0).toLocaleString('es-PE', { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className={`px-5 py-4 text-sm hidden lg:table-cell ${isOverdue ? 'text-red-600 font-medium' : 'text-slate-500'}`}>
-                      {stmt.dueDate ?? '—'}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${statusClass(stmt.sendStatus)}`}>
-                        {statusLabel}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <StatementFilters view={view} status={status} />
+            <StatusUpdateForm />
+          </div>
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <table className="w-full" aria-label={t('title')}>
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50">
+                  <th className="w-10 px-5 py-3"><span className="sr-only">{t('bulk.select')}</span></th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('colTenant')}</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden sm:table-cell">{t('colPeriod')}</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('colTotalDue')}</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">{t('colRent')}</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden lg:table-cell">{t('colDueDate')}</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('colSendStatus')}</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('colPdf')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredRows.length === 0 && (
+                  <tr><td colSpan={8} className="px-5 py-8 text-center text-sm text-slate-500">{t('filters.noMatches')}</td></tr>
+                )}
+                {groups.map((group) => (
+                  <Fragment key={group.key}>
+                    {group.label && (
+                      <tr className="bg-slate-50">
+                        <th colSpan={8} scope="colgroup" className="text-left px-5 py-2 text-xs font-semibold text-slate-600">{group.label}</th>
+                      </tr>
+                    )}
+                    {group.rows.map((stmt) => {
+                      const period = stmt.mes && stmt.anio ? `${stmt.mes} ${stmt.anio}` : '—';
+                      const isOverdue = stmt.dueDate && stmt.dueDate < today && stmt.sendStatus !== 'sent';
+                      const sendStatus = normalizeSendStatus(stmt.sendStatus);
+                      return (
+                        <tr key={stmt.id} className={`transition-colors ${isOverdue ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-slate-50'}`}>
+                          <td className="px-5 py-4">
+                            <input type="checkbox" name="ids" value={stmt.id} form={STATUS_FORM_ID} aria-label={t('bulk.selectRow', { name: stmt.tenantFullName ?? period })} />
+                          </td>
+                          <td className="px-5 py-4 text-sm font-medium text-slate-900">
+                            {stmt.tenantFullName ?? '—'}
+                            {view === 'tenant' && unitDisplayLabel(stmt) && <span className="block text-xs font-normal text-slate-500">{unitDisplayLabel(stmt)}</span>}
+                          </td>
+                          <td className="px-5 py-4 text-sm text-slate-500 hidden sm:table-cell">{period}</td>
+                          <td className="px-5 py-4 text-sm font-semibold text-slate-900">
+                            S/ {Number(stmt.totalDue ?? 0).toLocaleString('es-PE', { minimumFractionDigits: 2 })}
+                          </td>
+                          <td className="px-5 py-4 text-sm text-slate-500 hidden md:table-cell">
+                            S/ {Number(stmt.rentAmount ?? 0).toLocaleString('es-PE', { minimumFractionDigits: 2 })}
+                          </td>
+                          <td className={`px-5 py-4 text-sm hidden lg:table-cell ${isOverdue ? 'text-red-600 font-medium' : 'text-slate-500'}`}>
+                            {stmt.dueDate ?? '—'}
+                          </td>
+                          <td className="px-5 py-4">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${STATEMENT_STATUS_CLASSES[sendStatus]}`}>
+                              {t(`status.${sendStatus}`)}
+                            </span>
+                          </td>
+                          <td className="px-5 py-4"><StatementPdfButton statementId={stmt.id} /></td>
+                        </tr>
+                      );
+                    })}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );
