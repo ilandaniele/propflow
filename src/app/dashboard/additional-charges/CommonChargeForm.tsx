@@ -12,6 +12,7 @@ import type { CommonChargeInput } from '@/lib/schemas/common-charge';
 import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
 import { CommonChargePreviewTable } from './CommonChargePreviewTable';
+import { MonthExpensesPicker } from './MonthExpensesPicker';
 
 type PropertyOption = { id: string; name: string };
 type ActionError = NonNullable<ActionResult['error']>;
@@ -95,6 +96,12 @@ export function CommonChargeForm({ properties, defaultMonth }: { properties: Pro
           <p className="text-xs text-slate-500">{t('roundingHint')}</p>
         </div>
       </form>
+      <MonthExpensesPicker
+        key={`${input.property_id}-${input.month}`}
+        propertyId={input.property_id}
+        month={input.month}
+        onTotal={(value) => update('total_amount')({ target: { value } })}
+      />
 
       {error && <p role="alert" className="text-sm text-red-600">{errorText(error)}</p>}
       {done && <p role="status" className="text-sm text-green-700">{t('done', { created: done.created, amount: done.billedAmount })}</p>}

@@ -3155,6 +3155,27 @@
       "invalidTotal": "El total debe ser mayor a 0 y tener como máximo 2 decimales.",
       "duplicate": "Ya existe un cargo común con ese concepto para ese mes en esta propiedad.",
       "nothingToBill": "Ninguna unidad tiene un contrato vigente ese mes; no hay a quién cobrar."
+    },
+    "expenses": {
+      "load": "Usar gastos del mes",
+      "hint": "Suma los gastos ordinarios del edificio registrados en el mes (servicios, mantenimiento, remuneraciones). Elige qué categorías incluir.",
+      "title": "Gastos del mes por categoría",
+      "empty": "No hay gastos ordinarios del edificio registrados en este mes.",
+      "uncategorized": "Sin categoría",
+      "selectedTotal": "Total seleccionado: {amount}",
+      "foreign": "{count, plural, one {# gasto en otra moneda no se incluye} other {# gastos en otra moneda no se incluyen}} en el total."
+    },
+    "areas": {
+      "title": "Coeficientes de las unidades (m²)",
+      "hint": "El reparto por coeficiente usa los m² de cada unidad. Deja vacío si la unidad no tiene coeficiente.",
+      "property": "Propiedad",
+      "load": "Cargar unidades",
+      "empty": "Esta propiedad no tiene unidades.",
+      "colUnit": "Unidad",
+      "colArea": "m²",
+      "areaOf": "m² de {unit}",
+      "save": "Guardar coeficientes",
+      "saved": "{count, plural, one {# unidad actualizada} other {# unidades actualizadas}}."
     }
   },
   "utilities": {

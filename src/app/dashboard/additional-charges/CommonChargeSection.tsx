@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { properties } from '@/lib/db/schema';
 import { currentMonth } from '@/lib/finance/month';
 import { CommonChargeForm } from './CommonChargeForm';
+import { UnitAreaEditor } from './UnitAreaEditor';
 
 export async function CommonChargeSection({ orgId }: { orgId: string }) {
   const t = await getTranslations('commonCharges');
@@ -22,6 +23,7 @@ export async function CommonChargeSection({ orgId }: { orgId: string }) {
         <p className="text-sm text-slate-500 mt-1">{t('subtitle')}</p>
       </div>
       <CommonChargeForm properties={propertyOptions} defaultMonth={currentMonth(new Date())} />
+      <UnitAreaEditor properties={propertyOptions} />
     </section>
   );
 }

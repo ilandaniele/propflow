@@ -3155,6 +3155,27 @@
       "invalidTotal": "O total deve ser maior que 0 e ter no máximo 2 casas decimais.",
       "duplicate": "Já existe um encargo comum com esse conceito para esse mês neste imóvel.",
       "nothingToBill": "Nenhuma unidade tem contrato vigente nesse mês; não há a quem cobrar."
+    },
+    "expenses": {
+      "load": "Usar despesas do mês",
+      "hint": "Soma as despesas ordinárias do prédio registradas no mês (serviços, manutenção, folha de pagamento). Escolha quais categorias incluir.",
+      "title": "Despesas do mês por categoria",
+      "empty": "Não há despesas ordinárias do prédio registradas neste mês.",
+      "uncategorized": "Sem categoria",
+      "selectedTotal": "Total selecionado: {amount}",
+      "foreign": "{count, plural, one {# despesa em outra moeda não está incluída} other {# despesas em outra moeda não estão incluídas}} no total."
+    },
+    "areas": {
+      "title": "Coeficientes das unidades (m²)",
+      "hint": "A divisão por coeficiente usa os m² de cada unidade. Deixe em branco se a unidade não tiver coeficiente.",
+      "property": "Imóvel",
+      "load": "Carregar unidades",
+      "empty": "Este imóvel não tem unidades.",
+      "colUnit": "Unidade",
+      "colArea": "m²",
+      "areaOf": "m² de {unit}",
+      "save": "Salvar coeficientes",
+      "saved": "{count, plural, one {# unidade atualizada} other {# unidades atualizadas}}."
     }
   },
   "utilities": {
