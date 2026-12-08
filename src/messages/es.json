@@ -3877,7 +3877,8 @@
     "addAuthorized": "Agregar autorizado",
     "saving": "Guardando…",
     "remove": "Quitar",
-    "emptyAuthorized": "No hay personas autorizadas."
+    "emptyAuthorized": "No hay personas autorizadas.",
+    "myAccessQr": "Mi QR de acceso"
   },
   "activity": {
     "title": "Actividad de la administración",
@@ -4612,7 +4613,8 @@
     "portalCollected": "Retiradas",
     "portalCollectedEmpty": "Aún no retiraste encomiendas.",
     "receivedOn": "Recibida el {date}",
-    "collectedOn": "Retirada el {date} por {name}"
+    "collectedOn": "Retirada el {date} por {name}",
+    "openAccess": "Control de acceso QR"
   },
   "teamInvite": {
     "title": "Te invitaron al equipo de {orgName}",
@@ -4633,5 +4635,29 @@
     "rateLimited": "Demasiados intentos. Esperá unos segundos.",
     "validation": "Revisá el nombre y la contraseña.",
     "error": "No pudimos crear tu cuenta. Intentá de nuevo."
+  },
+  "accessControl": {
+    "portalTitle": "Mi QR de acceso",
+    "noActiveContract": "Necesitás un contrato activo para tener un QR de acceso.",
+    "qrLabel": "Código QR de acceso",
+    "qrHint": "Mostrá este código en portería. Se renueva solo y cada código vence a los {minutes} minutos.",
+    "myEntriesTitle": "Mis ingresos",
+    "conciergeTitle": "Control de acceso",
+    "backToConcierge": "Volver a portería",
+    "verifyTitle": "Validar QR",
+    "verifyHint": "Escaneá el QR del residente con la cámara del teléfono o un lector, o pegá el código.",
+    "codeLabel": "Código o enlace del QR",
+    "verifySubmit": "Validar y registrar ingreso",
+    "logTitle": "Registro de ingresos",
+    "emptyLog": "Todavía no hay ingresos registrados.",
+    "unknownResident": "Código no reconocido",
+    "granted": "Acceso permitido",
+    "denied": "Acceso denegado",
+    "reason": {
+      "invalid_code": "Código inválido o de otra organización.",
+      "expired_code": "El código venció. Pedile al residente que actualice su QR.",
+      "contract_not_found": "No se encontró el contrato.",
+      "contract_inactive": "El contrato no está vigente."
+    }
   }
 }
