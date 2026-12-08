@@ -12,6 +12,7 @@ import { StatusPill } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ClickableRow } from '@/components/ui/ClickableRow';
 import { computeOccupancy } from '@/lib/finance/kpis';
+import { loadListCustomFields } from '@/lib/custom-fields/list';
 import { CreateUnitForm } from './CreateUnitForm';
 import { BulkImportButtons } from '@/components/bulk-import/BulkImportButtons';
 
@@ -28,7 +29,7 @@ export default async function UnitsPage() {
   let ctx;
   try { ctx = await requireAdmin(); } catch { redirect('/login'); }
 
-  const [units, propertyRows, t] = await Promise.all([
+  const [units, propertyRows, t, customFields] = await Promise.all([
     db
       .select({
         id:                 unitsTable.id,
@@ -52,6 +53,7 @@ export default async function UnitsPage() {
       .where(eq(properties.orgId, ctx.orgId))
       .orderBy(asc(properties.name)),
     getTranslations('units'),
+    loadListCustomFields(ctx.orgId, 'unit'),
   ]);
 
   const totalUnits = units.length;
@@ -80,7 +82,7 @@ export default async function UnitsPage() {
         </div>
         <div className="flex items-center gap-2">
           <BulkImportButtons entity="units" />
-          <CreateUnitForm properties={propertyRows} />
+          <CreateUnitForm properties={propertyRows} customFields={customFields.formFields} />
         </div>
       </div>
 
@@ -157,6 +159,9 @@ export default async function UnitsPage() {
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden sm:table-cell">{t('list.colProperty')}</th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">{t('list.colRent')}</th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden lg:table-cell">{t('list.colBathroom')}</th>
+                {customFields.columns.map((column) => (
+                  <th key={column.id} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">{column.label}</th>
+                ))}
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('list.colStatus')}</th>
                 <th className="text-right px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('list.colActions')}</th>
               </tr>
@@ -185,6 +190,9 @@ export default async function UnitsPage() {
                       }
                     />
                   </td>
+                  {customFields.columns.map((column) => (
+                    <td key={column.id} className="px-5 py-4 text-sm text-slate-500 hidden md:table-cell">{customFields.display(unit.id, column) || '—'}</td>
+                  ))}
                   <td className="px-5 py-4"><StatusPill status={unit.status} /></td>
                   <td className="px-5 py-4 text-right">
                     <Link href={`/dashboard/units/${unit.id}`}>

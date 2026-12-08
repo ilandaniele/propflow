@@ -28,6 +28,7 @@ const optionList = z
 const editableDefinitionFields = {
   label: z.string().trim().min(1).max(80),
   required: checkbox,
+  show_in_list: checkbox,
   sort_order: z.coerce.number().int().min(0).max(999).default(0),
   options: optionList.optional(),
 };
@@ -49,7 +50,10 @@ export const UpdateDefinitionSchema = z.object({
   ...editableDefinitionFields,
 });
 
-export const DeleteDefinitionSchema = z.object({ id: z.string().guid() });
+export const ArchiveDefinitionSchema = z.object({
+  id: z.string().guid(),
+  archived: z.enum(['true', 'false']).transform((v) => v === 'true'),
+});
 
 export const EntityRefSchema = z.object({
   entity_type: z.enum(CUSTOM_FIELD_ENTITY_TYPES),

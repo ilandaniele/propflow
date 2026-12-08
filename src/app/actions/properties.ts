@@ -8,6 +8,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, ok } from '@/lib/errors';
 import { CreatePropertySchema, UpdatePropertySchema, CreateUnitSchema, UpdateUnitSchema } from '@/lib/schemas/property';
 import { log } from '@/lib/log';
+import { batchWithFieldValues, parseEntityFieldValues } from '@/lib/custom-fields/queries';
 import type { ActionResult } from '@/lib/errors';
 
 export async function createProperty(
@@ -19,12 +20,15 @@ export async function createProperty(
 
   const parsed = CreatePropertySchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
+  const fields = await parseEntityFieldValues(ctx.orgId, 'property', formData);
+  if (!fields.ok) return Errors.VALIDATION_ERROR({ fieldErrors: fields.fieldErrors });
 
   try {
-    await db.insert(properties).values({
-      ...parsed.data,
-      orgId: ctx.orgId,
-    });
+    const id = crypto.randomUUID();
+    await batchWithFieldValues(
+      db.insert(properties).values({ ...parsed.data, id, orgId: ctx.orgId }),
+      ctx.orgId, id, fields.values,
+    );
   } catch (e) {
     log.error('[createProperty] db error', { code: e instanceof Error ? e.message : String(e) });
     return Errors.INTERNAL();
@@ -71,9 +75,13 @@ export async function createUnit(
 
   const parsed = CreateUnitSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
+  const fields = await parseEntityFieldValues(ctx.orgId, 'unit', formData);
+  if (!fields.ok) return Errors.VALIDATION_ERROR({ fieldErrors: fields.fieldErrors });
 
   try {
-    await db.insert(units).values({
+    const id = crypto.randomUUID();
+    await batchWithFieldValues(db.insert(units).values({
+      id,
       orgId: ctx.orgId,
       propertyId: parsed.data.property_id,
       label: parsed.data.label,
@@ -81,7 +89,7 @@ export async function createUnit(
       bedrooms: parsed.data.bedrooms,
       toiletType: parsed.data.toilet_type,
       monthlyRentDefault: parsed.data.monthly_rent_default != null ? String(parsed.data.monthly_rent_default) : null,
-    });
+    }), ctx.orgId, id, fields.values);
   } catch (e) {
     log.error('[createUnit] db error', { code: e instanceof Error ? e.message : String(e) });
     return Errors.INTERNAL();

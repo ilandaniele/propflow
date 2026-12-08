@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Input';
 import type { ActionResult } from '@/lib/errors';
+import type { CustomFieldDefinition } from '@/lib/custom-fields/queries';
+import { CustomFieldsFormSection } from '@/components/custom-fields/CustomFieldInputs';
 
 function SubmitButton() {
   const t = useTranslations('forms.createUnit');
@@ -15,7 +17,9 @@ function SubmitButton() {
   return <Button type="submit" loading={pending} size="sm">{t('submit')}</Button>;
 }
 
-export function CreateUnitForm({ properties }: { properties: Array<{ id: string; name: string }> }) {
+type Props = { properties: Array<{ id: string; name: string }>; customFields: CustomFieldDefinition[] };
+
+export function CreateUnitForm({ properties, customFields }: Props) {
   const t = useTranslations('forms.createUnit');
   const [open, setOpen] = useState(false);
   const [state, action] = useActionState<ActionResult, FormData>(createUnit, {});
@@ -27,7 +31,7 @@ export function CreateUnitForm({ properties }: { properties: Array<{ id: string;
       <Button size="sm" onClick={() => setOpen(true)}>{t('openButton')}</Button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50" role="dialog" aria-modal="true" aria-label="Create unit">
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
             <h2 className="text-base font-semibold text-slate-900 mb-4">{t('modalTitle')}</h2>
             <form action={action} className="space-y-4">
               <Select label="Property" name="property_id" required>
@@ -56,6 +60,7 @@ export function CreateUnitForm({ properties }: { properties: Array<{ id: string;
                   <option value="none">{t('noBathroom')}</option>
                 </select>
               </div>
+              <CustomFieldsFormSection fields={customFields} state={state} />
               {state.error && <p role="alert" className="text-sm text-red-600">{state.error.message}</p>}
               <div className="flex gap-2">
                 <SubmitButton />

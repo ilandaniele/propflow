@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  ArchiveDefinitionSchema,
   CreateDefinitionSchema,
   UpdateDefinitionSchema,
   coerceFieldValue,
@@ -85,12 +86,13 @@ describe('CreateDefinitionSchema', () => {
 
   it('parses a valid definition with defaults', () => {
     const parsed = CreateDefinitionSchema.parse(base);
-    expect(parsed).toMatchObject({ label: 'Cochera', required: false, sort_order: 0 });
+    expect(parsed).toMatchObject({ label: 'Cochera', required: false, show_in_list: false, sort_order: 0 });
   });
 
   it('parses checkbox and options textarea', () => {
-    const parsed = CreateDefinitionSchema.parse({ ...base, field_type: 'select', required: 'on', options: 'A\n B \n\nA\nC' });
+    const parsed = CreateDefinitionSchema.parse({ ...base, field_type: 'select', required: 'on', show_in_list: 'on', options: 'A\n B \n\nA\nC' });
     expect(parsed.required).toBe(true);
+    expect(parsed.show_in_list).toBe(true);
     expect(parsed.options).toEqual(['A', 'B', 'C']);
   });
 
@@ -119,5 +121,15 @@ describe('UpdateDefinitionSchema', () => {
     const parsed = UpdateDefinitionSchema.parse({ id: crypto.randomUUID(), label: 'X', key: 'hack', field_type: 'number' });
     expect(parsed).not.toHaveProperty('key');
     expect(parsed).not.toHaveProperty('field_type');
+  });
+});
+
+describe('ArchiveDefinitionSchema', () => {
+  it('parses archive and restore flags', () => {
+    const id = crypto.randomUUID();
+    expect(ArchiveDefinitionSchema.parse({ id, archived: 'true' })).toEqual({ id, archived: true });
+    expect(ArchiveDefinitionSchema.parse({ id, archived: 'false' })).toEqual({ id, archived: false });
+    expect(ArchiveDefinitionSchema.safeParse({ id, archived: 'yes' }).success).toBe(false);
+    expect(ArchiveDefinitionSchema.safeParse({ id: 'nope', archived: 'true' }).success).toBe(false);
   });
 });

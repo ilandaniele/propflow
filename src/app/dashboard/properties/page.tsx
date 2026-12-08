@@ -8,6 +8,7 @@ import { properties, units } from '@/lib/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { loadListCustomFields } from '@/lib/custom-fields/list';
 import { AddPropertyButton } from './AddPropertyButton';
 import { BulkImportButtons } from '@/components/bulk-import/BulkImportButtons';
 
@@ -17,7 +18,7 @@ export default async function PropertiesPage() {
   let ctx;
   try { ctx = await requireAdmin(); } catch { redirect('/login'); }
 
-  const [rows, t] = await Promise.all([
+  const [rows, t, customFields] = await Promise.all([
     db
       .select({
         id:      properties.id,
@@ -30,6 +31,7 @@ export default async function PropertiesPage() {
       .where(eq(properties.orgId, ctx.orgId))
       .orderBy(desc(properties.createdAt)),
     getTranslations('properties'),
+    loadListCustomFields(ctx.orgId, 'property'),
   ]);
 
   // Fetch all units for these properties in one query
@@ -73,7 +75,7 @@ export default async function PropertiesPage() {
             </Link>
           )}
           <BulkImportButtons entity="properties" />
-          <AddPropertyButton />
+          <AddPropertyButton customFields={customFields.formFields} />
         </div>
       </div>
 
@@ -99,6 +101,16 @@ export default async function PropertiesPage() {
                     <p className="text-sm text-slate-500">
                       {[property.address, property.city, property.country].filter(Boolean).join(', ') || t('noAddress')}
                     </p>
+                    {customFields.columns.length > 0 && (
+                      <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
+                        {customFields.columns.map((column) => (
+                          <div key={column.id} className="flex gap-1">
+                            <dt className="text-slate-400">{column.label}:</dt>
+                            <dd className="text-slate-600">{customFields.display(property.id, column) || '—'}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
                     {propUnits.length > 0 && (
                       <div className="flex items-center gap-2 mt-2">
                         <div className="flex-1 bg-slate-100 rounded-full h-1.5 max-w-24">

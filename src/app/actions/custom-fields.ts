@@ -9,7 +9,7 @@ import { log } from '@/lib/log';
 import {
   countEntityDefinitions,
   definitionKeyTaken,
-  deleteDefinition,
+  setDefinitionArchived,
   entityBelongsToOrg,
   findDefinition,
   insertDefinition,
@@ -19,7 +19,7 @@ import {
 } from '@/lib/custom-fields/queries';
 import {
   CreateDefinitionSchema,
-  DeleteDefinitionSchema,
+  ArchiveDefinitionSchema,
   EntityRefSchema,
   MAX_DEFINITIONS_PER_ENTITY,
   UpdateDefinitionSchema,
@@ -55,6 +55,7 @@ export async function createCustomFieldDefinition(_prev: ActionResult, formData:
     fieldType: d.field_type,
     options: storedOptions(d.field_type, d.options),
     required: d.required,
+    showInList: d.show_in_list,
     sortOrder: d.sort_order,
   });
 
@@ -79,24 +80,26 @@ export async function updateCustomFieldDefinition(_prev: ActionResult, formData:
     return Errors.VALIDATION_ERROR({ fieldErrors: { options: ['Select fields need at least one option'] } });
   }
 
-  await updateDefinition(ctx.orgId, d.id, { label: d.label, required: d.required, sortOrder: d.sort_order, options });
+  await updateDefinition(ctx.orgId, d.id, {
+    label: d.label, required: d.required, showInList: d.show_in_list, sortOrder: d.sort_order, options,
+  });
 
   log.adminAction(ctx.userId, 'update_custom_field', 'custom_field_definition', d.id);
   revalidatePath(ADMIN_PATH);
   return ok(undefined);
 }
 
-export async function removeCustomFieldDefinition(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+export async function setCustomFieldDefinitionArchived(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   let ctx;
   try { ctx = await requireAdmin(); } catch { return Errors.UNAUTHORIZED(); }
-  if (!mutationRateLimit(ctx.userId, 'remove-custom-field').success) return Errors.RATE_LIMITED();
+  if (!mutationRateLimit(ctx.userId, 'archive-custom-field').success) return Errors.RATE_LIMITED();
 
-  const parsed = DeleteDefinitionSchema.safeParse(Object.fromEntries(formData));
+  const parsed = ArchiveDefinitionSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
 
-  if (!(await deleteDefinition(ctx.orgId, parsed.data.id))) return Errors.NOT_FOUND();
+  if (!(await setDefinitionArchived(ctx.orgId, parsed.data.id, parsed.data.archived))) return Errors.NOT_FOUND();
 
-  log.adminAction(ctx.userId, 'remove_custom_field', 'custom_field_definition', parsed.data.id);
+  log.adminAction(ctx.userId, parsed.data.archived ? 'archive_custom_field' : 'restore_custom_field', 'custom_field_definition', parsed.data.id);
   revalidatePath(ADMIN_PATH);
   return ok(undefined);
 }

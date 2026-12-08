@@ -4227,6 +4227,7 @@
     "keyHint": "Lowercase letters, numbers and underscore. Cannot be changed.",
     "label": "Label",
     "required": "Required",
+    "showInList": "Show as a column in the list",
     "sortOrder": "Order",
     "options": "Options",
     "optionsHint": "One option per line.",
@@ -4234,7 +4235,9 @@
     "save": "Save",
     "saved": "Saved",
     "edit": "Edit",
-    "remove": "Delete",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Archived",
     "emptyEntity": "No fields defined.",
     "cardTitle": "Custom fields",
     "cardEmpty": "No custom fields for this entity.",
@@ -4255,7 +4258,10 @@
       "date": "Date",
       "boolean": "Yes/No",
       "select": "Option list"
-    }
+    },
+    "yes": "Yes",
+    "no": "No",
+    "formSection": "Custom fields"
   },
   "bulkImport": {
     "downloadTemplate": "Download template",

@@ -14,6 +14,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { ClickableRow } from '@/components/ui/ClickableRow';
 import { computePastDueBalance } from '@/lib/finance/kpis';
 import { getOrgOverdueSummary } from '@/lib/dashboard/queries';
+import { loadListCustomFields } from '@/lib/custom-fields/list';
 import { CreateTenantForm } from './CreateTenantForm';
 import { TenantsCsvButtons } from './TenantsCsvButtons';
 
@@ -25,7 +26,7 @@ export default async function TenantsPage() {
 
   const t = await getTranslations('tenants');
 
-  const [list, overdue] = await Promise.all([
+  const [list, overdue, customFields] = await Promise.all([
     db
       .select({
         id:          tenants.id,
@@ -46,6 +47,7 @@ export default async function TenantsPage() {
       .where(eq(tenants.orgId, ctx.orgId))
       .orderBy(desc(tenants.createdAt)),
     getOrgOverdueSummary(ctx.orgId),
+    loadListCustomFields(ctx.orgId, 'tenant'),
   ]);
 
   const pastDueKpi  = computePastDueBalance([overdue.pastDue]);
@@ -82,7 +84,7 @@ export default async function TenantsPage() {
         </div>
         <div className="flex items-center gap-2">
           <TenantsCsvButtons />
-          <CreateTenantForm />
+          <CreateTenantForm customFields={customFields.formFields} />
         </div>
       </div>
 
@@ -183,6 +185,9 @@ export default async function TenantsPage() {
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden sm:table-cell">{t('list.colEmail')}</th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">{t('list.colUnit')}</th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">{t('list.colPortal')}</th>
+                {customFields.columns.map((column) => (
+                  <th key={column.id} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">{column.label}</th>
+                ))}
                 <th className="text-right px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('list.colActions')}</th>
               </tr>
             </thead>
@@ -206,6 +211,9 @@ export default async function TenantsPage() {
                       {tenant.profileId ? t('list.portalActive') : t('list.portalNone')}
                     </Badge>
                   </td>
+                  {customFields.columns.map((column) => (
+                    <td key={column.id} className="px-5 py-4 text-sm text-slate-500 hidden md:table-cell">{customFields.display(tenant.id, column) || '—'}</td>
+                  ))}
                   <td className="px-5 py-4 text-right">
                     <Link href={`/dashboard/tenants/${tenant.id}`}>
                       <Button variant="ghost" size="sm">{t('list.viewButton')}</Button>

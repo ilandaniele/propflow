@@ -19,8 +19,10 @@ vi.mock('@/lib/auth/guards', () => ({
 }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
-const { listDefinitions, listEntityFieldValues } = await import('@/lib/custom-fields/queries');
+const { listColumnValues, listDefinitions, listEntityDefinitions, listEntityFieldValues } = await import('@/lib/custom-fields/queries');
 const actions = await import('@/app/actions/custom-fields');
+const propertyActions = await import('@/app/actions/properties');
+const tenantActions = await import('@/app/actions/tenants');
 
 let smoke: { db: SmokeDb; close: () => Promise<void> };
 
@@ -63,7 +65,7 @@ describe('custom field actions', () => {
     const id = crypto.randomUUID();
     expect((await actions.createCustomFieldDefinition({}, form({}))).error?.code).toBe('UNAUTHORIZED');
     expect((await actions.updateCustomFieldDefinition({}, form({ id, label: 'x' }))).error?.code).toBe('UNAUTHORIZED');
-    expect((await actions.removeCustomFieldDefinition({}, form({ id }))).error?.code).toBe('UNAUTHORIZED');
+    expect((await actions.setCustomFieldDefinitionArchived({}, form({ id, archived: 'true' }))).error?.code).toBe('UNAUTHORIZED');
     expect((await actions.saveCustomFieldValues({}, form({ entity_type: 'unit', entity_id: id }))).error?.code).toBe('UNAUTHORIZED');
   });
 
@@ -79,7 +81,8 @@ describe('custom field actions', () => {
 
     await adminOrg();
     expect((await actions.updateCustomFieldDefinition({}, form({ id: defs[0].id, label: 'Hack' }))).error?.code).toBe('NOT_FOUND');
-    expect((await actions.removeCustomFieldDefinition({}, form({ id: defs[0].id }))).error?.code).toBe('NOT_FOUND');
+    expect((await actions.setCustomFieldDefinitionArchived({}, form({ id: defs[0].id, archived: 'true' }))).error?.code).toBe('NOT_FOUND');
+    expect((await listDefinitions(org.id))[0].archived).toBe(false);
     expect((await listDefinitions(org.id))[0].label).toBe('zone');
   });
 
@@ -124,7 +127,7 @@ describe('custom field actions', () => {
     expect((await actions.saveCustomFieldValues({}, form({ entity_type: 'property', entity_id: unit.id }))).error?.code).toBe('NOT_FOUND');
   });
 
-  it('cascades values on definition delete and cleans up on entity delete', async () => {
+  it('archives a field without losing its values, restores it, and cleans up on entity delete', async () => {
     const { db } = smoke;
     const org = await adminOrg();
     const property = await seedProperty(db, org.id);
@@ -137,11 +140,82 @@ describe('custom field actions', () => {
     const stored = () => db.select().from(schema.customFieldValues).where(eq(schema.customFieldValues.entityId, property.id));
     expect(await stored()).toHaveLength(2);
 
-    expect((await actions.removeCustomFieldDefinition({}, form({ id: notes.id }))).error).toBeUndefined();
-    expect(await stored()).toHaveLength(1);
+    expect((await actions.setCustomFieldDefinitionArchived({}, form({ id: notes.id, archived: 'true' }))).error).toBeUndefined();
+    expect(await stored()).toHaveLength(2);
+    expect((await listEntityFieldValues(org.id, 'property', property.id)).map((f) => f.key)).toEqual(['built']);
+    expect((await listEntityDefinitions(org.id, 'property')).map((d) => d.key)).toEqual(['built']);
+    expect((await listDefinitions(org.id)).find((d) => d.id === notes.id)?.archived).toBe(true);
+
+    expect((await actions.setCustomFieldDefinitionArchived({}, form({ id: notes.id, archived: 'false' }))).error).toBeUndefined();
+    expect((await listEntityFieldValues(org.id, 'property', property.id)).map((f) => f.value)).toEqual(['hola', '2020-01-31']);
 
     await db.delete(schema.properties).where(eq(schema.properties.id, property.id));
     expect(await stored()).toHaveLength(0);
+  });
+
+  it('creates entities with custom field values in the same request', async () => {
+    const { db } = smoke;
+    const org = await adminOrg();
+    await define('tenant', 'source', 'select', { options: 'Web\nReferido', required: 'on' });
+    await define('tenant', 'birthday', 'date');
+    const [source, birthday] = await listEntityDefinitions(org.id, 'tenant');
+
+    const invalid = await tenantActions.createTenant({}, form({ full_name: 'Ana', [`field_${source.id}`]: 'Radio' }));
+    expect(invalid.error?.code).toBe('VALIDATION_ERROR');
+    expect(invalid.error?.details).toEqual({ fieldErrors: { [source.id]: ['invalid'] } });
+    expect(await db.select().from(schema.tenants).where(eq(schema.tenants.orgId, org.id))).toHaveLength(0);
+
+    const created = await tenantActions.createTenant({}, form({ full_name: 'Ana', [`field_${source.id}`]: 'Web', [`field_${birthday.id}`]: '1990-05-02' }));
+    expect(created.error).toBeUndefined();
+    const [tenant] = await db.select().from(schema.tenants).where(eq(schema.tenants.orgId, org.id));
+    expect((await listEntityFieldValues(org.id, 'tenant', tenant.id)).map((f) => f.value)).toEqual(['Web', '1990-05-02']);
+
+    const property = await seedProperty(db, org.id);
+    await define('unit', 'view', 'text');
+    const [view] = await listEntityDefinitions(org.id, 'unit');
+    const unitResult = await propertyActions.createUnit({}, form({ property_id: property.id, label: 'A1', toilet_type: 'private', [`field_${view.id}`]: 'Mar' }));
+    expect(unitResult.error).toBeUndefined();
+    const [unit] = await db.select().from(schema.units).where(eq(schema.units.propertyId, property.id));
+    expect((await listEntityFieldValues(org.id, 'unit', unit.id))[0].value).toBe('Mar');
+
+    await define('property', 'zone', 'number');
+    const [zone] = await listEntityDefinitions(org.id, 'property');
+    expect((await propertyActions.createProperty({}, form({ name: 'Torre', [`field_${zone.id}`]: 'abc' }))).error?.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('ignores definitions of other orgs when creating entities', async () => {
+    const { db } = smoke;
+    await adminOrg();
+    await define('tenant', 'secret', 'text');
+    const [foreign] = await listEntityDefinitions(authBox.ctx!.orgId, 'tenant');
+
+    const org = await adminOrg();
+    expect((await tenantActions.createTenant({}, form({ full_name: 'Bo', [`field_${foreign.id}`]: 'x' }))).error).toBeUndefined();
+    const [tenant] = await db.select().from(schema.tenants).where(eq(schema.tenants.orgId, org.id));
+    expect(await db.select().from(schema.customFieldValues).where(eq(schema.customFieldValues.entityId, tenant.id))).toHaveLength(0);
+  });
+
+  it('loads list columns with their values in one query, scoped to the org', async () => {
+    const { db } = smoke;
+    const org = await adminOrg();
+    const property = await seedProperty(db, org.id);
+    const [a, b] = [await seedUnit(db, org.id, property.id), await seedUnit(db, org.id, property.id, { label: 'B' })];
+    await define('unit', 'listed', 'date', { show_in_list: 'on' });
+    await define('unit', 'hidden', 'text');
+    const [listed, hidden] = await listEntityDefinitions(org.id, 'unit');
+    expect(listed.showInList).toBe(true);
+    await actions.saveCustomFieldValues({}, form({ entity_type: 'unit', entity_id: a.id, [`field_${listed.id}`]: '2024-02-29', [`field_${hidden.id}`]: 'x' }));
+
+    const other = await adminOrg();
+    const otherProperty = await seedProperty(db, other.id);
+    const otherUnit = await seedUnit(db, other.id, otherProperty.id);
+    await define('unit', 'listed', 'text', { show_in_list: 'on' });
+
+    const { columns, valueOf } = await listColumnValues(org.id, 'unit');
+    expect(columns.map((c) => c.key)).toEqual(['listed']);
+    expect(valueOf(a.id, listed.id)).toBe('2024-02-29');
+    expect(valueOf(b.id, listed.id)).toBeNull();
+    expect(valueOf(otherUnit.id, listed.id)).toBeNull();
   });
 
   it('enforces one value per definition and entity', async () => {

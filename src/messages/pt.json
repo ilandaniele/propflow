@@ -4227,6 +4227,7 @@
     "keyHint": "Letras minúsculas, números e sublinhado. Não pode ser alterada.",
     "label": "Rótulo",
     "required": "Obrigatório",
+    "showInList": "Mostrar como coluna na lista",
     "sortOrder": "Ordem",
     "options": "Opções",
     "optionsHint": "Uma opção por linha.",
@@ -4234,7 +4235,9 @@
     "save": "Salvar",
     "saved": "Salvo",
     "edit": "Editar",
-    "remove": "Excluir",
+    "archive": "Arquivar",
+    "restore": "Restaurar",
+    "archived": "Arquivado",
     "emptyEntity": "Nenhum campo definido.",
     "cardTitle": "Campos personalizados",
     "cardEmpty": "Não há campos personalizados para esta entidade.",
@@ -4255,7 +4258,10 @@
       "date": "Data",
       "boolean": "Sim/Não",
       "select": "Lista de opções"
-    }
+    },
+    "yes": "Sim",
+    "no": "Não",
+    "formSection": "Campos personalizados"
   },
   "bulkImport": {
     "downloadTemplate": "Baixar modelo",

@@ -12,6 +12,7 @@ import {
   tenants,
   units,
 } from '@/lib/db/schema';
+import type { CustomFieldEntityType } from '@/lib/custom-fields/schemas';
 
 type OrgTable = SQLiteTable & { id: AnySQLiteColumn; orgId: AnySQLiteColumn };
 
@@ -20,12 +21,20 @@ export type ExportTable = {
   file: string;
   table: OrgTable;
   columns: Record<string, AnySQLiteColumn>;
+  /** Appends the org's active custom fields of this entity as `cf_<key>` columns. */
+  customFieldEntity?: CustomFieldEntityType;
 };
 
-const define = <T extends OrgTable>(file: string, table: T, columns: Record<string, AnySQLiteColumn>): ExportTable => ({
+const define = <T extends OrgTable>(
+  file: string,
+  table: T,
+  columns: Record<string, AnySQLiteColumn>,
+  customFieldEntity?: CustomFieldEntityType,
+): ExportTable => ({
   file,
   table,
   columns: { id: table.id, ...columns },
+  customFieldEntity,
 });
 
 export const EXPORT_TABLES: ExportTable[] = [
@@ -44,7 +53,7 @@ export const EXPORT_TABLES: ExportTable[] = [
     gas_type: properties.gasType,
     created_at: properties.createdAt,
     updated_at: properties.updatedAt,
-  }),
+  }, 'property'),
   define('unidades.csv', units, {
     property_id: units.propertyId,
     label: units.label,
@@ -60,7 +69,7 @@ export const EXPORT_TABLES: ExportTable[] = [
     price_18_months: units.price18months,
     created_at: units.createdAt,
     updated_at: units.updatedAt,
-  }),
+  }, 'unit'),
   define('propietarios.csv', owners, {
     name: owners.name,
     dni: owners.dni,
@@ -102,7 +111,7 @@ export const EXPORT_TABLES: ExportTable[] = [
     notes: tenants.notes,
     created_at: tenants.createdAt,
     updated_at: tenants.updatedAt,
-  }),
+  }, 'tenant'),
   define('contratos.csv', contracts, {
     tenant_id: contracts.tenantId,
     unit_id: contracts.unitId,
@@ -123,7 +132,7 @@ export const EXPORT_TABLES: ExportTable[] = [
     exit_debt: contracts.exitDebt,
     created_at: contracts.createdAt,
     updated_at: contracts.updatedAt,
-  }),
+  }, 'contract'),
   define('cargos.csv', charges, {
     contract_id: charges.contractId,
     tenant_id: charges.tenantId,
