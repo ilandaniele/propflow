@@ -1,14 +1,24 @@
 'use server';
 
+import { and, eq, inArray } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, ok, type ActionResult } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
-import { GenerateStatementsSchema } from '@/lib/schemas/statement';
+import { db } from '@/lib/db';
+import { asBatch, chunk } from '@/lib/db/batch';
+import { accountStatements } from '@/lib/db/schema';
+import { limaToday } from '@/lib/document-expirations/status';
+import { GenerateStatementsSchema, StatementPdfSchema, UpdateStatementStatusSchema } from '@/lib/schemas/statement';
 import { generateStatements } from '@/lib/finance/generate-statements';
+import { loadStatementPdfData, type StatementPdfData } from '@/lib/finance/statement-pdf-data';
 
 export type GenerateStatementsResult = ActionResult<{ created: number; skipped: number }>;
+export type UpdateStatementStatusResult = ActionResult<{ updated: number }>;
+
+// D1 binds at most 100 params per statement; each update binds 4 besides the ids.
+const STATUS_UPDATE_CHUNK = 50;
 
 export async function generateMonthlyStatements(
   _prev: GenerateStatementsResult | null,
@@ -37,4 +47,49 @@ export async function generateMonthlyStatements(
     log.error('[generateMonthlyStatements] db error', { code: e instanceof Error ? e.message : String(e) });
     return Errors.INTERNAL();
   }
+}
+
+export async function updateStatementStatus(
+  _prev: UpdateStatementStatusResult | null,
+  formData: FormData,
+): Promise<UpdateStatementStatusResult> {
+  let ctx;
+  try { ctx = await requireAdmin(); } catch { return Errors.UNAUTHORIZED(); }
+
+  const rl = mutationRateLimit(ctx.userId, 'update-statement-status');
+  if (!rl.success) return Errors.RATE_LIMITED();
+
+  const parsed = UpdateStatementStatusSchema.safeParse({ ids: formData.getAll('ids'), status: formData.get('status') });
+  if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
+
+  const { ids, status } = parsed.data;
+  const values = { sendStatus: status, sendDate: status === 'sent' ? limaToday() : null, updatedAt: new Date() };
+  try {
+    const batch = asBatch(chunk(ids, STATUS_UPDATE_CHUNK).map((part) =>
+      db.update(accountStatements).set(values)
+        .where(and(eq(accountStatements.orgId, ctx.orgId), inArray(accountStatements.id, part)))
+        .returning({ id: accountStatements.id })));
+    const results = batch ? await db.batch(batch) : [];
+    const updated = results.reduce((sum, rows) => sum + (rows as unknown[]).length, 0);
+    log.adminAction(ctx.userId, 'update_account_statement_status', 'account_statement');
+    revalidatePath('/dashboard/account-statements');
+    return ok({ updated });
+  } catch (e) {
+    log.error('[updateStatementStatus] db error', { code: e instanceof Error ? e.message : String(e) });
+    return Errors.INTERNAL();
+  }
+}
+
+export async function getStatementPdfData(statementId: string): Promise<ActionResult<StatementPdfData>> {
+  let ctx;
+  try { ctx = await requireAdmin(); } catch { return Errors.UNAUTHORIZED(); }
+
+  const rl = mutationRateLimit(ctx.userId, 'statement-pdf');
+  if (!rl.success) return Errors.RATE_LIMITED();
+
+  const parsed = StatementPdfSchema.safeParse({ statement_id: statementId });
+  if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
+
+  const data = await loadStatementPdfData(ctx.orgId, parsed.data.statement_id, limaToday());
+  return data ? ok(data) : Errors.NOT_FOUND();
 }

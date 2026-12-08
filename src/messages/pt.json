@@ -2495,6 +2495,59 @@
     "colRent": "Aluguel",
     "colDueDate": "Vencimento",
     "colSendStatus": "Status de Envio",
+    "colPdf": "PDF",
+    "status": {
+      "pending": "Pendente",
+      "to_send": "A enviar",
+      "sent": "Enviado",
+      "error": "Erro"
+    },
+    "filters": {
+      "view": "Visão",
+      "views": {
+        "unit": "Por unidade",
+        "tenant": "Por inquilino"
+      },
+      "status": "Status",
+      "allStatuses": "Todos",
+      "noMatches": "Nenhum extrato corresponde ao filtro."
+    },
+    "unitView": {
+      "noUnit": "Sem unidade"
+    },
+    "bulk": {
+      "markAs": "Marcar como",
+      "apply": "Aplicar",
+      "hint": "Apenas registra o status; nada é enviado. Selecione linhas na tabela.",
+      "done": "{updated} atualizados",
+      "select": "Selecionar",
+      "selectRow": "Selecionar {name}"
+    },
+    "pdf": {
+      "download": "PDF",
+      "generating": "Gerando…",
+      "error": "Não foi possível gerar o PDF",
+      "title": "Extrato de conta",
+      "number": "N.º",
+      "tenant": "Inquilino",
+      "property": "Imóvel",
+      "unit": "Unidade",
+      "period": "Período",
+      "issueDate": "Emissão",
+      "dueDate": "Vencimento",
+      "charges": "Cobranças do período",
+      "rent": "Aluguel",
+      "additional": "Cobrança adicional",
+      "payments": "Pagamentos aplicados",
+      "noPayments": "Sem pagamentos no período",
+      "summary": "Resumo",
+      "previousBalance": "Saldo anterior",
+      "overdue": "Dívida vencida",
+      "upcoming": "A vencer",
+      "totalDue": "Total a pagar",
+      "asOf": "Vencida e a vencer calculadas em",
+      "footer": "Documento informativo. Não é comprovante eletrônico SUNAT."
+    },
     "kpi": {
       "totalDue": "Total a Pagar",
       "sent": "Enviados",
