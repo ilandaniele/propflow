@@ -11,8 +11,11 @@
  */
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Narrative } from './Narrative';
+
+// Shown only after a client-side fetch, so SSR never needs the markdown stack.
+const Narrative = dynamic(() => import('./Narrative').then((m) => m.Narrative), { ssr: false });
 
 export function NarrativeSection() {
   const t = useTranslations('executiveBrief');

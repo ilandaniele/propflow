@@ -71,6 +71,7 @@ const nextConfig: NextConfig = {
         browser: '@react-pdf/renderer',
         default: './src/lib/pdf/react-pdf-server-stub.ts',
       },
+      '@auth/drizzle-adapter': './src/lib/auth/drizzle-adapter-sqlite.ts',
     },
   },
 

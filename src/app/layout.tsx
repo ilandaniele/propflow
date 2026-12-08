@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: 'Modern property & tenant management platform',
   robots: { index: false, follow: false }, // Private app — no indexing
   appleWebApp: { capable: true, title: 'PropFlow', statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: '/favicon.ico', apple: '/icons/apple-touch-icon.png' },
 };
 
 export const viewport: Viewport = { themeColor: THEME_COLOR };
