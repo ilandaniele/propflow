@@ -1418,6 +1418,8 @@
       "cardTitle": "Monto adeudado por días de atraso",
       "tenant": "Inquilino",
       "total": "Total",
+      "capital": "Capital",
+      "interest": "Intereses",
       "emptyTitle": "Sin deuda vencida",
       "emptyDesc": "Todos los cargos vencidos están cubiertos por pagos aprobados.",
       "bucket": {
@@ -3383,6 +3385,36 @@
     "linkSettings": "Ir a Configuración del agente",
     "linkAvailability": "Ir a Disponibilidad de asesores",
     "linkInbox": "Ir a Bandeja del agente"
+  },
+  "lateFees": {
+    "settings": {
+      "title": "Intereses por mora",
+      "help": "Pasados los días de gracia, cada día se cobra como cargo aparte un interés mensual sobre la deuda vencida o un recargo fijo por cargo.",
+      "status": "Estado",
+      "enabled": "Activado",
+      "disabled": "Desactivado",
+      "mode": "Tipo",
+      "modeRate": "Tasa mensual",
+      "modeFixed": "Recargo fijo",
+      "monthlyRate": "Tasa mensual (%)",
+      "fixedAmount": "Monto del recargo (S/)",
+      "graceDays": "Días de gracia",
+      "capPercent": "Tope (% del cargo)",
+      "capHint": "Opcional. Máximo acumulado de intereses por cargo.",
+      "save": "Guardar",
+      "saved": "Configuración guardada"
+    },
+    "waive": {
+      "trigger": "Condonar",
+      "title": "Condonar interés por mora",
+      "reason": "Motivo",
+      "confirm": "Condonar",
+      "done": "Interés condonado"
+    },
+    "waivers": {
+      "title": "Intereses condonados",
+      "by": "Condonado por {name} el {date}"
+    }
   },
   "rentSchedule": {
     "title": "Generar cargos de alquiler mensuales",
