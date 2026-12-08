@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "8faf0434-9d5b-4c28-9385-d54ae9c89870",
+  "id": "361207a2-8d67-4f2c-94af-bcc458fbf4aa",
   "prevId": "d0e75088-ea85-40f3-86a4-b176b6e1adae",
   "tables": {
     "accounts": {
@@ -976,13 +976,6 @@
         "privacy_version": {
           "name": "privacy_version",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "deactivated_at": {
-          "name": "deactivated_at",
-          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -19290,6 +19283,14 @@
           "notNull": true,
           "autoincrement": false
         },
+        "module": {
+          "name": "module",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'general'"
+        },
         "resource_type": {
           "name": "resource_type",
           "type": "text",
@@ -19324,6 +19325,24 @@
           "name": "idx_activity_events_org_created",
           "columns": [
             "org_id",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "idx_activity_events_org_module_created": {
+          "name": "idx_activity_events_org_module_created",
+          "columns": [
+            "org_id",
+            "module",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "idx_activity_events_org_actor_created": {
+          "name": "idx_activity_events_org_actor_created",
+          "columns": [
+            "org_id",
+            "actor_id",
             "created_at"
           ],
           "isUnique": false
@@ -22331,147 +22350,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
-    },
-    "team_invitations": {
-      "name": "team_invitations",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "role": {
-          "name": "role",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "token_hash": {
-          "name": "token_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "invited_by": {
-          "name": "invited_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'pending'"
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "accepted_at": {
-          "name": "accepted_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "team_invitations_token_hash_uidx": {
-          "name": "team_invitations_token_hash_uidx",
-          "columns": [
-            "token_hash"
-          ],
-          "isUnique": true
-        },
-        "idx_team_invitations_org_status": {
-          "name": "idx_team_invitations_org_status",
-          "columns": [
-            "org_id",
-            "status"
-          ],
-          "isUnique": false
-        },
-        "idx_team_invitations_email_status": {
-          "name": "idx_team_invitations_email_status",
-          "columns": [
-            "email",
-            "status"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "team_invitations_org_id_organizations_id_fk": {
-          "name": "team_invitations_org_id_organizations_id_fk",
-          "tableFrom": "team_invitations",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "team_invitations_invited_by_profiles_id_fk": {
-          "name": "team_invitations_invited_by_profiles_id_fk",
-          "tableFrom": "team_invitations",
-          "tableTo": "profiles",
-          "columnsFrom": [
-            "invited_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "team_invitations_role_check": {
-          "name": "team_invitations_role_check",
-          "value": "role IN ('admin', 'finance', 'operations', 'viewer')"
-        },
-        "team_invitations_status_check": {
-          "name": "team_invitations_status_check",
-          "value": "status IN ('pending', 'accepted', 'revoked')"
-        }
-      }
     }
   },
   "views": {},

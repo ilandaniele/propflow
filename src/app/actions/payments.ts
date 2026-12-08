@@ -21,6 +21,7 @@ import { scheduleReceiptNotice, scheduleReceiptNotices } from '@/lib/receipts/re
 import { approvePaymentsByIds, findOrgPaymentsByIds } from '@/lib/finance/payment-approval';
 import type { ActionResult } from '@/lib/errors';
 import { closedPeriodError } from '@/lib/period-close/guard';
+import { recordActivity } from '@/lib/activity/record';
 
 export async function recordPayment(
   _prev: ActionResult,
@@ -57,8 +58,9 @@ export async function recordPayment(
   if ('error' in stored) return stored.error;
   const receiptPath = stored.receiptPath;
 
+  let paymentId: string;
   try {
-    await db.insert(payments).values({
+    const [created] = await db.insert(payments).values({
       orgId: ctx.orgId,
       contractId: contract.id,
       tenantId: contract.tenantId,
@@ -69,13 +71,15 @@ export async function recordPayment(
       periodMonth: parsed.data.period_month || null,
       receiptUrl: receiptPath,
       status: 'pending',
-    });
+    }).returning({ id: payments.id });
+    paymentId = created.id;
   } catch (e) {
     log.error('[recordPayment] db error', { code: e instanceof Error ? e.message : String(e) });
     if (receiptPath) await deleteImage(PAYMENT_PROOF_BUCKET, receiptPath).catch(() => undefined);
     return Errors.INTERNAL();
   }
 
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payment_created', resourceType: 'payment', resourceId: paymentId, summary: String(parsed.data.amount) });
   revalidatePath('/dashboard/payments');
   revalidatePath('/portal/payments');
   return ok(undefined);
@@ -152,6 +156,7 @@ export async function approvePayment(
   if (approved.length === 0) return Errors.CONFLICT('Payment is already approved');
 
   log.paymentApproved(ctx.userId, parsed.data.payment_id, ctx.orgId);
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payment_approved', resourceType: 'payment', resourceId: parsed.data.payment_id });
   await scheduleReceiptNotice(ctx.orgId, parsed.data.payment_id);
   revalidatePath('/dashboard/payments');
   return ok(undefined);
@@ -212,6 +217,7 @@ export async function createPayment(
 
   log.adminAction(ctx.userId, 'create_payment', 'payment', paymentId);
   log.paymentApproved(ctx.userId, paymentId, ctx.orgId);
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payment_created', resourceType: 'payment', resourceId: paymentId, summary: String(parsed.data.amount) });
   await scheduleReceiptNotice(ctx.orgId, paymentId);
   revalidatePath('/dashboard/payments');
   revalidatePath('/portal/payments');
@@ -248,6 +254,7 @@ export async function approvePayments(
   if (approvedIds.length === 0) return Errors.CONFLICT('Payments are already approved');
 
   for (const id of approvedIds) log.paymentApproved(ctx.userId, id, ctx.orgId);
+  await recordActivity(approvedIds.map((id) => ({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payment_approved' as const, resourceType: 'payment', resourceId: id })));
   await scheduleReceiptNotices(ctx.orgId, approvedIds);
   revalidatePath('/dashboard/payments');
   return ok(undefined);
@@ -276,8 +283,9 @@ export async function createCharge(
   if (closed) return closed;
 
   // B5: Always derive tenant_id from the fetched contract server-side.
+  let chargeId: string;
   try {
-    await db.insert(charges).values({
+    const [created] = await db.insert(charges).values({
       orgId: ctx.orgId,
       contractId: parsed.data.contract_id,
       tenantId: contractRows[0].tenantId,
@@ -285,13 +293,15 @@ export async function createCharge(
       description: parsed.data.description,
       period: parsed.data.period || null,
       dueDate: parsed.data.due_date || null,
-    });
+    }).returning({ id: charges.id });
+    chargeId = created.id;
   } catch (e) {
     log.error('[createCharge] db error', { code: e instanceof Error ? e.message : String(e) });
     return Errors.INTERNAL();
   }
 
-  log.adminAction(ctx.userId, 'create_charge', 'charge');
+  log.adminAction(ctx.userId, 'create_charge', 'charge', chargeId);
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'charge_created', resourceType: 'charge', resourceId: chargeId, summary: `${parsed.data.description} · ${parsed.data.amount}` });
   revalidatePath('/dashboard/payments');
   return ok(undefined);
 }

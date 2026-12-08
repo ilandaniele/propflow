@@ -12,6 +12,7 @@ export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from 'drizzle-orm';
 import { requireAdmin } from '@/lib/auth/guards';
+import { recordActivity } from '@/lib/activity/record';
 import { db } from '@/lib/db';
 import { importLogs, tenants, contracts, payments } from '@/lib/db/schema';
 import { eq, and, inArray } from 'drizzle-orm';
@@ -165,5 +166,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     })
     .where(eq(importLogs.id, import_id));
 
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payments_imported', resourceType: 'import_log', resourceId: import_id, summary: `${created}/${updated}/${skipped}/${failed}` });
   return NextResponse.json({ created, updated, skipped, failed, import_id });
 }

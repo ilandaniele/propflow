@@ -8,6 +8,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, ok } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import type { ActionResult } from '@/lib/errors';
 import { SaveChargeConceptSchema } from '@/lib/schemas/charge-concept';
 
@@ -41,6 +42,7 @@ export async function saveChargeConcept(_prev: ActionResult, formData: FormData)
   }
 
   log.adminAction(ctx.userId, id ? 'update_charge_concept' : 'create_charge_concept', 'charge_concept');
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: id ? 'charge_concept_updated' : 'charge_concept_created', resourceType: 'charge_concept', resourceId: id ?? undefined, summary: description });
   revalidatePath('/dashboard/charge-concepts');
   revalidatePath('/dashboard/payments');
   return ok(undefined);

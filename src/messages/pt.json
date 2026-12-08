@@ -153,7 +153,8 @@
     "managerPerformance": "Desempenho dos gestores",
     "customFields": "Campos personalizados",
     "maintenance": "Manutenção",
-    "concierge": "Portaria"
+    "concierge": "Portaria",
+    "auditLog": "Auditoria"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1828,9 +1829,6 @@
       "rentCollectedSub": "Aprovado em {month} · por unidade",
       "openIncidents": "Incidentes Abertos",
       "openIncidentsSub": "Ainda não resolvidos",
-      "overdueTenants": "Inquilinos em Atraso",
-      "overdueTenantsSubSingle": "Saldo negativo + em atraso",
-      "financialTitle": "KPIs Financeiros (MTD)",
       "additionalChargesTitle": "Faturamento adicional",
       "totalAdditionalCharges": "Cobranças Adicionais",
       "totalAdditionalChargesSub": "Este ano",
@@ -1840,10 +1838,10 @@
       "avgFeedbackSub": "Avaliação dos inquilinos",
       "trueNetProfit": "Lucro Líquido Real",
       "trueNetProfitSub": "Receitas − despesas (mês atual)",
-      "pastDueBalance": "Saldo Vencido",
-      "pastDueBalanceSub": "Total vencido de todos os inquilinos",
-      "occupancyFinancial": "Ocupação",
-      "occupancyFinancialSub": "{occupied} de {total} unidades"
+      "delinquency": "Inadimplência",
+      "delinquencySub": "{count} inquilinos em atraso · {amount}",
+      "pendingApproval": "Pagamentos a aprovar",
+      "pendingApprovalSub": "{amount} em análise"
     },
     "quickActions": {
       "title": "Ações Rápidas",
@@ -1857,6 +1855,10 @@
       "statementsSub": "Revisar extratos mensais de conta",
       "feedback": "Avaliações dos Inquilinos",
       "feedbackSub": "Ver avaliações de satisfação"
+    },
+    "sections": {
+      "finance": "Finanças",
+      "general": "Geral"
     }
   },
   "rentCollected": {
@@ -3889,7 +3891,52 @@
       "announcement_published": "Publicou um aviso",
       "expense_recorded": "Registrou uma despesa",
       "incident_resolved": "Resolveu uma ocorrência",
-      "cleaning_scheduled": "Agendou uma limpeza"
+      "cleaning_scheduled": "Agendou uma limpeza",
+      "payment_created": "Registrou um pagamento",
+      "payment_approved": "Aprovou um pagamento",
+      "payment_rejected": "Rejeitou um pagamento",
+      "payments_imported": "Importou pagamentos",
+      "charge_created": "Criou uma cobrança",
+      "late_fee_waived": "Perdoou uma multa",
+      "statements_generated": "Gerou extratos",
+      "statement_sent": "Enviou um extrato",
+      "statement_status_changed": "Alterou o status de um extrato",
+      "late_fee_settings_updated": "Atualizou a configuração de multas",
+      "charge_concept_created": "Criou um conceito de cobrança",
+      "charge_concept_updated": "Editou um conceito de cobrança",
+      "staff_role_changed": "Alterou a função de um membro",
+      "api_key_created": "Criou uma chave de API",
+      "api_key_revoked": "Revogou uma chave de API",
+      "branding_updated": "Atualizou a marca"
+    },
+    "module": {
+      "payments": "Pagamentos",
+      "charges": "Cobranças",
+      "statements": "Extratos",
+      "settings": "Configurações",
+      "community": "Comunidade",
+      "expenses": "Despesas",
+      "incidents": "Ocorrências",
+      "operations": "Operações"
+    },
+    "audit": {
+      "title": "Registro de auditoria",
+      "subtitle": "Quem fez cada alteração e quando. Este registro não pode ser editado.",
+      "user": "Usuário",
+      "module": "Módulo",
+      "from": "De",
+      "to": "Até",
+      "all": "Todos",
+      "filter": "Filtrar",
+      "clear": "Limpar",
+      "date": "Data",
+      "action": "Ação",
+      "detail": "Detalhe",
+      "empty": "Nenhum evento para estes filtros.",
+      "unknownUser": "Usuário excluído",
+      "prev": "Anterior",
+      "next": "Próxima",
+      "page": "Página {page}"
     }
   },
   "staff": {
@@ -4467,7 +4514,9 @@
       "open": "Abertas",
       "inProgress": "Em andamento",
       "preventiveOverdue": "Preventivas vencidas",
-      "resolvedLast30": "Resolvidas (30 dias)"
+      "resolvedLast30": "Resolvidas (30 dias)",
+      "avgResolution": "Resolução média (30 dias)",
+      "days": "{days} dias"
     },
     "commonArea": "Áreas comuns · {property}",
     "dueOn": "Vence {date}",

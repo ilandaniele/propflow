@@ -45,6 +45,11 @@ export type DashboardKpis = {
   overdueCount: number;
   /** Sum of max(0, charges - approved payments) over overdue tenants. */
   pastDue: number;
+  /** Distinct tenants with an active contract (delinquency denominator). */
+  activeTenants: number;
+  /** Payments waiting for an admin decision ('pending' or 'under_review'). */
+  pendingApprovalCount: number;
+  pendingApprovalAmount: number;
   additionalChargesTotal: number;
   pendingStatements: number;
   avgFeedback: number | null;
@@ -61,6 +66,9 @@ type DashboardKpiRow = {
   open_incidents: number;
   overdue_count: number;
   past_due: number;
+  active_tenants: number;
+  pending_approval_count: number;
+  pending_approval_amount: number;
   additional_charges_total: number;
   pending_statements: number;
   feedback_sum: number;
@@ -92,6 +100,10 @@ export async function getDashboardKpis(
       (SELECT COUNT(*) FROM incidents WHERE org_id = ${orgId} AND status <> 'solved') AS open_incidents,
       COALESCE(s.overdue_count, 0)  AS overdue_count,
       COALESCE(s.past_due, 0)       AS past_due,
+      (SELECT COUNT(DISTINCT tenant_id) FROM contracts
+        WHERE org_id = ${orgId} AND status = 'active') AS active_tenants,
+      COALESCE(pa.pending_approval_count, 0)  AS pending_approval_count,
+      COALESCE(pa.pending_approval_amount, 0) AS pending_approval_amount,
       (SELECT COALESCE(SUM(CAST(amount AS REAL)), 0) FROM additional_charges
         WHERE org_id = ${orgId} AND anio = ${year}) AS additional_charges_total,
       (SELECT COUNT(*) FROM account_statements
@@ -117,6 +129,10 @@ export async function getDashboardKpis(
       (SELECT SUM(CASE WHEN is_overdue THEN 1 ELSE 0 END) AS overdue_count,
               SUM(CASE WHEN is_overdue THEN MAX(0, total_charges - total_approved_payments) ELSE 0 END) AS past_due
          FROM tenant_statement WHERE org_id = ${orgId}) s,
+      (SELECT COUNT(*) AS pending_approval_count,
+              SUM(CAST(amount AS REAL)) AS pending_approval_amount
+         FROM payments
+        WHERE org_id = ${orgId} AND status IN ('pending', 'under_review')) pa,
       (SELECT SUM(COALESCE(cleaning_score, 0) + COALESCE(coexistence_score, 0) + COALESCE(attention_score, 0)
                   + COALESCE(security_score, 0) + COALESCE(value_score, 0)) AS feedback_sum,
               SUM((cleaning_score IS NOT NULL) + (coexistence_score IS NOT NULL) + (attention_score IS NOT NULL)
@@ -135,6 +151,9 @@ export async function getDashboardKpis(
     openIncidents: Number(r?.open_incidents ?? 0),
     overdueCount: Number(r?.overdue_count ?? 0),
     pastDue: Number(r?.past_due ?? 0),
+    activeTenants: Number(r?.active_tenants ?? 0),
+    pendingApprovalCount: Number(r?.pending_approval_count ?? 0),
+    pendingApprovalAmount: Number(r?.pending_approval_amount ?? 0),
     additionalChargesTotal: Number(r?.additional_charges_total ?? 0),
     pendingStatements: Number(r?.pending_statements ?? 0),
     avgFeedback: feedbackCount > 0 ? Number(r?.feedback_sum ?? 0) / feedbackCount : null,

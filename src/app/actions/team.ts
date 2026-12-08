@@ -5,6 +5,7 @@ import { requireAdmin, type AuthContext } from '@/lib/auth/guards';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { Errors, ok, type ActionResult } from '@/lib/errors';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import { InvitationIdSchema, InviteTeamMemberSchema, ProfileIdSchema, SetStaffRoleSchema } from '@/lib/schemas/team';
 import { deactivateMember, reactivateMember, setStaffRole, type TeamChangeResult } from '@/lib/team/queries';
 import { createTeamInvitation, isOrgMemberByEmail, revokeTeamInvitation } from '@/lib/team/invitations';
@@ -45,7 +46,10 @@ export async function setStaffRoleAction(_prev: ActionResult | null, formData: F
   if (profile_id === ctx.profile.id) return Errors.FORBIDDEN();
 
   const result = await setStaffRole(ctx.orgId, profile_id, role === 'admin' ? null : role, ctx.profile.id);
-  if (result === 'ok') log.adminAction(ctx.userId, 'set_staff_role', 'profile', profile_id);
+  if (result === 'ok') {
+    log.adminAction(ctx.userId, 'set_staff_role', 'profile', profile_id);
+    await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'staff_role_changed', resourceType: 'profile', resourceId: profile_id, summary: role });
+  }
   return toActionResult(result);
 }
 

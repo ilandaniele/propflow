@@ -5,6 +5,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, ok, err } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import type { ActionResult } from '@/lib/errors';
 import { CommonChargeSchema, type CommonChargeInput } from '@/lib/schemas/common-charge';
 import { createCommonCharge, planCommonCharge, type CommonChargeRequest, type CommonChargePreviewRow } from '@/lib/finance/common-charge';
@@ -70,6 +71,7 @@ export async function confirmCommonCharge(input: CommonChargeInput): Promise<Con
   if (outcome.status !== 'done') return splitError(outcome);
 
   log.adminAction(auth.userId, 'create_common_charge', 'common_charge');
+  await recordActivity({ orgId: auth.request.orgId, actorId: auth.userId, action: 'charge_created', resourceType: 'common_charge', summary: `${auth.request.description} · ${outcome.billedAmount}` });
   revalidatePath('/dashboard/additional-charges');
   revalidatePath('/dashboard/payments');
   return ok({ created: outcome.created, billedAmount: outcome.billedAmount });

@@ -28,6 +28,7 @@ vi.mock('@/lib/auth/guards', () => ({
 vi.mock('@/lib/ratelimit', () => ({
   mutationRateLimit: vi.fn(() => ({ success: mockState.rateLimitSuccess })),
 }));
+vi.mock('@/lib/activity/record', () => ({ recordActivity: vi.fn() }));
 vi.mock('@/lib/log', () => ({
   log: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), adminAction: vi.fn() },
 }));

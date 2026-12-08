@@ -75,6 +75,10 @@ async function settle() {
   await Promise.all(state.scheduled);
 }
 
+async function auditFor(paymentId: string) {
+  return db.select().from(schema.activityEvents).where(eq(schema.activityEvents.resourceId, paymentId));
+}
+
 async function inboxFor(profileId: string) {
   return db.select().from(schema.notificationInbox).where(eq(schema.notificationInbox.profileId, profileId));
 }
@@ -94,6 +98,9 @@ describe('payment approval receipt notice (real SQL)', () => {
     expect(await inboxFor(tenantProfile.id)).toEqual([
       expect.objectContaining({ type: 'payment_receipt', relatedType: 'payment', relatedId: payment.id }),
     ]);
+    expect(await auditFor(payment.id)).toEqual([
+      expect.objectContaining({ action: 'payment_approved', module: 'payments', actorId: state.ctx.userId, orgId: state.ctx.orgId }),
+    ]);
   });
 
   it('PATCH route re-approval does not send twice', async () => {
@@ -105,6 +112,9 @@ describe('payment approval receipt notice (real SQL)', () => {
     await settle();
 
     expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(await auditFor(payment.id)).toEqual([
+      expect.objectContaining({ action: 'payment_approved', actorId: state.ctx.userId }),
+    ]);
   });
 
   it('skips the email for a tenant without email but still notifies the inbox', async () => {
