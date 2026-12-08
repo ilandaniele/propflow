@@ -79,12 +79,18 @@ async function currentRequestId(): Promise<string> {
   }
 }
 
-export async function scheduleReceiptNotice(orgId: string, paymentId: string): Promise<void> {
+export async function scheduleReceiptNotices(orgId: string, paymentIds: string[]): Promise<void> {
   const requestId = await currentRequestId();
-  const run = () => sendReceiptNotice(orgId, paymentId, requestId);
+  const run = async () => {
+    for (const paymentId of paymentIds) await sendReceiptNotice(orgId, paymentId, requestId);
+  };
   try {
     after(run);
   } catch {
     void run();
   }
+}
+
+export function scheduleReceiptNotice(orgId: string, paymentId: string): Promise<void> {
+  return scheduleReceiptNotices(orgId, [paymentId]);
 }

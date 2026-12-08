@@ -13,6 +13,10 @@ export const ApprovePaymentSchema = z.object({
   payment_id: z.string().guid(),
 });
 
+export const ApprovePaymentsSchema = z.object({
+  payment_ids: z.array(z.string().guid()).min(1).max(200),
+});
+
 export const CreateChargeSchema = z.object({
   contract_id: z.string().guid(),
   tenant_id: z.string().guid(),
@@ -24,6 +28,7 @@ export const CreateChargeSchema = z.object({
 
 export type RecordPaymentInput = z.infer<typeof RecordPaymentSchema>;
 export type ApprovePaymentInput = z.infer<typeof ApprovePaymentSchema>;
+export type ApprovePaymentsInput = z.infer<typeof ApprovePaymentsSchema>;
 export type CreateChargeInput = z.infer<typeof CreateChargeSchema>;
 
 export const PaymentReceiptSchema = z.object({

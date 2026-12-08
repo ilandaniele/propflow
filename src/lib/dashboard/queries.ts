@@ -21,6 +21,8 @@ import { db } from '@/lib/db';
 import { agentSessions, crmLeads, csvImports } from '@/lib/db/schema';
 import { and, desc, eq, inArray, isNull, or, sql, type Column, type SQL } from 'drizzle-orm';
 import { log } from '@/lib/log';
+import { currentMonth } from '@/lib/finance/month';
+import { collectedPaymentsWhere, type RentCollectedFilter } from './rent-collected';
 
 /** Runs a raw statement and logs D1 `meta.rows_read` under `page`. */
 async function allWithRowsRead<T>(page: string, orgId: string, query: SQL): Promise<T[]> {
@@ -29,18 +31,12 @@ async function allWithRowsRead<T>(page: string, orgId: string, query: SQL): Prom
   return (res.results ?? []) as T[];
 }
 
-/** 'YYYY-MM-DD' (date columns are TEXT) from local calendar parts — no UTC shift. */
-function ymd(year: number, monthIndex: number, day: number): string {
-  const d = new Date(year, monthIndex, day);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 // ── Admin dashboard (/dashboard) ─────────────────────────────────────────
 
 export type DashboardKpis = {
   totalUnits: number;
   occupiedUnits: number;
-  /** Approved payments with paid_at in the current month. */
+  /** Approved payments with paid_at in the filter's month (default: current), optionally one property. */
   rentCollected: number;
   /** Approved payments with paid_at >= first day of the month. */
   mtdIncome: number;
@@ -54,7 +50,6 @@ export type DashboardKpis = {
   avgFeedback: number | null;
   entityCounts: { tenants: number; properties: number; payments: number; contracts: number };
   contractTypes: Array<{ contractType: string; count: number }>;
-  trashCompliance: Array<{ estado: string; count: number }>;
 };
 
 type DashboardKpiRow = {
@@ -75,19 +70,22 @@ type DashboardKpiRow = {
   payment_count: number;
   contract_count: number;
   contract_types: string;
-  trash_compliance: string;
 };
 
-export async function getDashboardKpis(orgId: string, now: Date = new Date()): Promise<DashboardKpis> {
-  const startOfMonth = ymd(now.getFullYear(), now.getMonth(), 1);
-  const startOfNextMonth = ymd(now.getFullYear(), now.getMonth() + 1, 1);
-  const year = now.getFullYear();
+export async function getDashboardKpis(
+  orgId: string,
+  now: Date = new Date(),
+  rentFilter: RentCollectedFilter = { month: currentMonth(now) },
+): Promise<DashboardKpis> {
+  const startOfMonth = `${currentMonth(now)}-01`;
+  const year = now.getUTCFullYear();
 
   const rows = await allWithRowsRead<DashboardKpiRow>('dashboard', orgId, sql`
     SELECT
       COALESCE(u.total_units, 0)    AS total_units,
       COALESCE(u.occupied_units, 0) AS occupied_units,
-      COALESCE(p.rent_collected, 0) AS rent_collected,
+      (SELECT COALESCE(SUM(CAST(pay.amount AS REAL)), 0) FROM payments pay
+        WHERE ${collectedPaymentsWhere(orgId, rentFilter)}) AS rent_collected,
       COALESCE(p.mtd_income, 0)     AS mtd_income,
       (SELECT COALESCE(SUM(CAST(amount AS REAL)), 0) FROM expenses
         WHERE org_id = ${orgId} AND incurred_on >= ${startOfMonth}) AS mtd_expenses,
@@ -108,18 +106,12 @@ export async function getDashboardKpis(orgId: string, now: Date = new Date()): P
         SELECT 'unknown' AS contract_type, COUNT(*) AS n
         FROM contracts WHERE org_id = ${orgId} AND status = 'active'
         HAVING COUNT(*) > 0
-      )) AS contract_types,
-      (SELECT json_group_array(json_object('estado', estado, 'count', n)) FROM (
-        SELECT estado, COUNT(*) AS n
-        FROM trash_compliance WHERE org_id = ${orgId} AND fecha >= ${startOfMonth}
-        GROUP BY estado
-      )) AS trash_compliance
+      )) AS contract_types
     FROM
       (SELECT COUNT(*) AS total_units,
               SUM(CASE WHEN status = 'occupied' THEN 1 ELSE 0 END) AS occupied_units
          FROM units WHERE org_id = ${orgId}) u,
-      (SELECT SUM(CASE WHEN paid_at < ${startOfNextMonth} THEN CAST(amount AS REAL) ELSE 0 END) AS rent_collected,
-              SUM(CAST(amount AS REAL)) AS mtd_income
+      (SELECT SUM(CAST(amount AS REAL)) AS mtd_income
          FROM payments
         WHERE org_id = ${orgId} AND status = 'approved' AND paid_at >= ${startOfMonth}) p,
       (SELECT SUM(CASE WHEN is_overdue THEN 1 ELSE 0 END) AS overdue_count,
@@ -153,7 +145,6 @@ export async function getDashboardKpis(orgId: string, now: Date = new Date()): P
       contracts: Number(r?.contract_count ?? 0),
     },
     contractTypes: r?.contract_types ? (JSON.parse(r.contract_types) as DashboardKpis['contractTypes']) : [],
-    trashCompliance: r?.trash_compliance ? (JSON.parse(r.trash_compliance) as DashboardKpis['trashCompliance']) : [],
   };
 }
 

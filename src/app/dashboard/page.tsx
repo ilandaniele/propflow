@@ -14,11 +14,14 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import Link from 'next/link';
 import { entityLabel } from '@/lib/dashboard/health';
 import { getDashboardKpis } from '@/lib/dashboard/queries';
+import { rentCollectedDetailHref, resolveRentCollectedFilter } from '@/lib/dashboard/rent-collected';
+import { RentCollectedFilterForm } from '@/components/finance/RentCollectedFilterForm';
+import { RentCollectedByUnit } from '@/components/finance/RentCollectedByUnit';
 import { ExpiringDocumentsBanner } from '@/components/document-expirations/ExpiringDocumentsBanner';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const staffRole = staffRoleOf(await getProfile());
   if (staffRole) redirect(homePathFor(staffRole));
 
@@ -27,7 +30,8 @@ export default async function DashboardPage() {
 
   const t = await getTranslations('adminDashboard');
 
-  const kpis = await getDashboardKpis(ctx.orgId);
+  const { filter: rentFilter, properties, showUnits } = await resolveRentCollectedFilter(ctx.orgId, await searchParams);
+  const kpis = await getDashboardKpis(ctx.orgId, new Date(), rentFilter);
 
   // Entity health — derived from counts
   type EntityName = 'tenants' | 'properties' | 'payments' | 'contracts';
@@ -55,7 +59,6 @@ export default async function DashboardPage() {
   const totalAdditionalCharges = kpis.additionalChargesTotal;
   const contractTypeData = kpis.contractTypes;
   const contractTypeTotal = contractTypeData.reduce((s, r) => s + r.count, 0);
-  const trashComplianceStats = kpis.trashCompliance;
 
   const hasData = totalUnits > 0;
 
@@ -95,12 +98,15 @@ export default async function DashboardPage() {
         </Card>
       ) : (
         <>
+          <RentCollectedFilterForm filter={rentFilter} properties={properties} keepDetail={showUnits} />
+
           {/* Row 1 — Operational KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiCard title={t('kpis.occupancy')} value={`${occupancyRate}%`} sub={t('kpis.occupancySub', { occupied: occupiedUnits, total: totalUnits })} color="text-green-600"
               icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>}
             />
-            <KpiCard title={t('kpis.rentCollected')} value={`S/ ${rentCollected.toLocaleString('es-PE', { minimumFractionDigits: 2 })}`} sub={t('kpis.rentCollectedSub')} color="text-brand-600"
+            <KpiCard title={t('kpis.rentCollected')} value={`S/ ${rentCollected.toLocaleString('es-PE', { minimumFractionDigits: 2 })}`} sub={t('kpis.rentCollectedSub', { month: rentFilter.month })} color="text-brand-600"
+              href={rentCollectedDetailHref(rentFilter)}
               icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>}
             />
             <KpiCard title={t('kpis.openIncidents')} value={String(kpis.openIncidents)} sub={t('kpis.openIncidentsSub')} color={kpis.openIncidents > 0 ? 'text-amber-600' : 'text-slate-600'}
@@ -110,6 +116,8 @@ export default async function DashboardPage() {
               icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>}
             />
           </div>
+
+          {showUnits && <RentCollectedByUnit orgId={ctx.orgId} filter={rentFilter} />}
 
           {/* Row 2 — Financial KPIs */}
           <div>
@@ -124,7 +132,7 @@ export default async function DashboardPage() {
           {/* Row 4 — Contract Analytics */}
           <div>
             <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Contratos por tipo</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <article className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Tipo de contrato (activos)</p>
                 <div className="space-y-2">
@@ -147,31 +155,6 @@ export default async function DashboardPage() {
                       </div>
                     );
                   })}
-                </div>
-              </article>
-              <article className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Cumplimiento basura (este mes)</p>
-                <div className="space-y-2">
-                  {trashComplianceStats.map(({ estado, count }) => {
-                    const total = trashComplianceStats.reduce((s, r) => s + r.count, 0);
-                    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-                    const colors: Record<string, string> = {
-                      'Cumplido': 'bg-green-500',
-                      'Incumplido': 'bg-red-500',
-                      'Pendiente': 'bg-amber-400',
-                    };
-                    const color = colors[estado] ?? 'bg-slate-400';
-                    return (
-                      <div key={estado} className="flex items-center gap-3">
-                        <span className="text-xs text-slate-600 w-28 shrink-0">{estado ?? '—'}</span>
-                        <div className="flex-1 bg-slate-100 rounded-full h-2">
-                          <div className={`${color} h-2 rounded-full`} style={{ width: `${pct}%` }} />
-                        </div>
-                        <span className="text-xs font-semibold text-slate-700 w-8 text-right">{count}</span>
-                      </div>
-                    );
-                  })}
-                  {trashComplianceStats.length === 0 && <p className="text-xs text-slate-400">Sin datos este mes</p>}
                 </div>
               </article>
             </div>
@@ -213,11 +196,11 @@ export default async function DashboardPage() {
   );
 }
 
-function KpiCard({ title, value, sub, color, icon }: {
-  title: string; value: string; sub: string; color: string; icon: React.ReactNode;
+function KpiCard({ title, value, sub, color, icon, href }: {
+  title: string; value: string; sub: string; color: string; icon: React.ReactNode; href?: string;
 }) {
-  return (
-    <Card>
+  const card = (
+    <Card className={href ? 'h-full transition-shadow group-hover:shadow-md' : ''}>
       <div className="flex items-start justify-between mb-3">
         <div className={`p-2 rounded-lg bg-slate-50 ${color}`}>{icon}</div>
       </div>
@@ -226,6 +209,7 @@ function KpiCard({ title, value, sub, color, icon }: {
       <p className="text-xs text-slate-400">{sub}</p>
     </Card>
   );
+  return href ? <Link href={href} className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-brand-600">{card}</Link> : card;
 }
 
 function FinKpiCard({ title, value, rawValue, sub, positiveIsGood }: {

@@ -408,7 +408,22 @@
       "methodOther": "Other",
       "monthlyTrend": "Monthly Collected"
     },
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "createPayment": {
+      "contractLabel": "Contract",
+      "selectContract": "Select contract",
+      "proofLabel": "Proof (optional)",
+      "cancel": "Cancel",
+      "creating": "Saving…"
+    },
+    "bulk": {
+      "selectAllPending": "Select all pending payments",
+      "selectRow": "Select payment",
+      "selected": "{count} selected",
+      "approveSelected": "Approve selected",
+      "approving": "Approving…",
+      "clear": "Clear"
+    }
   },
   "contractDetail": {
     "back": "Contracts",
@@ -1791,7 +1806,7 @@
       "occupancy": "Occupancy",
       "occupancySub": "{occupied} / {total} units",
       "rentCollected": "Rent Collected",
-      "rentCollectedSub": "This month (approved)",
+      "rentCollectedSub": "Approved in {month} · by unit",
       "openIncidents": "Open Incidents",
       "openIncidentsSub": "Not yet solved",
       "overdueTenants": "Overdue Tenants",
@@ -1824,6 +1839,16 @@
       "feedback": "Tenant Feedback",
       "feedbackSub": "View tenant satisfaction ratings"
     }
+  },
+  "rentCollected": {
+    "title": "Rent collected by unit · {month}",
+    "month": "Month",
+    "property": "Property",
+    "allProperties": "All properties",
+    "apply": "Apply",
+    "colUnit": "Unit",
+    "colCollected": "Collected",
+    "total": "Total"
   },
   "announcements": {
     "title": "Announcements",

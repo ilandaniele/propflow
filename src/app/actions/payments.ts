@@ -15,9 +15,10 @@ import {
   type PaymentProofError,
 } from '@/lib/finance/payment-proof';
 import { Errors, ok } from '@/lib/errors';
-import { RecordPaymentSchema, ApprovePaymentSchema, CreateChargeSchema } from '@/lib/schemas/payment';
+import { RecordPaymentSchema, ApprovePaymentSchema, ApprovePaymentsSchema, CreateChargeSchema } from '@/lib/schemas/payment';
 import { log } from '@/lib/log';
-import { scheduleReceiptNotice } from '@/lib/receipts/receipt-notice';
+import { scheduleReceiptNotice, scheduleReceiptNotices } from '@/lib/receipts/receipt-notice';
+import { approvePaymentsByIds, findOrgPaymentsByIds } from '@/lib/finance/payment-approval';
 import type { ActionResult } from '@/lib/errors';
 import { closedPeriodError } from '@/lib/period-close/guard';
 
@@ -52,22 +53,9 @@ export async function recordPayment(
   const closed = await closedPeriodError(ctx.orgId, [parsed.data.paid_at]);
   if (closed) return closed;
 
-  const proof = formData.get('proof');
-  let receiptPath: string | null = null;
-  if (proof instanceof File && proof.size > 0) {
-    if (proof.size > PAYMENT_PROOF_MAX_BYTES) return proofError('too_large');
-    const buffer = Buffer.from(await proof.arrayBuffer());
-    const check = validatePaymentProof(buffer, proof.type);
-    if (!check.ok) return proofError(check.error);
-
-    receiptPath = buildPaymentProofPath(ctx.orgId, contract.id, check.mime);
-    try {
-      await uploadFile(PAYMENT_PROOF_BUCKET, receiptPath, buffer, check.mime);
-    } catch (e) {
-      log.error('[recordPayment] storage error', { code: e instanceof Error ? e.message : String(e) });
-      return Errors.INTERNAL();
-    }
-  }
+  const stored = await storePaymentProof(formData, ctx.orgId, contract.id, 'recordPayment');
+  if ('error' in stored) return stored.error;
+  const receiptPath = stored.receiptPath;
 
   try {
     await db.insert(payments).values({
@@ -95,6 +83,29 @@ export async function recordPayment(
 
 function proofError(error: PaymentProofError): ActionResult {
   return Errors.VALIDATION_ERROR({ formErrors: [], fieldErrors: { proof: [error] } });
+}
+
+async function storePaymentProof(
+  formData: FormData,
+  orgId: string,
+  contractId: string,
+  actionName: string,
+): Promise<{ receiptPath: string | null } | { error: ActionResult }> {
+  const proof = formData.get('proof');
+  if (!(proof instanceof File) || proof.size === 0) return { receiptPath: null };
+  if (proof.size > PAYMENT_PROOF_MAX_BYTES) return { error: proofError('too_large') };
+  const buffer = Buffer.from(await proof.arrayBuffer());
+  const check = validatePaymentProof(buffer, proof.type);
+  if (!check.ok) return { error: proofError(check.error) };
+
+  const receiptPath = buildPaymentProofPath(orgId, contractId, check.mime);
+  try {
+    await uploadFile(PAYMENT_PROOF_BUCKET, receiptPath, buffer, check.mime);
+  } catch (e) {
+    log.error(`[${actionName}] storage error`, { code: e instanceof Error ? e.message : String(e) });
+    return { error: Errors.INTERNAL() };
+  }
+  return { receiptPath };
 }
 
 export async function approvePayment(
@@ -142,6 +153,102 @@ export async function approvePayment(
 
   log.paymentApproved(ctx.userId, parsed.data.payment_id, ctx.orgId);
   await scheduleReceiptNotice(ctx.orgId, parsed.data.payment_id);
+  revalidatePath('/dashboard/payments');
+  return ok(undefined);
+}
+
+export async function createPayment(
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  let ctx;
+  try { ctx = await requireAdmin(); } catch { return Errors.UNAUTHORIZED(); }
+
+  const rl = mutationRateLimit(ctx.userId, 'create-payment');
+  if (!rl.success) return Errors.RATE_LIMITED();
+
+  const parsed = RecordPaymentSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
+
+  // Verify contract belongs to this org
+  const contractRows = await db
+    .select({ id: contracts.id, tenantId: contracts.tenantId })
+    .from(contracts)
+    .where(and(eq(contracts.id, parsed.data.contract_id), eq(contracts.orgId, ctx.orgId)))
+    .limit(1);
+
+  if (!contractRows[0]) return Errors.NOT_FOUND();
+  const contract = contractRows[0];
+
+  const closed = await closedPeriodError(ctx.orgId, [parsed.data.paid_at]);
+  if (closed) return closed;
+
+  const stored = await storePaymentProof(formData, ctx.orgId, contract.id, 'createPayment');
+  if ('error' in stored) return stored.error;
+  const receiptPath = stored.receiptPath;
+
+  let paymentId: string;
+  try {
+    const [created] = await db.insert(payments).values({
+      orgId: ctx.orgId,
+      contractId: contract.id,
+      tenantId: contract.tenantId,
+      amount: String(parsed.data.amount),
+      paidAt: parsed.data.paid_at,
+      method: parsed.data.method,
+      reference: parsed.data.reference || null,
+      periodMonth: parsed.data.period_month || null,
+      receiptUrl: receiptPath,
+      status: 'approved',
+      approvedBy: ctx.userId,
+      approvedAt: new Date(),
+    }).returning({ id: payments.id });
+    paymentId = created.id;
+  } catch (e) {
+    log.error('[createPayment] db error', { code: e instanceof Error ? e.message : String(e) });
+    if (receiptPath) await deleteImage(PAYMENT_PROOF_BUCKET, receiptPath).catch(() => undefined);
+    return Errors.INTERNAL();
+  }
+
+  log.adminAction(ctx.userId, 'create_payment', 'payment', paymentId);
+  log.paymentApproved(ctx.userId, paymentId, ctx.orgId);
+  await scheduleReceiptNotice(ctx.orgId, paymentId);
+  revalidatePath('/dashboard/payments');
+  revalidatePath('/portal/payments');
+  return ok(undefined);
+}
+
+export async function approvePayments(
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  let ctx;
+  try { ctx = await requireAdmin(); } catch { return Errors.FORBIDDEN(); }
+
+  const rl = mutationRateLimit(ctx.userId, 'approve-payments');
+  if (!rl.success) return Errors.RATE_LIMITED();
+
+  const parsed = ApprovePaymentsSchema.safeParse({ payment_ids: formData.getAll('payment_ids') });
+  if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
+
+  // Ids from other orgs are not returned here, so they are never touched below
+  const found = await findOrgPaymentsByIds(ctx.orgId, [...new Set(parsed.data.payment_ids)]);
+  if (found.length === 0) return Errors.NOT_FOUND();
+
+  const closed = await closedPeriodError(ctx.orgId, found.map((p) => p.paidAt));
+  if (closed) return closed;
+
+  let approvedIds: string[];
+  try {
+    approvedIds = await approvePaymentsByIds(ctx.orgId, found.map((p) => p.id), ctx.userId);
+  } catch (e) {
+    log.error('[approvePayments] db error', { code: e instanceof Error ? e.message : String(e) });
+    return Errors.INTERNAL();
+  }
+  if (approvedIds.length === 0) return Errors.CONFLICT('Payments are already approved');
+
+  for (const id of approvedIds) log.paymentApproved(ctx.userId, id, ctx.orgId);
+  await scheduleReceiptNotices(ctx.orgId, approvedIds);
   revalidatePath('/dashboard/payments');
   return ok(undefined);
 }

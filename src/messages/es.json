@@ -408,7 +408,22 @@
       "methodOther": "Otro",
       "monthlyTrend": "Cobros Mensuales"
     },
-    "analytics": "Análisis"
+    "analytics": "Análisis",
+    "createPayment": {
+      "contractLabel": "Contrato",
+      "selectContract": "Seleccionar contrato",
+      "proofLabel": "Comprobante (opcional)",
+      "cancel": "Cancelar",
+      "creating": "Guardando…"
+    },
+    "bulk": {
+      "selectAllPending": "Seleccionar todos los pagos pendientes",
+      "selectRow": "Seleccionar pago",
+      "selected": "{count} seleccionados",
+      "approveSelected": "Aprobar seleccionados",
+      "approving": "Aprobando…",
+      "clear": "Limpiar"
+    }
   },
   "contractDetail": {
     "back": "Contratos",
@@ -1791,7 +1806,7 @@
       "occupancy": "Ocupación",
       "occupancySub": "{occupied} / {total} unidades",
       "rentCollected": "Renta Cobrada",
-      "rentCollectedSub": "Este mes (aprobado)",
+      "rentCollectedSub": "Aprobado en {month} · por unidad",
       "openIncidents": "Incidentes Abiertos",
       "openIncidentsSub": "Sin resolver",
       "overdueTenants": "Inquilinos Vencidos",
@@ -1824,6 +1839,16 @@
       "feedback": "Feedback de Inquilinos",
       "feedbackSub": "Ver calificaciones de satisfacción"
     }
+  },
+  "rentCollected": {
+    "title": "Renta cobrada por unidad · {month}",
+    "month": "Mes",
+    "property": "Propiedad",
+    "allProperties": "Todas las propiedades",
+    "apply": "Aplicar",
+    "colUnit": "Unidad",
+    "colCollected": "Cobrado",
+    "total": "Total"
   },
   "announcements": {
     "title": "Anuncios",
