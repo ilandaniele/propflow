@@ -3041,6 +3041,38 @@
     "newTask": "New Task",
     "newTaskSubtitle": "Create and assign a task to a tenant."
   },
+  "commonCharges": {
+    "title": "Common charge split",
+    "subtitle": "Enter the total of a shared expense (elevators, cleaning, security) and it is split across the property units automatically.",
+    "property": "Property",
+    "description": "Concept",
+    "descriptionPlaceholder": "Elevator maintenance",
+    "total": "Total (S/)",
+    "method": "Split rule",
+    "methodEqual": "Equal shares",
+    "methodArea": "By coefficient (m²)",
+    "month": "Month",
+    "dueDate": "Due date",
+    "preview": "Preview split",
+    "roundingHint": "Each unit gets its amount rounded down; leftover cents go one by one to the first units.",
+    "previewTitle": "Split per unit",
+    "previewSummary": "{units} units · {billed} will be billed",
+    "previewUnbilled": "· {amount} belongs to units without an active contract and is not billed.",
+    "colUnit": "Unit",
+    "colTenant": "Tenant",
+    "colAmount": "Amount",
+    "noContract": "No active contract",
+    "confirm": "Confirm and create charges",
+    "cancel": "Cancel",
+    "done": "{created} charges created for {amount}. They already show on each unit statement.",
+    "errors": {
+      "missingArea": "These units have no coefficient or m² set: {units}. Fill them in or use equal shares.",
+      "noUnits": "The property has no units.",
+      "invalidTotal": "The total must be greater than 0 with at most 2 decimals.",
+      "duplicate": "A common charge with that concept already exists for that month on this property.",
+      "nothingToBill": "No unit has an active contract that month, so there is nobody to bill."
+    }
+  },
   "utilities": {
     "title": "Utility Payments",
     "subtitle": "{count} service records",

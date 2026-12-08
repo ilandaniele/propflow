@@ -3041,6 +3041,38 @@
     "newTask": "Nova Tarefa",
     "newTaskSubtitle": "Crie e atribua uma tarefa a um inquilino."
   },
+  "commonCharges": {
+    "title": "Rateio de encargos comuns",
+    "subtitle": "Informe o total de uma despesa comum (elevadores, limpeza, segurança) e ele é rateado automaticamente entre as unidades do imóvel.",
+    "property": "Imóvel",
+    "description": "Conceito",
+    "descriptionPlaceholder": "Manutenção de elevadores",
+    "total": "Total (S/)",
+    "method": "Regra de rateio",
+    "methodEqual": "Partes iguais",
+    "methodArea": "Por coeficiente (m²)",
+    "month": "Mês",
+    "dueDate": "Vencimento",
+    "preview": "Ver rateio",
+    "roundingHint": "Cada unidade recebe o valor arredondado para baixo; os centavos que sobram vão um a um para as primeiras unidades.",
+    "previewTitle": "Rateio por unidade",
+    "previewSummary": "{units} unidades · Será cobrado {billed}",
+    "previewUnbilled": "· {amount} corresponde a unidades sem contrato vigente e não é cobrado.",
+    "colUnit": "Unidade",
+    "colTenant": "Inquilino",
+    "colAmount": "Valor",
+    "noContract": "Sem contrato vigente",
+    "confirm": "Confirmar e criar cobranças",
+    "cancel": "Cancelar",
+    "done": "{created} cobranças criadas por {amount}. Já aparecem no extrato de cada unidade.",
+    "errors": {
+      "missingArea": "Estas unidades não têm coeficiente nem m² cadastrados: {units}. Preencha-os ou use partes iguais.",
+      "noUnits": "O imóvel não tem unidades.",
+      "invalidTotal": "O total deve ser maior que 0 e ter no máximo 2 casas decimais.",
+      "duplicate": "Já existe um encargo comum com esse conceito para esse mês neste imóvel.",
+      "nothingToBill": "Nenhuma unidade tem contrato vigente nesse mês; não há a quem cobrar."
+    }
+  },
   "utilities": {
     "title": "Pagamentos de Serviços",
     "subtitle": "{count} registros de serviços",

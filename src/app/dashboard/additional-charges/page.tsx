@@ -9,6 +9,7 @@ import { computeChargeKpis } from '@/lib/finance/charge-kpis';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { CommonChargeSection } from './CommonChargeSection';
 import { FormDialog } from '@/components/ui/FormDialog';
 import { currentMonth } from '@/lib/finance/month';
 import { limaToday } from '@/lib/document-expirations/status';
@@ -69,6 +70,8 @@ export default async function AdditionalChargesPage() {
           />
         </FormDialog>
       </div>
+
+      <CommonChargeSection orgId={ctx.orgId} />
 
       {rows.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

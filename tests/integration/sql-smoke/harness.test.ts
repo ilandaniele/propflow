@@ -79,6 +79,7 @@ describe('sql-smoke harness (local D1)', () => {
       '0048_announcement_deliveries',
       '0049_utility_contracts',
       '0050_custom_fields',
+      '0051_common_charges',
     ]);
   });
 
