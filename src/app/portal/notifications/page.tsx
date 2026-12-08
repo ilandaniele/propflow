@@ -5,6 +5,7 @@ import { notificationInbox } from '@/lib/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { NotificationMarkReadButton } from './NotificationMarkReadButton';
+import { formatDateTime } from '@/lib/format-date';
 
 export default async function PortalNotificationsPage() {
   let ctx;
@@ -42,7 +43,7 @@ export default async function PortalNotificationsPage() {
                   <p className={`text-sm font-medium ${n.readAt ? 'text-slate-600' : 'text-slate-900'}`}>{n.title}</p>
                   <p className="text-xs text-slate-500 mt-0.5">{n.body}</p>
                   <p className="text-xs text-slate-400 mt-1">
-                    {n.createdAt ? new Date(n.createdAt).toLocaleString() : '—'}
+                    {n.createdAt ? formatDateTime(n.createdAt) : '—'}
                   </p>
                 </div>
                 {!n.readAt && <NotificationMarkReadButton notificationId={n.id} />}

@@ -29,6 +29,7 @@ import { dispatchSignatureRequest } from '@/lib/contracts/signature-dispatch';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { orgSignature } from '@/lib/contracts/org-signature';
 import { hasPdfSignature } from '@/lib/contracts/pdf-bytes';
+import { formatDate } from '@/lib/format-date';
 
 
 export async function createContractTemplate(
@@ -181,12 +182,12 @@ export async function getContractPdfSource(
     unit_label:       unit?.label ?? '',
     property_name:    property?.name ?? '',
     property_address: property?.address ?? '',
-    start_date:       contract.startDate,
-    end_date:         contract.endDate ?? undefined,
+    start_date:       formatDate(contract.startDate),
+    end_date:         contract.endDate ? formatDate(contract.endDate) : undefined,
     monthly_rent:     String(contract.monthlyRent),
     deposit:          contract.deposit != null ? String(contract.deposit) : '',
     org_name:         orgRows[0]?.name ?? '',
-    generated_date:   new Date().toLocaleDateString('en-US'),
+    generated_date:   formatDate(new Date()),
     tenant_phone:     tenant?.phone ?? '',
     tenant_document:  tenant?.documentNumber ?? tenant?.dni ?? '',
     payment_day:      tenant?.paymentDueDay != null ? String(tenant.paymentDueDay) : '',

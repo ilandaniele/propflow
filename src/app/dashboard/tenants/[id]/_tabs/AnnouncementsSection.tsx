@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { redirect } from 'next/navigation';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { getPortalPreviewAnnouncements } from '@/lib/portal-preview/queries';
+import { formatDate } from '@/lib/format-date';
 
 const BODY_PREVIEW_LENGTH = 80;
 
@@ -69,11 +70,11 @@ export async function AnnouncementsSection({ unitId, propertyId }: Props) {
               </p>
               <div className="flex items-center gap-3 text-xs text-slate-400">
                 {a.published_at && (
-                  <span>{new Date(a.published_at).toLocaleDateString()}</span>
+                  <span>{formatDate(a.published_at)}</span>
                 )}
                 {a.expires_at && (
                   <span>
-                    {t('portalPreview.announcements.expiresAt')}: {new Date(a.expires_at).toLocaleDateString()}
+                    {t('portalPreview.announcements.expiresAt')}: {formatDate(a.expires_at)}
                   </span>
                 )}
               </div>

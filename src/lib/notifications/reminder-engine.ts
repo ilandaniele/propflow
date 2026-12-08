@@ -33,6 +33,7 @@ import { buildWhatsAppTemplate } from '@/lib/whatsapp/templates';
 import { getWhatsAppProvider } from '@/lib/whatsapp';
 import { upsertConversation, insertMessage } from '@/lib/whatsapp/db';
 import { emit } from '@/lib/events/emit';
+import { formatDate } from '@/lib/format-date';
 
 const LEASE_RENEWAL_DAYS = 30;
 const PAYMENT_DUE_DAYS_AHEAD = 3;
@@ -427,7 +428,7 @@ async function processOrg(
         if (existing.length > 0) continue;
 
         const locale = tenant.preferredLanguage ?? 'es';
-        const dueDate = dueAt.toLocaleDateString();
+        const dueDate = formatDate(dueAt);
         const body = buildWhatsAppTemplate('taskReminder', locale, {
           title: task.title,
           date: dueDate,

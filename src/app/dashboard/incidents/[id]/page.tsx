@@ -17,6 +17,7 @@ import { activeSupplierOptions, incidentAssignment } from '@/lib/suppliers/suppl
 import { IncidentStatusHistory } from '@/components/incidents/IncidentStatusHistory';
 import { SlaBadge } from '@/components/incidents/SlaBadge';
 import { listIncidentStatusEvents } from '@/lib/incidents/history';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Incident Details' };
 
@@ -120,8 +121,8 @@ export default async function IncidentDetailPage({ params }: Props) {
         </div>
         <h1 className="text-2xl font-bold text-slate-900">{incident.title}</h1>
         <p className="text-sm text-slate-500 mt-1">
-          {t('reportedBy')} {incident.creatorName ?? t('unknown')} {t('on')} {incident.createdAt ? new Date(incident.createdAt).toLocaleDateString() : '—'}
-          {incident.resolvedAt && ` · ${t('resolved')} ${new Date(incident.resolvedAt).toLocaleDateString()}`}
+          {t('reportedBy')} {incident.creatorName ?? t('unknown')} {t('on')} {incident.createdAt ? formatDate(incident.createdAt) : '—'}
+          {incident.resolvedAt && ` · ${t('resolved')} ${formatDate(incident.resolvedAt)}`}
         </p>
       </div>
 
@@ -145,7 +146,7 @@ export default async function IncidentDetailPage({ params }: Props) {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="text-sm font-medium text-slate-900">{comment.authorName ?? t('unknown')}</p>
-                        <p className="text-xs text-slate-400">{comment.createdAt ? new Date(comment.createdAt).toLocaleString() : '—'}</p>
+                        <p className="text-xs text-slate-400">{comment.createdAt ? formatDateTime(comment.createdAt) : '—'}</p>
                       </div>
                       <p className="text-sm text-slate-700">{comment.body}</p>
                     </div>

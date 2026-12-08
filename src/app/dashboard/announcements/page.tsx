@@ -10,6 +10,7 @@ import { AnnouncementForm } from './AnnouncementForm';
 import { PinToggle } from './PinToggle';
 import { DeliverySummary } from './DeliverySummary';
 import { loadDeliveryCounts } from '@/lib/announcements/delivery';
+import { formatDate } from '@/lib/format-date';
 
 export default async function AnnouncementsPage() {
   const ctx = await requireAdmin();
@@ -64,7 +65,7 @@ export default async function AnnouncementsPage() {
                   <p className="text-sm text-slate-600 mt-1 line-clamp-2">{ann.body}</p>
                   <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
                     <span>{t('audience')}: {ann.audience}</span>
-                    {ann.expiresAt && <span>{t('expires')}: {new Date(ann.expiresAt).toLocaleDateString()}</span>}
+                    {ann.expiresAt && <span>{t('expires')}: {formatDate(ann.expiresAt)}</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">

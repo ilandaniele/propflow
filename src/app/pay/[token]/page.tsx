@@ -6,6 +6,7 @@ import { clientIpFromHeaders, publicAssetRateLimit } from '@/lib/ratelimit';
 import { isPayToken } from '@/lib/online-payments/token';
 import { findPublicIntentByToken, type PublicIntent } from '@/lib/online-payments/queries';
 import { formatAmount, isIntentPayable } from '@/lib/online-payments/format';
+import { formatDate } from '@/lib/format-date';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,7 +81,7 @@ export default async function PayPage({ params }: Props) {
         {intent.dueDate && (
           <div className="flex justify-between gap-4">
             <dt className="text-slate-500">{t('dueDate')}</dt>
-            <dd className="text-slate-900">{intent.dueDate}</dd>
+            <dd className="text-slate-900">{formatDate(intent.dueDate)}</dd>
           </div>
         )}
         <div className="flex justify-between gap-4 border-t border-slate-100 pt-3">

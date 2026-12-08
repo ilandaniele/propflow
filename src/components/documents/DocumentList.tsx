@@ -8,6 +8,7 @@ import { deleteDocument, getDocumentUrl, getPortalDocumentUrl } from '@/app/acti
 import { expiryState } from '@/lib/documents/types';
 import type { DocumentRow } from '@/lib/documents/queries';
 import type { ActionResult } from '@/lib/errors';
+import { formatDate } from '@/lib/format-date';
 
 const EXPIRY_VARIANTS = { expired: 'danger', soon: 'warning' } as const;
 
@@ -61,7 +62,7 @@ export function DocumentList({ documents, mode, today }: Props) {
                 {' · '}{t(`categories.${document.category}`)}
                 {mode === 'admin' && document.entityLabel && <> · {t(`entities.${document.entityType}`)}: {document.entityLabel}</>}
                 {' · '}{formatSize(document.sizeBytes)}
-                {document.expiresOn && <> · {t('list.expires', { date: document.expiresOn })}</>}
+                {document.expiresOn && <> · {t('list.expires', { date: formatDate(document.expiresOn) })}</>}
               </span>
             </span>
             <div className="flex flex-wrap items-center gap-2">

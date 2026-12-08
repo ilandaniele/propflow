@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { formatDate } from '@/lib/format-date';
 
 interface Props {
   tenantId: string;
@@ -57,7 +58,7 @@ export async function SanctionsTab({ tenantId }: Props) {
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">{s.reason}</p>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    {s.createdAt ? new Date(s.createdAt).toLocaleDateString() : '—'}
+                    {s.createdAt ? formatDate(s.createdAt) : '—'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">

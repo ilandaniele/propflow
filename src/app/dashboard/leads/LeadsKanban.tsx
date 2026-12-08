@@ -22,6 +22,7 @@ import {
 } from '@/app/actions/leads-pipeline';
 import type { ActionResult } from '@/lib/errors';
 import type { Pipeline, StageKind } from '@/lib/leads/types';
+import { formatDateTime } from '@/lib/format-date';
 
 export const OTHER_STAGE_KEY = '__other__';
 
@@ -240,7 +241,7 @@ function LeadCard({
 
       {lead.nextFollowupAt && (
         <p className="text-[11px] text-slate-400">
-          {t('nextFollowup')}: {new Date(lead.nextFollowupAt).toLocaleString('es-PE')}
+          {t('nextFollowup')}: {formatDateTime(lead.nextFollowupAt)}
         </p>
       )}
 

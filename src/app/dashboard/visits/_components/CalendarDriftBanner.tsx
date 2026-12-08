@@ -15,6 +15,7 @@ import { crmLeads, profiles, propertyVisits } from '@/lib/db/schema';
 import { and, asc, eq, gte, inArray, lt } from 'drizzle-orm';
 import { getTranslations } from 'next-intl/server';
 import { resolveCalendarDrift } from '@/app/actions/calendar';
+import { formatDateTime } from '@/lib/format-date';
 
 interface CalendarDriftBannerProps {
   orgId: string;
@@ -70,7 +71,7 @@ export async function CalendarDriftBanner({ orgId, weekFromUtc, weekToUtc }: Cal
               <p className="font-medium text-slate-800">
                 {v.leadName ?? '—'} · {v.advisorName ?? '—'}
               </p>
-              <p className="text-slate-600">{new Date(v.startsAt).toLocaleString()}</p>
+              <p className="text-slate-600">{formatDateTime(v.startsAt)}</p>
               <p className="text-xs text-slate-500">{v.googleSyncStatus === 'drift' ? t('driftBody') : t('detachedBody')}</p>
             </div>
             {v.googleSyncStatus === 'drift' && (

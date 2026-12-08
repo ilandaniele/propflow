@@ -10,6 +10,7 @@ import { depositTotalsColumns, heldDeposit } from '@/lib/finance/deposit';
 import { formatMoney } from '@/lib/finance/format-money';
 import { Card } from '@/components/ui/Card';
 import { DepositMovementForm } from './DepositMovementForm';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Deposit' };
 
@@ -94,7 +95,7 @@ export default async function DepositDetailPage({ params }: { params: Promise<{ 
               <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-400">{t('historyEmpty')}</td></tr>
             ) : movements.map((m) => (
               <tr key={m.id}>
-                <td className="px-4 py-3 text-slate-500">{m.movedOn}</td>
+                <td className="px-4 py-3 text-slate-500">{formatDate(m.movedOn)}</td>
                 <td className="px-4 py-3">{kindLabel[m.kind] ?? m.kind}</td>
                 <td className="px-4 py-3 text-slate-500 hidden sm:table-cell">{m.description ?? '—'}</td>
                 <td className={`px-4 py-3 text-right font-medium ${m.kind === 'collected' ? 'text-green-700' : 'text-slate-900'}`}>

@@ -1,18 +1,16 @@
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { properties, units, utilityContracts, utilityHolderChanges } from '@/lib/db/schema';
 import type { ContractInput } from './schemas';
 
 export const CONTRACTS_PAGE_SIZE = 20;
 
-/** Property, its units, one page of utility contracts and their holder changes, in one D1 round trip. */
+/** Property, its units and one page of utility contracts, in one D1 round trip. */
 export async function loadPropertyUtilities(orgId: string, propertyId: string, page: number) {
   const scope = and(eq(utilityContracts.orgId, orgId), eq(utilityContracts.propertyId, propertyId));
   const order = [desc(utilityContracts.createdAt), desc(utilityContracts.id)];
   const offset = (page - 1) * CONTRACTS_PAGE_SIZE;
-  const pageIds = db.select({ id: utilityContracts.id }).from(utilityContracts)
-    .where(scope).orderBy(...order).limit(CONTRACTS_PAGE_SIZE + 1).offset(offset);
-  const [propertyRows, unitRows, contractRows, changeRows] = await db.batch([
+  const [propertyRows, unitRows, contractRows] = await db.batch([
     db.select({
       id: properties.id,
       name: properties.name,
@@ -39,26 +37,12 @@ export async function loadPropertyUtilities(orgId: string, propertyId: string, p
     }).from(utilityContracts)
       .leftJoin(units, and(eq(units.id, utilityContracts.unitId), eq(units.orgId, orgId)))
       .where(scope).orderBy(...order).limit(CONTRACTS_PAGE_SIZE + 1).offset(offset),
-    db.select({
-      id: utilityHolderChanges.id,
-      contractId: utilityHolderChanges.contractId,
-      changedOn: utilityHolderChanges.changedOn,
-      fromHolder: utilityHolderChanges.fromHolder,
-      toHolder: utilityHolderChanges.toHolder,
-      reason: utilityHolderChanges.reason,
-    }).from(utilityHolderChanges)
-      .where(and(eq(utilityHolderChanges.orgId, orgId), inArray(utilityHolderChanges.contractId, pageIds)))
-      .orderBy(desc(utilityHolderChanges.changedOn), desc(utilityHolderChanges.createdAt))
-      .limit(500),
   ]);
 
   const property = propertyRows[0];
   if (!property) return null;
   const hasMore = contractRows.length > CONTRACTS_PAGE_SIZE;
-  const contracts = contractRows.slice(0, CONTRACTS_PAGE_SIZE).map((contract) => ({
-    ...contract,
-    changes: changeRows.filter((change) => change.contractId === contract.id),
-  }));
+  const contracts = contractRows.slice(0, CONTRACTS_PAGE_SIZE);
   return { property, units: unitRows, contracts, hasMore };
 }
 
@@ -95,16 +79,19 @@ function contractValues(input: Omit<ContractInput, 'id'>) {
   };
 }
 
+const DEFAULT_HOLDER_KIND = 'owner';
+const DEFAULT_HOLDER_NAME = '';
+
 export async function insertContract(
   orgId: string,
   propertyId: string,
-  input: Omit<ContractInput, 'id'> & { holder_kind: string; holder_name: string },
+  input: Omit<ContractInput, 'id'> & { holder_kind?: string; holder_name?: string },
 ): Promise<void> {
   await db.insert(utilityContracts).values({
     orgId,
     propertyId,
-    holderKind: input.holder_kind,
-    holderName: input.holder_name,
+    holderKind: input.holder_kind ?? DEFAULT_HOLDER_KIND,
+    holderName: input.holder_name ?? DEFAULT_HOLDER_NAME,
     ...contractValues(input),
   });
 }
