@@ -13,14 +13,33 @@ export const charges = sqliteTable('charges', {
   amount:      money('amount').notNull(),
   dueDate:     dateStr('due_date'),
   kind:        text('kind'),  // 'rent' for auto-generated monthly rent; null for manual charges
+  commonChargeId: text('common_charge_id').references((): AnySQLiteColumn => commonCharges.id, { onDelete: 'set null' }),
   createdAt:   ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt:   ts('updated_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
   index('idx_charges_org_id').on(t.orgId),
   index('idx_charges_contract_id').on(t.contractId),
   index('idx_charges_tenant_period').on(t.tenantId, t.period),
+  index('idx_charges_common_charge').on(t.commonChargeId),
   uniqueIndex('uq_charges_rent_contract_period').on(t.contractId, t.period).where(sql`kind = 'rent'`),
   check('charges_amount_check', sql`CAST(amount AS REAL) > 0`),
+]);
+
+export const commonCharges = sqliteTable('common_charges', {
+  id:          id(),
+  orgId:       text('org_id').notNull().references(() => organizations.id, { onDelete: 'cascade' }),
+  propertyId:  text('property_id').notNull().references(() => properties.id, { onDelete: 'cascade' }),
+  description: text('description').notNull(),
+  totalAmount: money('total_amount').notNull(),
+  method:      text('method').notNull(),
+  period:      dateStr('period').notNull(),
+  dueDate:     dateStr('due_date').notNull(),
+  createdBy:   text('created_by').references(() => profiles.id, { onDelete: 'set null' }),
+  createdAt:   ts('created_at').notNull().$defaultFn(() => new Date()),
+}, (t) => [
+  uniqueIndex('uq_common_charges_property_period_description').on(t.orgId, t.propertyId, t.period, t.description),
+  check('common_charges_method_check', sql`method IN ('equal', 'area')`),
+  check('common_charges_total_check', sql`CAST(total_amount AS REAL) > 0`),
 ]);
 
 export const importLogs = sqliteTable('import_logs', {

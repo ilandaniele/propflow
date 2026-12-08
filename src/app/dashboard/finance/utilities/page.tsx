@@ -7,8 +7,12 @@ import { eq, asc, and } from 'drizzle-orm';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { FormDialog } from '@/components/ui/FormDialog';
+import { currentMonth as limaCurrentMonth } from '@/lib/finance/month';
+import { limaToday } from '@/lib/document-expirations/status';
 import { SplitUtilityForm } from './SplitUtilityForm';
 import { BulkImportButtons } from '@/components/bulk-import/BulkImportButtons';
+import { CreateServicePaymentForm } from './CreateServicePaymentForm';
 
 export const metadata: Metadata = { title: 'Utility Payments' };
 
@@ -36,7 +40,7 @@ export default async function UtilitiesPage() {
 
   const t = await getTranslations('utilities');
 
-  const rows = await db
+  const rowsQuery = db
     .select({
       id:           servicePayments.id,
       serviceType:  servicePayments.serviceType,
@@ -49,6 +53,14 @@ export default async function UtilitiesPage() {
     .leftJoin(properties, and(eq(properties.id, servicePayments.propertyId), eq(properties.orgId, ctx.orgId)))
     .where(eq(servicePayments.orgId, ctx.orgId))
     .orderBy(asc(servicePayments.serviceType));
+  const propertiesQuery = db
+    .select({ id: properties.id, name: properties.name })
+    .from(properties)
+    .where(eq(properties.orgId, ctx.orgId))
+    .orderBy(asc(properties.name));
+
+  const [rows, propertyOptions] = await Promise.all([rowsQuery, propertiesQuery]);
+  const canCreate = ctx.staffRole === null;
 
   const services = rows as unknown as ServiceRow[];
 
@@ -90,9 +102,20 @@ export default async function UtilitiesPage() {
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{t('title')}</h1>
-        <p className="text-sm text-slate-500 mt-1">{t('subtitle', { count: services.length })}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{t('title')}</h1>
+          <p className="text-sm text-slate-500 mt-1">{t('subtitle', { count: services.length })}</p>
+        </div>
+        {canCreate && (
+          <FormDialog title={t('form.title')}>
+            <CreateServicePaymentForm
+              properties={propertyOptions}
+              defaultMonth={limaCurrentMonth(new Date())}
+              today={limaToday()}
+            />
+          </FormDialog>
+        )}
       </div>
       {ctx.staffRole === null && <BulkImportButtons entity="service-payments" />}
 

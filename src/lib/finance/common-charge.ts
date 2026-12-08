@@ -1,0 +1,147 @@
+import { and, eq, gte, isNotNull, isNull, lte, ne, or } from 'drizzle-orm';
+import { db } from '@/lib/db';
+import { asBatch, chunk, rowsPerInsert } from '@/lib/db/batch';
+import { charges, commonCharges, contracts, tenants, units } from '@/lib/db/schema';
+import { monthBounds } from './utility-split';
+import {
+  centsToAmount,
+  chargesForShares,
+  splitCommonCharge,
+  type CommonSplitMethod,
+  type ContractCharge,
+  type UnitOccupant,
+} from './common-charge-split';
+
+export interface CommonChargeRequest {
+  orgId: string;
+  propertyId: string;
+  description: string;
+  totalAmount: number;
+  method: CommonSplitMethod;
+  month: string;
+  dueDate: string;
+}
+
+export interface CommonChargePreviewRow {
+  unitId: string;
+  label: string;
+  amount: string;
+  tenants: string[];
+}
+
+export type CommonChargePlan =
+  | { status: 'no_units' | 'invalid_total' }
+  | { status: 'missing_area'; unitLabels: string[] }
+  | { status: 'ok'; rows: CommonChargePreviewRow[]; charges: ContractCharge[]; billedAmount: string; unbilledAmount: string };
+
+function loadUnitsWithOccupants(orgId: string, propertyId: string, month: string) {
+  const { first, last } = monthBounds(month);
+  return db
+    .select({
+      unitId: units.id,
+      label: units.label,
+      areaM2: units.areaM2,
+      contractId: contracts.id,
+      tenantId: contracts.tenantId,
+      tenantName: tenants.fullName,
+    })
+    .from(units)
+    .leftJoin(contracts, and(
+      eq(contracts.unitId, units.id),
+      eq(contracts.orgId, orgId),
+      or(ne(contracts.status, 'terminated'), isNotNull(contracts.actualExitDate)),
+      lte(contracts.startDate, last),
+      or(isNull(contracts.endDate), gte(contracts.endDate, first)),
+      or(isNull(contracts.actualExitDate), gte(contracts.actualExitDate, first)),
+    ))
+    .leftJoin(tenants, and(eq(tenants.id, contracts.tenantId), eq(tenants.orgId, orgId)))
+    .where(and(eq(units.orgId, orgId), eq(units.propertyId, propertyId)))
+    .orderBy(contracts.startDate);
+}
+
+type UnitRow = Awaited<ReturnType<typeof loadUnitsWithOccupants>>[number];
+
+function groupRows(rows: UnitRow[]) {
+  const unitsById = new Map<string, { unitId: string; label: string; areaM2: number | null; tenants: string[] }>();
+  const occupants: UnitOccupant[] = [];
+  for (const row of rows) {
+    const unit = unitsById.get(row.unitId) ?? { unitId: row.unitId, label: row.label, areaM2: row.areaM2 === null ? null : Number(row.areaM2), tenants: [] };
+    unitsById.set(row.unitId, unit);
+    if (row.contractId && row.tenantId) {
+      occupants.push({ unitId: row.unitId, contractId: row.contractId, tenantId: row.tenantId });
+      unit.tenants.push(row.tenantName ?? '—');
+    }
+  }
+  return { units: [...unitsById.values()], occupants };
+}
+
+export async function planCommonCharge(request: CommonChargeRequest): Promise<CommonChargePlan> {
+  const grouped = groupRows(await loadUnitsWithOccupants(request.orgId, request.propertyId, request.month));
+  const split = splitCommonCharge(request.totalAmount, request.method, grouped.units);
+  if (!split.ok) return split.reason === 'missing_area' ? { status: 'missing_area', unitLabels: split.unitLabels } : { status: split.reason };
+
+  const tenantsByUnit = new Map(grouped.units.map((unit) => [unit.unitId, unit.tenants]));
+  const contractCharges = chargesForShares(split.shares, grouped.occupants);
+  const billedCents = contractCharges.reduce((sum, charge) => sum + charge.cents, 0);
+  const totalCents = split.shares.reduce((sum, share) => sum + share.cents, 0);
+  return {
+    status: 'ok',
+    rows: split.shares.map((share) => ({ unitId: share.unitId, label: share.label, amount: centsToAmount(share.cents), tenants: tenantsByUnit.get(share.unitId) ?? [] })),
+    charges: contractCharges,
+    billedAmount: centsToAmount(billedCents),
+    unbilledAmount: centsToAmount(totalCents - billedCents),
+  };
+}
+
+export type CreateCommonChargeOutcome =
+  | Exclude<CommonChargePlan, { status: 'ok' }>
+  | { status: 'duplicate' }
+  | { status: 'nothing_to_bill' }
+  | { status: 'done'; created: number; billedAmount: string };
+
+export async function createCommonCharge(request: CommonChargeRequest, createdBy: string): Promise<CreateCommonChargeOutcome> {
+  const plan = await planCommonCharge(request);
+  if (plan.status !== 'ok') return plan;
+  if (plan.charges.length === 0) return { status: 'nothing_to_bill' };
+
+  const period = monthBounds(request.month).first;
+  const [existing] = await db
+    .select({ id: commonCharges.id })
+    .from(commonCharges)
+    .where(and(
+      eq(commonCharges.orgId, request.orgId),
+      eq(commonCharges.propertyId, request.propertyId),
+      eq(commonCharges.period, period),
+      eq(commonCharges.description, request.description),
+    ))
+    .limit(1);
+  if (existing) return { status: 'duplicate' };
+
+  const commonChargeId = crypto.randomUUID();
+  const chargeRows = plan.charges.map((charge) => ({
+    orgId: request.orgId,
+    contractId: charge.contractId,
+    tenantId: charge.tenantId,
+    period,
+    description: request.description,
+    amount: centsToAmount(charge.cents),
+    dueDate: request.dueDate,
+    commonChargeId,
+  }));
+  const header = db.insert(commonCharges).values({
+    id: commonChargeId,
+    orgId: request.orgId,
+    propertyId: request.propertyId,
+    description: request.description,
+    totalAmount: request.totalAmount.toFixed(2),
+    method: request.method,
+    period,
+    dueDate: request.dueDate,
+    createdBy,
+  });
+  const inserts = chunk(chargeRows, rowsPerInsert(charges)).map((part) => db.insert(charges).values(part));
+  const batch = asBatch([header, ...inserts]);
+  if (batch) await db.batch(batch);
+
+  return { status: 'done', created: chargeRows.length, billedAmount: plan.billedAmount };
+}
