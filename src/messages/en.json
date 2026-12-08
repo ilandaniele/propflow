@@ -408,7 +408,22 @@
       "methodOther": "Other",
       "monthlyTrend": "Monthly Collected"
     },
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "createPayment": {
+      "contractLabel": "Contract",
+      "selectContract": "Select contract",
+      "proofLabel": "Proof (optional)",
+      "cancel": "Cancel",
+      "creating": "Saving…"
+    },
+    "bulk": {
+      "selectAllPending": "Select all pending payments",
+      "selectRow": "Select payment",
+      "selected": "{count} selected",
+      "approveSelected": "Approve selected",
+      "approving": "Approving…",
+      "clear": "Clear"
+    }
   },
   "contractDetail": {
     "back": "Contracts",

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
-import { payments as paymentsTable, contracts, tenants, chargeConcepts } from '@/lib/db/schema';
+import { payments as paymentsTable, contracts, tenants, units, chargeConcepts } from '@/lib/db/schema';
 import { eq, desc, and, asc } from 'drizzle-orm';
 import { computePaymentKpis } from '@/lib/finance/payment-kpis';
 import { getTranslations } from 'next-intl/server';
@@ -12,10 +12,13 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusPill } from '@/components/ui/Badge';
 import { ApprovePaymentButton } from './ApprovePaymentButton';
 import { CreateChargeForm } from './CreateChargeForm';
+import { CreatePaymentForm } from './CreatePaymentForm';
+import { PaymentSelectionProvider, PaymentRowCheckbox, SelectAllPendingCheckbox } from './PaymentSelection';
 import { AdminPaymentsCsvButtons } from './AdminPaymentsCsvButtons';
 import { ReceiptButton } from '@/components/payments/ReceiptButton';
 import { resolveStoredFileUrl } from '@/lib/storage/resolve';
 import { PAYMENT_PROOF_BUCKET } from '@/lib/finance/payment-proof';
+import { isSelectableStatus } from '@/lib/finance/payment-approval';
 
 export const metadata: Metadata = { title: 'Payments' };
 
@@ -60,9 +63,11 @@ export default async function PaymentsPage() {
         monthlyRent: contracts.monthlyRent,
         tenantId:    contracts.tenantId,
         tenantName:  tenants.fullName,
+        unitLabel:   units.label,
       })
       .from(contracts)
       .leftJoin(tenants, and(eq(tenants.id, contracts.tenantId), eq(tenants.orgId, ctx.orgId)))
+      .leftJoin(units, and(eq(units.id, contracts.unitId), eq(units.orgId, ctx.orgId)))
       .where(and(eq(contracts.orgId, ctx.orgId), eq(contracts.status, 'active'))),
     db
       .select({ id: chargeConcepts.id, description: chargeConcepts.description, baseAmount: chargeConcepts.baseAmount })
@@ -89,6 +94,7 @@ export default async function PaymentsPage() {
     last6months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
   }
   const maxMonthAmount = Math.max(1, ...last6months.map((k) => byMonth[k] ?? 0));
+  const selectablePaymentIds = paymentRows.filter((p) => isSelectableStatus(p.status)).map((p) => p.id);
 
   // Shape for CreateChargeForm
   const contractsForForm = contractRows.map((c) => ({
@@ -112,6 +118,7 @@ export default async function PaymentsPage() {
         <div className="flex items-center gap-2">
           <Link href="/dashboard/payments/reconciliation" className="text-sm font-medium text-slate-700 hover:underline">{t('reconcileLink')}</Link>
           <AdminPaymentsCsvButtons />
+          <CreatePaymentForm contracts={contractRows} />
           <CreateChargeForm contracts={contractsForForm as unknown as Array<{ id: string; monthly_rent: number; tenant_id: string; tenants: { full_name: string } | null }>} concepts={conceptRows} />
         </div>
       </div>
@@ -175,10 +182,12 @@ export default async function PaymentsPage() {
           <EmptyState title={t('list.emptyTitle')} description={t('list.emptyDesc')} />
         </Card>
       ) : (
+        <PaymentSelectionProvider>
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <table className="w-full" aria-label={t('title')}>
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">
+                <th className="w-10 pl-5 py-3"><SelectAllPendingCheckbox paymentIds={selectablePaymentIds} /></th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('list.colTenant')}</th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('list.colAmount')}</th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden sm:table-cell">{t('list.colDate')}</th>
@@ -190,6 +199,9 @@ export default async function PaymentsPage() {
             <tbody className="divide-y divide-slate-100">
               {paymentRows.map((payment, i) => (
                 <tr key={payment.id} className="hover:bg-slate-50 transition-colors">
+                  <td className="w-10 pl-5 py-4">
+                    {isSelectableStatus(payment.status) && <PaymentRowCheckbox paymentId={payment.id} />}
+                  </td>
                   <td className="px-5 py-4 text-sm font-medium text-slate-900">{payment.tenantName ?? '—'}</td>
                   <td className="px-5 py-4 text-sm font-semibold text-slate-900">
                     S/ {Number(payment.amount).toLocaleString('es-PE', { minimumFractionDigits: 2 })}
@@ -213,6 +225,7 @@ export default async function PaymentsPage() {
             </tbody>
           </table>
         </div>
+        </PaymentSelectionProvider>
       )}
     </div>
   );

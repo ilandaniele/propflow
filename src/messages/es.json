@@ -408,7 +408,22 @@
       "methodOther": "Otro",
       "monthlyTrend": "Cobros Mensuales"
     },
-    "analytics": "Análisis"
+    "analytics": "Análisis",
+    "createPayment": {
+      "contractLabel": "Contrato",
+      "selectContract": "Seleccionar contrato",
+      "proofLabel": "Comprobante (opcional)",
+      "cancel": "Cancelar",
+      "creating": "Guardando…"
+    },
+    "bulk": {
+      "selectAllPending": "Seleccionar todos los pagos pendientes",
+      "selectRow": "Seleccionar pago",
+      "selected": "{count} seleccionados",
+      "approveSelected": "Aprobar seleccionados",
+      "approving": "Aprobando…",
+      "clear": "Limpiar"
+    }
   },
   "contractDetail": {
     "back": "Contratos",
