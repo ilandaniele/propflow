@@ -7,6 +7,7 @@ import { Errors } from '@/lib/errors';
 import type { ActionResult } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { recordActivity } from '@/lib/activity/record';
 import { generateApiKey } from '@/lib/api-keys/token';
 import { insertApiKey, revokeApiKey } from '@/lib/api-keys/queries';
 
@@ -26,6 +27,7 @@ export async function createApiKey(_prev: ActionResult<{ token: string }>, formD
     const { token, prefix, keyHash } = generateApiKey();
     const row = await insertApiKey({ orgId: ctx.orgId, name: parsed.data.name, prefix, keyHash, createdBy: ctx.userId });
     log.adminAction(ctx.userId, 'create_api_key', 'api_key', row.id);
+    await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'api_key_created', resourceType: 'api_key', resourceId: row.id, summary: parsed.data.name });
     revalidatePath(API_KEYS_PATH);
     return { data: { token } };
   } catch (error) {
@@ -45,6 +47,7 @@ export async function revokeApiKeyAction(_prev: ActionResult, formData: FormData
   try {
     if (!(await revokeApiKey(ctx.orgId, parsed.data.id))) return Errors.NOT_FOUND();
     log.adminAction(ctx.userId, 'revoke_api_key', 'api_key', parsed.data.id);
+    await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'api_key_revoked', resourceType: 'api_key', resourceId: parsed.data.id });
     revalidatePath(API_KEYS_PATH);
     return { data: undefined };
   } catch (error) {

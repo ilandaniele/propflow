@@ -18,6 +18,7 @@ import { buildStoragePath, deleteImage, uploadImage } from '@/lib/storage/index'
 import { isSafeOrgScopedPath } from '@/lib/storage/path';
 import { getOrgBranding, getOrgBrandingRow, saveOrgBranding, toBrandingDto } from '@/lib/branding/org-branding';
 import { checkLogoFile, LOGO_BUCKET, MAX_LOGO_BYTES, SaveBrandingSchema } from '@/lib/branding/validation';
+import { recordActivity } from '@/lib/activity/record';
 
 export async function GET(): Promise<NextResponse> {
   let ctx;
@@ -90,6 +91,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
   const saved = await saveOrgBranding(ctx.orgId, { logoKey, accentColor: parsed.data.accent_color });
   await deleteOldLogo(ctx.orgId, current?.logoKey, logoKey);
   log.adminAction(ctx.userId, 'org_branding.update', 'org_branding', ctx.orgId);
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'branding_updated', resourceType: 'org_branding', resourceId: ctx.orgId });
 
   return NextResponse.json(toBrandingDto(saved));
 }

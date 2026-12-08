@@ -55,6 +55,7 @@ vi.mock('@/lib/db', () => ({
   },
 }));
 
+vi.mock('@/lib/activity/record', () => ({ recordActivity: vi.fn() }));
 vi.mock('@/lib/log', () => ({
   log: {
     info:  vi.fn(),
