@@ -2282,7 +2282,7 @@
   "bankReconciliation": {
     "back": "← Pagamentos",
     "title": "Conciliação bancária",
-    "subtitle": "Envie o extrato do banco em CSV e vincule cada crédito ao seu pagamento.",
+    "subtitle": "Envie o extrato bancário em CSV ou Excel: os créditos são conciliados automaticamente com os pagamentos pendentes por valor, data e referência; o resto fica aqui para resolver manualmente.",
     "unmatchedTitle": "{count, plural, =0 {Nada a conciliar} one {# lançamento a conciliar} other {# lançamentos a conciliar}}",
     "emptyTitle": "Tudo conciliado",
     "emptyDesc": "Envie um extrato para ver os créditos pendentes.",
@@ -2293,10 +2293,11 @@
     "colAmount": "Valor",
     "colActions": "Ações",
     "upload": {
-      "label": "Extrato bancário (CSV)",
+      "label": "Extrato bancário (CSV ou Excel .xlsx)",
       "hint": "Colunas de data, descrição e valor (ou crédito/débito). Só créditos são importados; linhas repetidas são ignoradas.",
       "submit": "Importar",
-      "result": "{inserted} novos · {duplicates} repetidos · {skipped} ignorados"
+      "result": "{inserted} novos · {duplicates} repetidos · {skipped} ignorados · {matched} conciliados automaticamente",
+      "autoMatchSkipped": "A conciliação automática foi ignorada: há linhas ou pagamentos abertos demais para conciliar com segurança. Concilie manualmente ou ignore algumas linhas antes."
     },
     "actions": {
       "payment": "Pagamento",
@@ -2307,6 +2308,10 @@
       "newPayment": "Novo pagamento",
       "ignore": "Ignorar",
       "restore": "Restaurar"
+    },
+    "autoMatch": {
+      "submit": "Conciliar automaticamente",
+      "result": "{matched, plural, =0 {Nenhum movimento com correspondência segura} one {# movimento conciliado} other {# movimentos conciliados}}"
     }
   },
   "rentalTax": {

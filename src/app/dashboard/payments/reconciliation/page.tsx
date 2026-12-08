@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { UploadStatementForm } from './UploadStatementForm';
 import { ReconciliationTable, type ReconciliationRow } from './ReconciliationTable';
 import { RestoreLineButton } from './RestoreLineButton';
+import { AutoMatchButton } from './AutoMatchButton';
 import { formatSoles } from './format';
 import { formatDate } from '@/lib/format-date';
 
@@ -45,7 +46,10 @@ export default async function ReconciliationPage() {
       <UploadStatementForm />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">{t('unmatchedTitle', { count: rows.length })}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-slate-900">{t('unmatchedTitle', { count: rows.length })}</h2>
+          {rows.length > 0 && <AutoMatchButton />}
+        </div>
         {rows.length === 0 ? (
           <Card><EmptyState title={t('emptyTitle')} description={t('emptyDesc')} /></Card>
         ) : (

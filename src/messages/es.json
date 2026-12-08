@@ -2282,7 +2282,7 @@
   "bankReconciliation": {
     "back": "← Pagos",
     "title": "Conciliación bancaria",
-    "subtitle": "Sube el extracto del banco en CSV y vincula cada abono con su pago.",
+    "subtitle": "Sube el extracto del banco en CSV o Excel: los abonos se concilian solos con los pagos pendientes por monto, fecha y referencia; el resto queda para resolver a mano.",
     "unmatchedTitle": "{count, plural, =0 {Sin movimientos por conciliar} one {# movimiento por conciliar} other {# movimientos por conciliar}}",
     "emptyTitle": "Todo conciliado",
     "emptyDesc": "Sube un extracto para ver los abonos pendientes.",
@@ -2293,10 +2293,11 @@
     "colAmount": "Monto",
     "colActions": "Acciones",
     "upload": {
-      "label": "Extracto bancario (CSV)",
+      "label": "Extracto bancario (CSV o Excel .xlsx)",
       "hint": "Columnas de fecha, descripción y monto (o abono/cargo). Solo se importan abonos; las líneas repetidas se omiten.",
       "submit": "Importar",
-      "result": "{inserted} nuevos · {duplicates} repetidos · {skipped} omitidos"
+      "result": "{inserted} nuevos · {duplicates} repetidos · {skipped} omitidos · {matched} conciliados automáticamente",
+      "autoMatchSkipped": "Se omitió la conciliación automática: hay demasiadas líneas o pagos abiertos para conciliar con seguridad. Concilia a mano o ignora algunas líneas primero."
     },
     "actions": {
       "payment": "Pago",
@@ -2307,6 +2308,10 @@
       "newPayment": "Nuevo pago",
       "ignore": "Ignorar",
       "restore": "Restaurar"
+    },
+    "autoMatch": {
+      "submit": "Conciliar automáticamente",
+      "result": "{matched, plural, =0 {Ningún movimiento con coincidencia segura} one {# movimiento conciliado} other {# movimientos conciliados}}"
     }
   },
   "rentalTax": {
