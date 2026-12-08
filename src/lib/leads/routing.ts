@@ -140,7 +140,11 @@ async function tryRouteLead(
   const memberRows = await db
     .select()
     .from(leadRoutingMembers)
-    .where(and(eq(leadRoutingMembers.orgId, a.orgId), eq(leadRoutingMembers.active, true)));
+    .where(and(
+      eq(leadRoutingMembers.orgId, a.orgId),
+      eq(leadRoutingMembers.active, true),
+      sql`EXISTS (SELECT 1 FROM profiles p WHERE p.id = ${leadRoutingMembers.profileId} AND p.deactivated_at IS NULL)`,
+    ));
   const members = memberRows.map(toRoutingMember);
   if (members.length === 0) return null;
 
@@ -222,7 +226,7 @@ export async function assignLeadManually(a: AssignLeadManuallyArgs): Promise<Ass
     const profRows = await db
       .select({ id: profiles.id, role: profiles.role })
       .from(profiles)
-      .where(and(eq(profiles.id, a.profileId), eq(profiles.orgId, a.orgId)))
+      .where(and(eq(profiles.id, a.profileId), eq(profiles.orgId, a.orgId), isNull(profiles.deactivatedAt)))
       .limit(1);
     if (!profRows[0] || profRows[0].role !== 'admin') return { ok: false, reason: 'invalid_profile' };
   }

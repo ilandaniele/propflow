@@ -6,7 +6,7 @@ import { db } from '@/lib/db';
 import { contracts, tenants } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { getSignedUrl } from '@/lib/storage/index';
-import { requireUser } from '@/lib/auth/guards';
+import { isTenantOrFullAdmin, requireUser } from '@/lib/auth/guards';
 import { Errors } from '@/lib/errors';
 
 const SIGNED_URL_TTL_SECONDS = 3600;
@@ -21,6 +21,7 @@ export async function GET(
   try { ctx = await requireUser(); } catch {
     return NextResponse.json(Errors.UNAUTHORIZED(), { status: 401 });
   }
+  if (!isTenantOrFullAdmin(ctx)) return NextResponse.json(Errors.FORBIDDEN(), { status: 403 });
 
   // Load the contract — must belong to this org (AC8: orgId isolation) — Drizzle (AC1)
   const contractRows = await db

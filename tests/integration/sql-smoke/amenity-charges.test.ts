@@ -7,12 +7,13 @@ import { limaToday } from '@/lib/document-expirations/status';
 import { createSmokeDb, seedOrg, seedProfile, seedProperty, type SmokeDb } from './setup';
 
 const auth = vi.hoisted(() => ({ ctx: { userId: '', orgId: '', role: 'admin' } }));
-vi.mock('@/lib/auth/guards', () => ({
+vi.mock('@/lib/auth/guards', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/guards')>()),
   requireAdmin: vi.fn(async () => {
     if (auth.ctx.role !== 'admin') throw new Error('FORBIDDEN');
-    return auth.ctx;
+    return { staffRole: null, ...auth.ctx };
   }),
-  requireUser: vi.fn(async () => auth.ctx),
+  requireUser: vi.fn(async () => ({ staffRole: null, ...auth.ctx })),
 }));
 vi.mock('@/lib/ratelimit', () => ({ mutationRateLimit: vi.fn(() => ({ success: true })) }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));

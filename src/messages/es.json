@@ -3632,7 +3632,7 @@
   },
   "team": {
     "title": "Equipo y permisos",
-    "description": "Limitá qué puede ver y editar cada administrador de tu organización.",
+    "description": "Invitá a tu equipo y limitá qué puede ver y editar cada persona.",
     "roleLabel": "Rol",
     "save": "Guardar",
     "saving": "Guardando…",
@@ -3641,7 +3641,7 @@
     "you": "Vos (administrador)",
     "onlyYou": "Por ahora sos el único administrador de la organización.",
     "roles": {
-      "admin": "Administrador",
+      "admin": "Dueño / Administrador",
       "finance": "Finanzas",
       "operations": "Operaciones",
       "viewer": "Solo lectura"
@@ -3651,7 +3651,23 @@
       "finance": "ve y edita solo Finanzas.",
       "operations": "ve y edita solo Incidencias.",
       "viewer": "ve Finanzas e Incidencias sin editar."
-    }
+    },
+    "deactivate": "Desactivar",
+    "reactivate": "Reactivar",
+    "deactivated": "Desactivado",
+    "lastOwner": "La organización necesita al menos un dueño activo.",
+    "inviteTitle": "Invitar al equipo",
+    "inviteDescription": "La persona recibe un enlace válido por 7 días para crear su cuenta con el rol elegido.",
+    "inviteEmail": "Correo electrónico",
+    "invite": "Invitar",
+    "inviting": "Invitando…",
+    "inviteSent": "Invitación enviada por correo. También podés compartir este enlace:",
+    "inviteCopyLink": "Invitación creada. Copiá y compartí este enlace:",
+    "inviteLink": "Enlace de invitación",
+    "alreadyMember": "Esa persona ya es parte del equipo.",
+    "pendingTitle": "Invitaciones pendientes",
+    "expires": "vence el {date}",
+    "revoke": "Revocar"
   },
   "ownerAssistantBot": {
     "help": "Asistente Propflow. Escribí:\n• GASTO 120 pintura (gasto)\n• PAGO 1500 Juan Pérez (pago aprobado)\n• Enviá la foto de un comprobante para registrarlo como gasto.\n• También podés mandar un audio con lo mismo.",
@@ -4597,5 +4613,25 @@
     "portalCollectedEmpty": "Aún no retiraste encomiendas.",
     "receivedOn": "Recibida el {date}",
     "collectedOn": "Retirada el {date} por {name}"
+  },
+  "teamInvite": {
+    "title": "Te invitaron al equipo de {orgName}",
+    "roleHint": "Rol asignado: {role}",
+    "emailHint": "La invitación es para {maskedEmail}",
+    "invalidTitle": "Invitación no válida",
+    "invalidDesc": "Este enlace venció, ya se usó o fue revocado. Pedile a tu administrador uno nuevo.",
+    "goToLogin": "Ir a iniciar sesión",
+    "signedInNotice": "Ya iniciaste sesión con otra cuenta. Cerrá sesión para aceptar esta invitación con una cuenta nueva.",
+    "goToDashboard": "Ir al panel",
+    "continueGoogle": "Continuar con Google",
+    "googleHint": "Usá la cuenta de Google del correo invitado.",
+    "orCreatePassword": "o creá una contraseña",
+    "fieldName": "Nombre completo",
+    "fieldPassword": "Contraseña (mínimo 8 caracteres)",
+    "createAccount": "Crear cuenta y unirme",
+    "emailTaken": "Ya existe una cuenta con este correo. Pedile a tu administrador que invite otro correo.",
+    "rateLimited": "Demasiados intentos. Esperá unos segundos.",
+    "validation": "Revisá el nombre y la contraseña.",
+    "error": "No pudimos crear tu cuenta. Intentá de nuevo."
   }
 }

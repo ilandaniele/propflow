@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/auth';
-import { db } from '@/lib/db';
-import { profiles } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
+import { canStaffRead, requireUser } from '@/lib/auth/guards';
 import { getSignedUrl } from '@/lib/storage/index';
 import { isSafeOrgScopedPath } from '@/lib/storage/path';
 import { z } from 'zod';
@@ -12,11 +9,12 @@ const QuerySchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const session = await auth();
-  const user = session?.user;
-
-  if (!user?.id) {
+  let ctx;
+  try { ctx = await requireUser(); } catch {
     return NextResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Authentication required' } }, { status: 401 });
+  }
+  if (!canStaffRead(ctx, 'operations')) {
+    return NextResponse.json({ error: { code: 'FORBIDDEN', message: 'Access denied' } }, { status: 403 });
   }
 
   const searchParams = Object.fromEntries(request.nextUrl.searchParams);
@@ -28,21 +26,9 @@ export async function GET(request: NextRequest) {
 
   const storagePath = parsed.data.path;
 
-  // Verify the user has access to the incident this photo belongs to — Drizzle (AC1)
-  const profileRows = await db
-    .select({ orgId: profiles.orgId })
-    .from(profiles)
-    .where(eq(profiles.userId, user.id))
-    .limit(1);
-
-  const profile = profileRows[0];
-  if (!profile) {
-    return NextResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Profile not found' } }, { status: 401 });
-  }
-
   // Path must be a clean {org_id}/{incident_id}/{file} scoped to the caller's org
   // (rejects .. and prefix tricks — AC8: orgId isolation, ASVS V12.3.1).
-  if (!isSafeOrgScopedPath(storagePath, profile.orgId)) {
+  if (!isSafeOrgScopedPath(storagePath, ctx.orgId)) {
     return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'Resource not found' } }, { status: 404 });
   }
 

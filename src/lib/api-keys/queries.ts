@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { apiKeys } from '@/lib/db/schema';
 
@@ -30,6 +30,14 @@ export async function revokeApiKey(orgId: string, id: string) {
     .where(and(eq(apiKeys.id, id), eq(apiKeys.orgId, orgId), isNull(apiKeys.revokedAt)))
     .returning({ id: apiKeys.id });
   return rows.length > 0;
+}
+
+/** Statement that revokes every active key a profile created, applied only when `condition` holds (for atomic batches). */
+export function revokeApiKeysCreatedByWhen(profileId: string, condition: SQL) {
+  return db
+    .update(apiKeys)
+    .set({ revokedAt: new Date() })
+    .where(and(eq(apiKeys.createdBy, profileId), isNull(apiKeys.revokedAt), condition));
 }
 
 export async function claimActiveApiKey(keyHash: string) {

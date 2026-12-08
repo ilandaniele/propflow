@@ -3,7 +3,7 @@ import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { profiles, staffRoles } from '@/lib/db/schema';
 import { canAccess, isStaffRole, type StaffAccess, type StaffArea, type StaffRole } from './permissions';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { Profile } from '@/types';
 import { resolveActiveOrg } from '@/lib/memberships/active-org';
 
@@ -93,6 +93,16 @@ export function canStaffWrite(ctx: AuthContext, area: StaffArea): boolean {
   return ctx.role !== 'admin' || canAccess(ctx.staffRole, area, 'write');
 }
 
+/** For reads open to tenants too: tenants pass, admins need area read access. */
+export function canStaffRead(ctx: AuthContext, area: StaffArea): boolean {
+  return ctx.role !== 'admin' || canAccess(ctx.staffRole, area, 'read');
+}
+
+/** For actions open to tenants too: tenants pass, admins must be owners/full admins (no restricted role). */
+export function isTenantOrFullAdmin(ctx: AuthContext): boolean {
+  return ctx.role !== 'admin' || ctx.staffRole === null;
+}
+
 /**
  * Verify the caller is a tenant. Returns AuthContext or throws.
  */
@@ -121,7 +131,7 @@ export async function getProfileFast(userId: string): Promise<Profile | null> {
     })
     .from(profiles)
     .leftJoin(staffRoles, eq(staffRoles.profileId, profiles.id))
-    .where(eq(profiles.userId, userId))
+    .where(and(eq(profiles.userId, userId), isNull(profiles.deactivatedAt)))
     .limit(1);
 
   const row = rows[0];
