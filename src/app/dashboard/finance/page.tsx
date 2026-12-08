@@ -150,6 +150,7 @@ export default async function FinancePage() {
           <Link href="/dashboard/finance/expenses/categories" className="text-sm text-brand-600 hover:underline ml-4">{t('categories')}</Link>
           <Link href="/dashboard/finance/expenses/recurring" className="text-sm text-brand-600 hover:underline ml-4">{t('recurringExpensesLink')}</Link>
           <Link href="/dashboard/finance/funds" className="text-sm text-brand-600 hover:underline ml-4">{t('fundsLink')}</Link>
+          <Link href="/dashboard/finance/payroll" className="text-sm text-brand-600 hover:underline ml-4">{t('payrollLink')}</Link>
           <Link href="/dashboard/finance/payables" className="text-sm text-brand-600 hover:underline ml-4" data-testid="finance-payables-link">{t('payablesLink', { amount: formatSolesCents(payablesTotals.pendingCents) })}</Link>
         </div>
       </div>

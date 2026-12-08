@@ -30,5 +30,6 @@ export * from './custom-fields';
 export * from './concierge';
 export * from './maintenance';
 export * from './funds';
+export * from './payroll';
 export * from './team';
 export * from './relations';

@@ -2,6 +2,7 @@ import { and, eq, gte, isNotNull, isNull, lte, ne, or } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { asBatch, chunk, rowsPerInsert } from '@/lib/db/batch';
 import { charges, commonCharges, contracts, tenants, units } from '@/lib/db/schema';
+import { payrollMonthTotal } from '@/lib/payroll/queries';
 import { monthBounds } from './utility-split';
 import {
   centsToAmount,
@@ -20,6 +21,7 @@ export interface CommonChargeRequest {
   method: CommonSplitMethod;
   month: string;
   dueDate: string;
+  includePayroll?: boolean;
 }
 
 export interface CommonChargePreviewRow {
@@ -30,9 +32,17 @@ export interface CommonChargePreviewRow {
 }
 
 export type CommonChargePlan =
-  | { status: 'no_units' | 'invalid_total' }
+  | { status: 'no_units' | 'invalid_total' | 'payroll_currency' }
   | { status: 'missing_area'; unitLabels: string[] }
-  | { status: 'ok'; rows: CommonChargePreviewRow[]; charges: ContractCharge[]; billedAmount: string; unbilledAmount: string };
+  | {
+    status: 'ok';
+    rows: CommonChargePreviewRow[];
+    charges: ContractCharge[];
+    payrollAmount: string;
+    totalAmount: string;
+    billedAmount: string;
+    unbilledAmount: string;
+  };
 
 function loadUnitsWithOccupants(orgId: string, propertyId: string, month: string) {
   const { first, last } = monthBounds(month);
@@ -76,8 +86,15 @@ function groupRows(rows: UnitRow[]) {
 }
 
 export async function planCommonCharge(request: CommonChargeRequest): Promise<CommonChargePlan> {
-  const grouped = groupRows(await loadUnitsWithOccupants(request.orgId, request.propertyId, request.month));
-  const split = splitCommonCharge(request.totalAmount, request.method, grouped.units);
+  const noPayroll = { cents: 0, hasForeignCurrency: false };
+  const [unitRows, payroll] = await Promise.all([
+    loadUnitsWithOccupants(request.orgId, request.propertyId, request.month),
+    request.includePayroll ? payrollMonthTotal(request.orgId, request.propertyId, request.month) : noPayroll,
+  ]);
+  if (payroll.hasForeignCurrency) return { status: 'payroll_currency' };
+
+  const grouped = groupRows(unitRows);
+  const split = splitCommonCharge(request.totalAmount + payroll.cents / 100, request.method, grouped.units);
   if (!split.ok) return split.reason === 'missing_area' ? { status: 'missing_area', unitLabels: split.unitLabels } : { status: split.reason };
 
   const tenantsByUnit = new Map(grouped.units.map((unit) => [unit.unitId, unit.tenants]));
@@ -88,6 +105,8 @@ export async function planCommonCharge(request: CommonChargeRequest): Promise<Co
     status: 'ok',
     rows: split.shares.map((share) => ({ unitId: share.unitId, label: share.label, amount: centsToAmount(share.cents), tenants: tenantsByUnit.get(share.unitId) ?? [] })),
     charges: contractCharges,
+    payrollAmount: centsToAmount(payroll.cents),
+    totalAmount: centsToAmount(totalCents),
     billedAmount: centsToAmount(billedCents),
     unbilledAmount: centsToAmount(totalCents - billedCents),
   };
@@ -133,7 +152,7 @@ export async function createCommonCharge(request: CommonChargeRequest, createdBy
     orgId: request.orgId,
     propertyId: request.propertyId,
     description: request.description,
-    totalAmount: request.totalAmount.toFixed(2),
+    totalAmount: plan.totalAmount,
     method: request.method,
     period,
     dueDate: request.dueDate,

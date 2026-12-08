@@ -9,9 +9,15 @@ const money = (amount: string) => formatAmount('PEN', Number(amount));
 export function CommonChargePreviewTable({ preview }: { preview: CommonChargePreview }) {
   const t = useTranslations('commonCharges');
   const hasUnbilled = Number(preview.unbilledAmount) > 0;
+  const hasPayroll = Number(preview.payrollAmount) > 0;
 
   return (
     <div className="space-y-2">
+      {hasPayroll && (
+        <p className="text-sm text-slate-700">
+          {t('previewPayroll', { payroll: money(preview.payrollAmount), total: money(preview.totalAmount) })}
+        </p>
+      )}
       <p className="text-sm text-slate-700">
         {t('previewSummary', { units: preview.rows.length, billed: money(preview.billedAmount) })}
         {hasUnbilled && <span className="text-amber-700"> {t('previewUnbilled', { amount: money(preview.unbilledAmount) })}</span>}

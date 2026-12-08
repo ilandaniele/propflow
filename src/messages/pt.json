@@ -126,6 +126,7 @@
     "suppliers": "Fornecedores",
     "profitability": "Rentabilidade",
     "chargeBreakdown": "Detalhamento de cobranças",
+    "payroll": "Remunerações",
     "ownerSettlements": "Repasses",
     "occupancyHistory": "Ocupação histórica",
     "adminNotifications": "Notificações",
@@ -1471,7 +1472,8 @@
       "noData": "Nenhum quarto registrado.",
       "pageInfo": "Página {page} de {total}"
     },
-    "fundsLink": "Fundos de reserva"
+    "fundsLink": "Fundos de reserva",
+    "payrollLink": "Remunerações"
   },
   "portfolio": {
     "title": "Portfólio",
@@ -3147,8 +3149,11 @@
       "noUnits": "O imóvel não tem unidades.",
       "invalidTotal": "O total deve ser maior que 0 e ter no máximo 2 casas decimais.",
       "duplicate": "Já existe um encargo comum com esse conceito para esse mês neste imóvel.",
-      "nothingToBill": "Nenhuma unidade tem contrato vigente nesse mês; não há a quem cobrar."
-    }
+      "nothingToBill": "Nenhuma unidade tem contrato vigente nesse mês; não há a quem cobrar.",
+      "payrollCurrency": "Há remunerações em moeda diferente de soles nesse mês; não podem ser somadas ao rateio."
+    },
+    "includePayroll": "Incluir as remunerações do mês no total",
+    "previewPayroll": "Inclui remunerações de {payroll}. Total a ratear: {total}."
   },
   "utilities": {
     "title": "Pagamentos de Serviços",
@@ -4712,6 +4717,66 @@
       "saved": "Alterações salvas",
       "deleted": "Fundo excluído",
       "billed": "{created} cobranças criadas. Faturado: S/ {billed}. Não faturado (unidades vagas): S/ {unbilled}."
+    }
+  },
+  "payroll": {
+    "title": "Remunerações",
+    "subtitle": "Colaboradores de cada imóvel e quanto recebem por mês. Cada pagamento é registrado como despesa na categoria Remuneraciones.",
+    "back": "Voltar para Finanças",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "totalsTitle": "Total de remunerações · {month}",
+    "totalsEmpty": "Ainda não há remunerações registradas neste mês.",
+    "totalsNote": "Este total pode ser somado ao rateio de encargos comuns do mês.",
+    "notRecorded": "Não registrado",
+    "breakdown": "Bruto {gross} · Bônus {bonuses} · Descontos {deductions}",
+    "paidOn": "Pago em {date}",
+    "unpaid": "Pendente",
+    "since": "Desde {date}",
+    "inactive": "Inativo",
+    "empty": {
+      "title": "Sem colaboradores",
+      "description": "Adicione as pessoas que trabalham nos seus imóveis (zeladores, limpeza, segurança) para registrar suas remunerações."
+    },
+    "columns": {
+      "collaborator": "Colaborador",
+      "baseSalary": "Salário base",
+      "month": "Mês"
+    },
+    "actions": {
+      "add": "Adicionar colaborador",
+      "record": "Registrar pagamento",
+      "editRecord": "Editar pagamento",
+      "edit": "Editar",
+      "deactivate": "Desativar",
+      "activate": "Ativar",
+      "deleteRecord": "Excluir pagamento",
+      "receipt": "Ver holerite",
+      "receiptError": "Não foi possível abrir o holerite."
+    },
+    "form": {
+      "createTitle": "Novo colaborador",
+      "editTitle": "Editar colaborador",
+      "recordTitle": "Remuneração de {name}",
+      "property": "Imóvel",
+      "chooseProperty": "Escolha um imóvel",
+      "fullName": "Nome completo",
+      "position": "Cargo",
+      "documentNumber": "Documento de identidade (opcional)",
+      "startDate": "Data de admissão",
+      "baseSalary": "Salário base mensal",
+      "currency": "Moeda",
+      "create": "Criar",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "record": "Registrar",
+      "period": "Mês",
+      "grossAmount": "Valor bruto",
+      "bonuses": "Bônus",
+      "deductions": "Descontos",
+      "paidOn": "Data de pagamento",
+      "receipt": "Holerite (PDF ou imagem, opcional)",
+      "postingHint": "Registrado como despesa do mês na categoria Remuneraciones. Se já existir, é atualizado."
     }
   }
 }

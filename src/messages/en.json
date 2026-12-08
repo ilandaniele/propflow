@@ -126,6 +126,7 @@
     "suppliers": "Suppliers",
     "profitability": "Profitability",
     "chargeBreakdown": "Charge breakdown",
+    "payroll": "Payroll",
     "ownerSettlements": "Settlements",
     "occupancyHistory": "Occupancy history",
     "adminNotifications": "Notifications",
@@ -1471,7 +1472,8 @@
       "noData": "No rooms registered.",
       "pageInfo": "Page {page} of {total}"
     },
-    "fundsLink": "Reserve funds"
+    "fundsLink": "Reserve funds",
+    "payrollLink": "Payroll"
   },
   "portfolio": {
     "title": "Portfolio",
@@ -3147,8 +3149,11 @@
       "noUnits": "The property has no units.",
       "invalidTotal": "The total must be greater than 0 with at most 2 decimals.",
       "duplicate": "A common charge with that concept already exists for that month on this property.",
-      "nothingToBill": "No unit has an active contract that month, so there is nobody to bill."
-    }
+      "nothingToBill": "No unit has an active contract that month, so there is nobody to bill.",
+      "payrollCurrency": "Some payroll that month is not in soles, so it cannot be added to the split."
+    },
+    "includePayroll": "Include this month's payroll in the total",
+    "previewPayroll": "Includes payroll of {payroll}. Total to split: {total}."
   },
   "utilities": {
     "title": "Utility Payments",
@@ -4712,6 +4717,66 @@
       "saved": "Changes saved",
       "deleted": "Fund deleted",
       "billed": "{created} charges created. Billed: S/ {billed}. Unbilled (vacant units): S/ {unbilled}."
+    }
+  },
+  "payroll": {
+    "title": "Payroll",
+    "subtitle": "Staff at each property and what they are paid each month. Every payment is recorded as an expense in the Payroll category.",
+    "back": "Back to Finance",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "totalsTitle": "Payroll total · {month}",
+    "totalsEmpty": "No payroll recorded this month yet.",
+    "totalsNote": "This total can be added to the month's common charge split.",
+    "notRecorded": "Not recorded",
+    "breakdown": "Gross {gross} · Bonuses {bonuses} · Deductions {deductions}",
+    "paidOn": "Paid on {date}",
+    "unpaid": "Unpaid",
+    "since": "Since {date}",
+    "inactive": "Inactive",
+    "empty": {
+      "title": "No staff yet",
+      "description": "Add the people who work at your properties (concierges, cleaning, security) to record their pay."
+    },
+    "columns": {
+      "collaborator": "Staff member",
+      "baseSalary": "Base salary",
+      "month": "Month"
+    },
+    "actions": {
+      "add": "Add staff member",
+      "record": "Record payment",
+      "editRecord": "Edit payment",
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "deleteRecord": "Delete payment",
+      "receipt": "View payslip",
+      "receiptError": "Could not open the payslip."
+    },
+    "form": {
+      "createTitle": "New staff member",
+      "editTitle": "Edit staff member",
+      "recordTitle": "Pay for {name}",
+      "property": "Property",
+      "chooseProperty": "Choose a property",
+      "fullName": "Full name",
+      "position": "Position",
+      "documentNumber": "ID document (optional)",
+      "startDate": "Start date",
+      "baseSalary": "Monthly base salary",
+      "currency": "Currency",
+      "create": "Create",
+      "save": "Save",
+      "saving": "Saving…",
+      "record": "Record",
+      "period": "Month",
+      "grossAmount": "Gross amount",
+      "bonuses": "Bonuses",
+      "deductions": "Deductions",
+      "paidOn": "Payment date",
+      "receipt": "Payslip (PDF or image, optional)",
+      "postingHint": "Recorded as an expense for the month in the Remuneraciones category. If it already exists, it is updated."
     }
   }
 }

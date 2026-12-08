@@ -126,6 +126,7 @@
     "suppliers": "Proveedores",
     "profitability": "Rentabilidad",
     "chargeBreakdown": "Desglose de cargos",
+    "payroll": "Remuneraciones",
     "ownerSettlements": "Liquidaciones",
     "occupancyHistory": "Ocupación histórica",
     "adminNotifications": "Notificaciones",
@@ -1496,7 +1497,8 @@
       "noData": "No hay habitaciones registradas.",
       "pageInfo": "Página {page} de {total}"
     },
-    "fundsLink": "Fondos de reserva"
+    "fundsLink": "Fondos de reserva",
+    "payrollLink": "Remuneraciones"
   },
   "portal": {
     "gallery": {
@@ -3147,8 +3149,11 @@
       "noUnits": "La propiedad no tiene unidades.",
       "invalidTotal": "El total debe ser mayor a 0 y tener como máximo 2 decimales.",
       "duplicate": "Ya existe un cargo común con ese concepto para ese mes en esta propiedad.",
-      "nothingToBill": "Ninguna unidad tiene un contrato vigente ese mes; no hay a quién cobrar."
-    }
+      "nothingToBill": "Ninguna unidad tiene un contrato vigente ese mes; no hay a quién cobrar.",
+      "payrollCurrency": "Hay remuneraciones en moneda distinta a soles ese mes; no se pueden sumar al reparto."
+    },
+    "includePayroll": "Incluir remuneraciones del mes en el total",
+    "previewPayroll": "Incluye remuneraciones por {payroll}. Total a repartir: {total}."
   },
   "utilities": {
     "title": "Pagos de Servicios",
@@ -4712,6 +4717,66 @@
       "saved": "Cambios guardados",
       "deleted": "Fondo eliminado",
       "billed": "{created} cargos creados. Facturado: S/ {billed}. Sin facturar (unidades vacías): S/ {unbilled}."
+    }
+  },
+  "payroll": {
+    "title": "Remuneraciones",
+    "subtitle": "Colaboradores de cada propiedad y lo que se les paga cada mes. Cada pago se registra como gasto en la categoría Remuneraciones.",
+    "back": "Volver a Finanzas",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "totalsTitle": "Total de remuneraciones · {month}",
+    "totalsEmpty": "Aún no hay remuneraciones registradas este mes.",
+    "totalsNote": "Este total puede sumarse al reparto de cargos comunes del mes.",
+    "notRecorded": "Sin registrar",
+    "breakdown": "Bruto {gross} · Bonos {bonuses} · Descuentos {deductions}",
+    "paidOn": "Pagado el {date}",
+    "unpaid": "Pendiente de pago",
+    "since": "Desde {date}",
+    "inactive": "Inactivo",
+    "empty": {
+      "title": "Sin colaboradores",
+      "description": "Agrega a las personas que trabajan en tus propiedades (conserjes, limpieza, vigilancia) para registrar sus remuneraciones."
+    },
+    "columns": {
+      "collaborator": "Colaborador",
+      "baseSalary": "Sueldo base",
+      "month": "Mes"
+    },
+    "actions": {
+      "add": "Agregar colaborador",
+      "record": "Registrar pago",
+      "editRecord": "Editar pago",
+      "edit": "Editar",
+      "deactivate": "Desactivar",
+      "activate": "Activar",
+      "deleteRecord": "Eliminar pago",
+      "receipt": "Ver boleta",
+      "receiptError": "No se pudo abrir la boleta."
+    },
+    "form": {
+      "createTitle": "Nuevo colaborador",
+      "editTitle": "Editar colaborador",
+      "recordTitle": "Remuneración de {name}",
+      "property": "Propiedad",
+      "chooseProperty": "Elige una propiedad",
+      "fullName": "Nombre completo",
+      "position": "Cargo",
+      "documentNumber": "Documento de identidad (opcional)",
+      "startDate": "Fecha de ingreso",
+      "baseSalary": "Sueldo base mensual",
+      "currency": "Moneda",
+      "create": "Crear",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "record": "Registrar",
+      "period": "Mes",
+      "grossAmount": "Monto bruto",
+      "bonuses": "Bonos",
+      "deductions": "Descuentos",
+      "paidOn": "Fecha de pago",
+      "receipt": "Boleta (PDF o imagen, opcional)",
+      "postingHint": "Se registra como gasto del mes en la categoría Remuneraciones. Si ya existe, se actualiza."
     }
   }
 }

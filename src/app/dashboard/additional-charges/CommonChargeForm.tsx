@@ -23,6 +23,7 @@ const emptyInput = (propertyId: string, month: string): CommonChargeInput => ({
   method: 'equal',
   month,
   due_date: '',
+  include_payroll: false,
 });
 
 export function CommonChargeForm({ properties, defaultMonth }: { properties: PropertyOption[]; defaultMonth: string }) {
@@ -34,12 +35,13 @@ export function CommonChargeForm({ properties, defaultMonth }: { properties: Pro
   const [done, setDone] = useState<{ created: number; billedAmount: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const update = (field: keyof CommonChargeInput) => (event: { target: { value: string } }) => {
-    setInput((current) => ({ ...current, [field]: event.target.value }));
+  const change = (patch: Partial<CommonChargeInput>) => {
+    setInput((current) => ({ ...current, ...patch }));
     setPreview(null);
     setError(null);
     setDone(null);
   };
+  const update = (field: keyof CommonChargeInput) => (event: { target: { value: string } }) => change({ [field]: event.target.value });
 
   const errorText = (actionError: ActionError) => {
     if (actionError.code === 'MISSING_AREA') {
@@ -51,6 +53,7 @@ export function CommonChargeForm({ properties, defaultMonth }: { properties: Pro
       INVALID_TOTAL: t('errors.invalidTotal'),
       DUPLICATE: t('errors.duplicate'),
       NOTHING_TO_BILL: t('errors.nothingToBill'),
+      PAYROLL_CURRENCY: t('errors.payrollCurrency'),
     };
     return known[actionError.code] ?? actionErrorMessage(actionError);
   };
@@ -83,13 +86,22 @@ export function CommonChargeForm({ properties, defaultMonth }: { properties: Pro
           {properties.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
         </Select>
         <Input id={`${formId}-description`} label={t('description')} placeholder={t('descriptionPlaceholder')} value={input.description} onChange={update('description')} maxLength={120} required />
-        <Input id={`${formId}-total`} label={t('total')} type="number" inputMode="decimal" min="0.01" step="0.01" value={String(input.total_amount)} onChange={update('total_amount')} required />
+        <Input id={`${formId}-total`} label={t('total')} type="number" inputMode="decimal" min="0" step="0.01" value={String(input.total_amount)} onChange={update('total_amount')} required />
         <Select id={`${formId}-method`} label={t('method')} value={input.method} onChange={update('method')}>
           <option value="equal">{t('methodEqual')}</option>
           <option value="area">{t('methodArea')}</option>
         </Select>
         <Input id={`${formId}-month`} label={t('month')} type="month" value={input.month} onChange={update('month')} required />
         <Input id={`${formId}-due`} label={t('dueDate')} type="date" value={input.due_date} onChange={update('due_date')} required />
+        <label htmlFor={`${formId}-payroll`} className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 text-sm text-slate-700">
+          <input
+            id={`${formId}-payroll`}
+            type="checkbox"
+            checked={input.include_payroll ?? false}
+            onChange={(event) => change({ include_payroll: event.target.checked })}
+          />
+          {t('includePayroll')}
+        </label>
         <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-3">
           <Button type="submit" variant="secondary" size="sm" loading={pending && !preview}>{t('preview')}</Button>
           <p className="text-xs text-slate-500">{t('roundingHint')}</p>
