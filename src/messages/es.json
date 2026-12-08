@@ -138,12 +138,11 @@
     "taxReceipts": "Comprobantes",
     "einvoices": "Comprobantes electrónicos",
     "tenantFeedback": "Feedback de Inquilinos",
-    "sectionFinance": "Finanzas",
-    "sectionOps": "Operaciones",
-    "sectionIntelligence": "Inteligencia",
-    "sectionCommunity": "Comunidad",
-    "sectionPhase4": "Fase 4",
-    "sectionAdmin": "Admin",
+    "moduleIndicators": "Indicadores",
+    "moduleFinance": "Finanzas y cobranza",
+    "moduleMaintenance": "Mantenimiento",
+    "moduleOperations": "Operaciones",
+    "moduleAdministrative": "Administrativo",
     "closeNav": "Cerrar navegación",
     "mainNav": "Navegación principal",
     "utilities": "Servicios",
@@ -155,7 +154,9 @@
     "customFields": "Campos personalizados",
     "maintenance": "Mantenimiento",
     "concierge": "Conserjería",
-    "auditLog": "Auditoría"
+    "auditLog": "Auditoría",
+    "accounting": "Contabilidad",
+    "insurance": "Seguros"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1496,6 +1497,14 @@
       "next": "Siguiente",
       "noData": "No hay habitaciones registradas.",
       "pageInfo": "Página {page} de {total}"
+    },
+    "fundsLink": "Fondos de reserva",
+    "accountingBookLabel": "Libro",
+    "accountingOpenBooks": "Ver libros contables",
+    "accountingBooks": {
+      "journal": "Libro diario",
+      "ledger": "Libro mayor",
+      "trialBalance": "Balance de comprobación"
     }
   },
   "portal": {
@@ -1842,7 +1851,14 @@
       "delinquency": "Morosidad",
       "delinquencySub": "{count} inquilinos vencidos · {amount}",
       "pendingApproval": "Pagos por aprobar",
-      "pendingApprovalSub": "{amount} en revisión"
+      "pendingApprovalSub": "{amount} en revisión",
+      "overdueTenants": "Inquilinos Vencidos",
+      "overdueTenantsSubSingle": "Saldo negativo + vencido",
+      "financialTitle": "KPIs Financieros (MTD)",
+      "pastDueBalance": "Saldo Vencido",
+      "pastDueBalanceSub": "Total vencido de todos los inquilinos",
+      "occupancyFinancial": "Ocupación",
+      "occupancyFinancialSub": "{occupied} de {total} unidades"
     },
     "quickActions": {
       "title": "Acciones Rápidas",
@@ -3915,7 +3931,8 @@
     "kind": {
       "ordinary": "Ordinario",
       "extraordinary": "Extraordinario"
-    }
+    },
+    "fundLabel": "Fondo"
   },
   "visitorAccess": {
     "portalTitle": "Visitas",
@@ -3941,7 +3958,8 @@
     "addAuthorized": "Agregar autorizado",
     "saving": "Guardando…",
     "remove": "Quitar",
-    "emptyAuthorized": "No hay personas autorizadas."
+    "emptyAuthorized": "No hay personas autorizadas.",
+    "myAccessQr": "Mi QR de acceso"
   },
   "activity": {
     "title": "Actividad de la administración",
@@ -4676,7 +4694,8 @@
     "portalCollected": "Retiradas",
     "portalCollectedEmpty": "Aún no retiraste encomiendas.",
     "receivedOn": "Recibida el {date}",
-    "collectedOn": "Retirada el {date} por {name}"
+    "collectedOn": "Retirada el {date} por {name}",
+    "openAccess": "Control de acceso QR"
   },
   "teamInvite": {
     "title": "Te invitaron al equipo de {orgName}",
@@ -4697,5 +4716,249 @@
     "rateLimited": "Demasiados intentos. Esperá unos segundos.",
     "validation": "Revisá el nombre y la contraseña.",
     "error": "No pudimos crear tu cuenta. Intentá de nuevo."
+  },
+  "funds": {
+    "title": "Fondos de reserva y obras",
+    "subtitle": "Aportes, cuotas extraordinarias y saldo de cada fondo",
+    "back": "Volver a finanzas",
+    "balanceNote": "Saldo = aportes cobrados − gastos imputados. Los cobros se asignan a las deudas más antiguas de cada inquilino.",
+    "rulePercent": "{percent}% del gasto común",
+    "kind": {
+      "reserve": "Reserva",
+      "works": "Obras"
+    },
+    "rule": {
+      "percent": "% del gasto común",
+      "installments": "Cuota extraordinaria en cuotas"
+    },
+    "method": {
+      "equal": "Partes iguales",
+      "area": "Por m² (alícuota)"
+    },
+    "columns": {
+      "fund": "Fondo",
+      "rule": "Regla de aporte",
+      "billed": "Facturado",
+      "collected": "Cobrado",
+      "spent": "Gastado",
+      "balance": "Saldo"
+    },
+    "actions": {
+      "bill": "Facturar aporte",
+      "levy": "Emitir cuota",
+      "edit": "Editar",
+      "delete": "Eliminar"
+    },
+    "empty": {
+      "title": "Sin fondos",
+      "description": "Crea un fondo de reserva u obras para un edificio."
+    },
+    "form": {
+      "createTitle": "Nuevo fondo",
+      "editTitle": "Editar fondo",
+      "deleteTitle": "Eliminar fondo",
+      "billTitle": "Facturar aporte del mes",
+      "levyTitle": "Emitir cuota extraordinaria",
+      "property": "Edificio",
+      "chooseProperty": "Elige un edificio",
+      "name": "Nombre",
+      "kind": "Tipo",
+      "rule": "Regla de aporte",
+      "percent": "Porcentaje (%)",
+      "percentHint": "Porcentaje (%) — solo para % del gasto común",
+      "month": "Mes",
+      "dueDate": "Vencimiento",
+      "description": "Descripción",
+      "total": "Monto total (S/)",
+      "installments": "Número de cuotas",
+      "startMonth": "Primer mes",
+      "dueDay": "Día de vencimiento",
+      "method": "Reparto",
+      "contributionHint": "Se cobra el porcentaje sobre cada cargo de gasto común del edificio en ese mes.",
+      "deleteHint": "Solo se pueden eliminar fondos sin facturaciones ni gastos imputados.",
+      "create": "Crear fondo",
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "bill": "Facturar",
+      "levy": "Emitir cuotas",
+      "saving": "Guardando…",
+      "created": "Fondo creado",
+      "saved": "Cambios guardados",
+      "deleted": "Fondo eliminado",
+      "billed": "{created} cargos creados. Facturado: S/ {billed}. Sin facturar (unidades vacías): S/ {unbilled}."
+    }
+  },
+  "accounting": {
+    "title": "Contabilidad",
+    "subtitle": "Cada cobro aprobado y cada gasto genera un asiento balanceado. Un mes cerrado queda en solo lectura.",
+    "periodLabel": "Mes",
+    "show": "Ver",
+    "exportCsv": "Descargar CSV",
+    "periodClosed": "Mes cerrado: los asientos quedan bloqueados.",
+    "missingAccounts": "Asigná las cuentas de caja, banco, ingresos y gastos para generar los asientos automáticos.",
+    "tabs": {
+      "journal": "Libro diario",
+      "ledger": "Libro mayor",
+      "trialBalance": "Balance de comprobación",
+      "accounts": "Plan de cuentas"
+    },
+    "columns": {
+      "date": "Fecha",
+      "entryNo": "Asiento",
+      "account": "Cuenta",
+      "description": "Glosa",
+      "debit": "Debe",
+      "credit": "Haber",
+      "balance": "Saldo",
+      "currency": "Moneda",
+      "opening": "Saldo inicial",
+      "closingDebit": "Saldo deudor",
+      "closingCredit": "Saldo acreedor",
+      "source": "Origen"
+    },
+    "sources": {
+      "payment": "Cobro",
+      "expense": "Gasto",
+      "manual": "Manual"
+    },
+    "totals": "Totales",
+    "emptyTitle": "Sin asientos en este mes",
+    "emptyDesc": "Los cobros aprobados y gastos del mes aparecen acá automáticamente.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageLabel": "Página {page}",
+    "allAccounts": "Todas las cuentas",
+    "deleteEntry": "Eliminar asiento",
+    "errors": {
+      "generic": "No se pudo guardar. Intentá de nuevo.",
+      "ACCOUNT_IN_USE": "La cuenta tiene asientos: desactivala en vez de eliminarla.",
+      "CONFLICT": "Ya existe una cuenta con ese código o rol.",
+      "PERIOD_CLOSED": "El mes está cerrado.",
+      "INVALID_ACCOUNT": "Alguna cuenta no existe o está inactiva.",
+      "VALIDATION_ERROR": "Revisá los datos: el asiento debe cuadrar (debe = haber).",
+      "FORBIDDEN": "No tenés permiso para esta acción."
+    },
+    "accounts": {
+      "code": "Código",
+      "name": "Nombre",
+      "type": "Tipo",
+      "role": "Rol automático",
+      "status": "Estado",
+      "active": "Activa",
+      "inactive": "Inactiva",
+      "none": "Ninguno",
+      "add": "Agregar cuenta",
+      "delete": "Eliminar",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "seedTitle": "Cargar plantilla",
+      "seedButton": "Cargar",
+      "seedHint": "Agrega las cuentas de la plantilla que falten; no modifica las existentes.",
+      "emptyTitle": "Sin plan de cuentas",
+      "emptyDesc": "Cargá una plantilla o agregá cuentas a mano.",
+      "types": {
+        "asset": "Activo",
+        "liability": "Pasivo",
+        "equity": "Patrimonio",
+        "income": "Ingreso",
+        "expense": "Gasto"
+      },
+      "roles": {
+        "cash": "Caja",
+        "bank": "Banco",
+        "income": "Ingresos por alquiler",
+        "expense": "Gastos"
+      },
+      "templates": {
+        "pcge": "PCGE (Perú)",
+        "cl": "Plan de cuentas Chile"
+      }
+    },
+    "manual": {
+      "title": "Asiento manual",
+      "date": "Fecha",
+      "description": "Glosa",
+      "currency": "Moneda",
+      "account": "Cuenta",
+      "debit": "Debe",
+      "credit": "Haber",
+      "addLine": "Agregar línea",
+      "removeLine": "Quitar línea",
+      "submit": "Registrar asiento",
+      "difference": "Diferencia: {amount}"
+    }
+  },
+  "accessControl": {
+    "portalTitle": "Mi QR de acceso",
+    "noActiveContract": "Necesitás un contrato activo para tener un QR de acceso.",
+    "qrLabel": "Código QR de acceso",
+    "qrHint": "Mostrá este código en portería. Se renueva solo y cada código vence a los {minutes} minutos.",
+    "myEntriesTitle": "Mis ingresos",
+    "conciergeTitle": "Control de acceso",
+    "backToConcierge": "Volver a portería",
+    "verifyTitle": "Validar QR",
+    "verifyHint": "Escaneá el QR del residente con la cámara del teléfono o un lector, o pegá el código.",
+    "codeLabel": "Código o enlace del QR",
+    "verifySubmit": "Validar y registrar ingreso",
+    "logTitle": "Registro de ingresos",
+    "emptyLog": "Todavía no hay ingresos registrados.",
+    "unknownResident": "Código no reconocido",
+    "granted": "Acceso permitido",
+    "denied": "Acceso denegado",
+    "reason": {
+      "invalid_code": "Código inválido o de otra organización.",
+      "expired_code": "El código venció. Pedile al residente que actualice su QR.",
+      "contract_not_found": "No se encontró el contrato.",
+      "contract_inactive": "El contrato no está vigente."
+    }
+  },
+  "insurance": {
+    "title": "Seguros de edificio",
+    "subtitle": "Pólizas por propiedad. Te avisamos 30 días antes de que venzan.",
+    "newTitle": "Nueva póliza",
+    "emptyTitle": "Sin pólizas",
+    "emptyDesc": "Registra la póliza de seguro de cada edificio para no perder su vencimiento.",
+    "edit": "Editar",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "archived": "Archivada",
+    "openDocument": "Ver PDF",
+    "openError": "No se pudo abrir el documento.",
+    "policyNumber": "Póliza {number}",
+    "period": "Vigencia {start} – {end}",
+    "premium": "Prima {amount}",
+    "status": {
+      "expired": "Vencida",
+      "soon": "Vence pronto",
+      "ok": "Vigente"
+    },
+    "coverage": {
+      "fire": "Incendio",
+      "earthquake": "Terremoto",
+      "all_risk": "Todo riesgo",
+      "liability": "Responsabilidad civil",
+      "other": "Otra"
+    },
+    "form": {
+      "property": "Propiedad",
+      "chooseProperty": "Elige una propiedad",
+      "insurer": "Aseguradora",
+      "coverageType": "Tipo de cobertura",
+      "coverageDescription": "Descripción de la cobertura",
+      "policyNumber": "Número de póliza",
+      "startDate": "Inicio",
+      "endDate": "Vencimiento",
+      "premium": "Prima",
+      "currency": "Moneda",
+      "document": "PDF de la póliza (opcional)",
+      "replaceDocument": "Reemplazar PDF (opcional)",
+      "create": "Registrar póliza",
+      "save": "Guardar",
+      "saved": "Guardado"
+    },
+    "banner": {
+      "summary": "Seguros: {expired} vencidos y {soon} por vencer en 30 días.",
+      "review": "Revisar"
+    }
   }
 }

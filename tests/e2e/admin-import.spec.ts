@@ -66,6 +66,7 @@ test.describe('Admin Import — navigation', () => {
   test('admin sidebar contains Importacion link', async ({ page }) => {
     await page.goto('/dashboard');
     await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'Administrativo' }).first().click();
     await expect(page.getByRole('link', { name: 'Importación' })).toBeVisible();
   });
 });

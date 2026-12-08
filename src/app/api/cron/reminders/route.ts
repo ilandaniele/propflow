@@ -7,6 +7,8 @@ import { runReminderEngine, todayStr } from '@/lib/notifications/reminder-engine
 import { generateRentCharges } from '@/lib/finance/generate-rent-charges';
 import { assertServerEnv, env } from '@/lib/env';
 import { log } from '@/lib/log';
+import { notifyExpiringPolicies } from '@/lib/insurance/reminders';
+import { limaToday } from '@/lib/document-expirations/status';
 
 /**
  * POST /api/cron/reminders
@@ -31,6 +33,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const rentChargesCreated = await generateRentCharges(todayStr());
     const siteUrl = env.NEXT_PUBLIC_SITE_URL;
     const results = await runReminderEngine(siteUrl);
+    const insuranceNotices = await notifyExpiringPolicies(limaToday()).catch((e: Error) => {
+      log.warn('[cron/reminders] insurance notices failed', { error: e.message });
+      return 0;
+    });
 
     const totalSent = results.reduce((s, r) => s + r.remindersSent, 0);
     const totalFailed = results.reduce((s, r) => s + r.remindersFailed, 0);
@@ -40,9 +46,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       rentChargesCreated,
       totalSent,
       totalFailed,
+      insuranceNotices,
     });
 
-    return NextResponse.json({ status: 'ok', orgs: results.length, rentChargesCreated, totalSent, totalFailed });
+    return NextResponse.json({ status: 'ok', orgs: results.length, rentChargesCreated, totalSent, totalFailed, insuranceNotices });
 
   } catch (e) {
     // A10: fail-closed; no stack trace to response
