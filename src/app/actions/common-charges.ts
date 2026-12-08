@@ -71,7 +71,7 @@ export async function confirmCommonCharge(input: CommonChargeInput): Promise<Con
   if (outcome.status !== 'done') return splitError(outcome);
 
   log.adminAction(auth.userId, 'create_common_charge', 'common_charge');
-  await recordActivity({ orgId: auth.request.orgId, actorId: auth.userId, action: 'charge_created', resourceType: 'common_charge', summary: `${auth.request.description} · ${outcome.billedAmount}` });
+  await recordActivity({ orgId: auth.request.orgId, actorId: auth.userId, action: 'charge_created', resourceType: 'common_charge', summary: `${auth.request.description} Â· ${outcome.billedAmount}` });
   revalidatePath('/dashboard/additional-charges');
   revalidatePath('/dashboard/payments');
   return ok({ created: outcome.created, billedAmount: outcome.billedAmount });

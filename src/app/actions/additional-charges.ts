@@ -69,7 +69,7 @@ export async function createAdditionalCharge(_prev: ActionResult, formData: Form
   }
 
   log.adminAction(ctx.userId, 'create_additional_charge', 'additional_charge');
-  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'charge_created', resourceType: 'additional_charge', summary: `${rows.charge.description} · ${data.amount}` });
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'charge_created', resourceType: 'additional_charge', summary: `${rows.charge.description} Â· ${data.amount}` });
   revalidatePath('/dashboard/additional-charges');
   revalidatePath('/dashboard/account-statements');
   revalidatePath('/dashboard/payments');

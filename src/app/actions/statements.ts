@@ -42,7 +42,7 @@ export async function generateMonthlyStatements(
       dueDate: parsed.data.due_date,
     });
     log.adminAction(ctx.userId, 'generate_account_statements', 'account_statement');
-    await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'statements_generated', resourceType: 'account_statement', summary: `${parsed.data.month} · ${result.created}` });
+    await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'statements_generated', resourceType: 'account_statement', summary: `${parsed.data.month} Â· ${result.created}` });
     revalidatePath('/dashboard/account-statements');
     return ok(result);
   } catch (e) {

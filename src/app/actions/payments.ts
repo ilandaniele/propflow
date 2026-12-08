@@ -301,7 +301,7 @@ export async function createCharge(
   }
 
   log.adminAction(ctx.userId, 'create_charge', 'charge', chargeId);
-  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'charge_created', resourceType: 'charge', resourceId: chargeId, summary: `${parsed.data.description} · ${parsed.data.amount}` });
+  await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'charge_created', resourceType: 'charge', resourceId: chargeId, summary: `${parsed.data.description} Â· ${parsed.data.amount}` });
   revalidatePath('/dashboard/payments');
   return ok(undefined);
 }
