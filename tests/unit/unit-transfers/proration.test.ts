@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { deliverySplit, planChargeTransfer, previousDay, splitCents } from '@/lib/unit-transfers/proration';
+import { bumpDueDate, chargeMonth, deliverySplit, planChargeTransfer, previousDay, splitCents } from '@/lib/unit-transfers/proration';
 import { groupByDeveloper } from '@/lib/unit-transfers/report';
 import { TransferUnitSchema } from '@/lib/unit-transfers/schemas';
+import { chargesCoveredByPayments, limaToday } from '@/lib/unit-transfers/settlement';
 
 const UNIT = '11111111-1111-4111-8111-111111111111';
 const TENANT = '22222222-2222-4222-8222-222222222222';
@@ -18,6 +19,16 @@ describe('deliverySplit', () => {
   it('uses 28 days in February and 29 in leap years', () => {
     expect(deliverySplit('2026-02-15')).toEqual({ fromDays: 14, toDays: 14 });
     expect(deliverySplit('2028-02-15')).toEqual({ fromDays: 14, toDays: 15 });
+  });
+
+  it('counts the developer days from the contract start when it began in the delivery month', () => {
+    expect(deliverySplit('2026-03-11', '2026-03-05')).toEqual({ fromDays: 6, toDays: 21 });
+    expect(deliverySplit('2026-03-11', '2026-03-10')).toEqual({ fromDays: 1, toDays: 21 });
+  });
+
+  it('ignores a contract start from an earlier month', () => {
+    expect(deliverySplit('2026-03-11', '2026-02-20')).toEqual({ fromDays: 10, toDays: 21 });
+    expect(deliverySplit('2026-03-11', '2025-03-05')).toEqual({ fromDays: 10, toDays: 21 });
   });
 });
 
@@ -72,6 +83,66 @@ describe('planChargeTransfer', () => {
   });
 });
 
+describe('planChargeTransfer with a mid-month start and charges without period', () => {
+  it('splits the delivery month by the days the developer held the unit', () => {
+    const plan = planChargeTransfer([{ id: 'mar', period: '2026-03-01', amount: '850.00' }], '2026-03-11', '2026-03-05');
+    expect(plan.split).toEqual([{ id: 'mar', fromAmount: '188.89', toAmount: '661.11' }]);
+  });
+
+  it('places a charge without period by its due date', () => {
+    const plan = planChargeTransfer([
+      { id: 'later', period: null, dueDate: '2026-04-20', amount: '10.00' },
+      { id: 'earlier', period: null, dueDate: '2026-02-20', amount: '10.00' },
+      { id: 'nothing', period: null, dueDate: null, amount: '10.00' },
+    ], '2026-03-11');
+    expect(plan).toEqual({ split: [], move: ['later'] });
+    expect(chargeMonth({ period: null, dueDate: '2026-04-20' })).toBe('2026-04');
+    expect(chargeMonth({ period: '2026-03-01', dueDate: '2026-04-20' })).toBe('2026-03');
+  });
+});
+
+describe('bumpDueDate', () => {
+  it('never leaves a transferred charge due before the delivery', () => {
+    expect(bumpDueDate('2026-03-05', '2026-03-11')).toBe('2026-03-11');
+    expect(bumpDueDate('2026-03-11', '2026-03-11')).toBe('2026-03-11');
+    expect(bumpDueDate('2026-04-05', '2026-03-11')).toBe('2026-04-05');
+    expect(bumpDueDate(null, '2026-03-11')).toBeNull();
+  });
+});
+
+describe('limaToday', () => {
+  it('reads the calendar day in Lima, five hours behind UTC', () => {
+    expect(limaToday(new Date('2026-03-11T03:00:00Z'))).toBe('2026-03-10');
+    expect(limaToday(new Date('2026-03-11T05:00:00Z'))).toBe('2026-03-11');
+  });
+});
+
+describe('chargesCoveredByPayments', () => {
+  const contractCharges = [
+    { id: 'feb', amount: '850.00', dueDate: '2026-02-05' },
+    { id: 'mar', amount: '850.00', dueDate: '2026-03-05' },
+    { id: 'apr', amount: '850.00', dueDate: '2026-04-05' },
+    { id: 'open', amount: '50.00', dueDate: null },
+  ];
+  const affected = new Set(['mar', 'apr', 'open']);
+
+  it('is empty while the payments only reach older charges', () => {
+    expect(chargesCoveredByPayments(contractCharges, affected, 850)).toEqual([]);
+    expect(chargesCoveredByPayments(contractCharges, affected, 0)).toEqual([]);
+  });
+
+  it('reports a charge covered in part or in full, oldest first', () => {
+    expect(chargesCoveredByPayments(contractCharges, affected, 851)).toEqual(['mar']);
+    expect(chargesCoveredByPayments(contractCharges, affected, 1700)).toEqual(['mar']);
+    expect(chargesCoveredByPayments(contractCharges, affected, 2000)).toEqual(['mar', 'apr']);
+  });
+
+  it('settles a charge without due date last', () => {
+    expect(chargesCoveredByPayments(contractCharges, affected, 2550)).toEqual(['mar', 'apr']);
+    expect(chargesCoveredByPayments(contractCharges, affected, 2560)).toEqual(['mar', 'apr', 'open']);
+  });
+});
+
 describe('TransferUnitSchema', () => {
   it('requires exactly one of an existing party or a new name', () => {
     const base = { unit_id: UNIT, delivery_date: '2026-03-11' };
@@ -79,6 +150,19 @@ describe('TransferUnitSchema', () => {
     expect(TransferUnitSchema.safeParse({ ...base, tenant_id: '', full_name: 'Ana' }).success).toBe(true);
     expect(TransferUnitSchema.safeParse({ ...base, tenant_id: '', full_name: '' }).success).toBe(false);
     expect(TransferUnitSchema.safeParse({ ...base, tenant_id: TENANT, full_name: 'Ana' }).success).toBe(false);
+  });
+
+  it('accepts an optional contract and rejects one that is not a uuid', () => {
+    const base = { unit_id: UNIT, delivery_date: '2026-03-11', tenant_id: TENANT };
+    expect(TransferUnitSchema.safeParse({ ...base, contract_id: UNIT }).success).toBe(true);
+    expect(TransferUnitSchema.safeParse({ ...base, contract_id: '' }).success).toBe(true);
+    expect(TransferUnitSchema.safeParse({ ...base, contract_id: 'abc' }).success).toBe(false);
+  });
+
+  it('allows a new party name as long as a tenant name', () => {
+    const base = { unit_id: UNIT, delivery_date: '2026-03-11', tenant_id: '' };
+    expect(TransferUnitSchema.safeParse({ ...base, full_name: 'x'.repeat(200) }).success).toBe(true);
+    expect(TransferUnitSchema.safeParse({ ...base, full_name: 'x'.repeat(201) }).success).toBe(false);
   });
 
   it('rejects impossible dates', () => {

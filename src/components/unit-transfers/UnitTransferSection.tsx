@@ -7,10 +7,11 @@ import { TransferUnitForm } from './TransferUnitForm';
 type Props = {
   unitId: string;
   tenants: { id: string; name: string }[];
+  holders: { id: string; tenantName: string; isDeveloper: boolean }[];
   transfers: Awaited<ReturnType<typeof listUnitTransfers>>;
 };
 
-export async function UnitTransferSection({ unitId, tenants, transfers }: Props) {
+export async function UnitTransferSection({ unitId, tenants, holders, transfers }: Props) {
   const t = await getTranslations('unitTransfers');
 
   return (
@@ -20,7 +21,7 @@ export async function UnitTransferSection({ unitId, tenants, transfers }: Props)
           <CardTitle>{t('title')}</CardTitle>
         </CardHeader>
         <p className="mb-4 text-sm text-slate-500">{t('subtitle')}</p>
-        <TransferUnitForm unitId={unitId} tenants={tenants} />
+        <TransferUnitForm unitId={unitId} tenants={tenants} holders={holders} />
       </Card>
       <Card>
         <CardHeader>

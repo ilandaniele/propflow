@@ -5,9 +5,10 @@ const blankToUndefined = (value: unknown) => (typeof value === 'string' && value
 
 export const TransferUnitSchema = z.object({
   unit_id: z.string().guid(),
+  contract_id: z.preprocess(blankToUndefined, z.string().guid().optional()),
   delivery_date: z.string().refine(isCalendarDate),
   tenant_id: z.preprocess(blankToUndefined, z.string().guid().optional()),
-  full_name: z.preprocess(blankToUndefined, z.string().trim().max(120).optional()),
+  full_name: z.preprocess(blankToUndefined, z.string().trim().max(200).optional()),
   email: z.preprocess(blankToUndefined, z.string().trim().email().max(200).optional()),
   phone: z.preprocess(blankToUndefined, z.string().trim().max(40).optional()),
 }).refine((data) => Boolean(data.tenant_id) !== Boolean(data.full_name), { path: ['tenant_id'] });

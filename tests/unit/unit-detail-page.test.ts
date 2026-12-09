@@ -107,6 +107,7 @@ vi.mock('@/components/maintenance/MaintenanceUnitHistory', () => ({
 
 vi.mock('@/lib/unit-transfers/queries', () => ({
   listUnitTransfers: vi.fn(async () => []),
+  listActiveContractHolders: vi.fn(async () => []),
 }));
 
 vi.mock('@/components/unit-transfers/UnitTransferSection', () => ({

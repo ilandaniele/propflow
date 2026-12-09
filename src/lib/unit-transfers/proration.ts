@@ -9,6 +9,7 @@ export interface DaySplit {
 export interface TransferableCharge {
   id: string;
   period: string | null;
+  dueDate?: string | null;
   amount: string;
 }
 
@@ -23,11 +24,16 @@ export interface ChargeTransferPlan {
   move: string[];
 }
 
-/** Days before the delivery date stay with the previous holder; the delivery day onward goes to the new one. */
-export function deliverySplit(deliveryDate: string): DaySplit {
-  const { days } = monthBounds(deliveryDate.slice(0, 7));
-  const fromDays = Number(deliveryDate.slice(8, 10)) - 1;
-  return { fromDays, toDays: days - fromDays };
+/**
+ * Days before the delivery date stay with the previous holder; the delivery day onward goes to the new one.
+ * When the holder's contract began inside the delivery month, its days count from the start date, not the 1st.
+ */
+export function deliverySplit(deliveryDate: string, contractStartDate?: string): DaySplit {
+  const month = deliveryDate.slice(0, 7);
+  const { days } = monthBounds(month);
+  const deliveryDay = Number(deliveryDate.slice(8, 10));
+  const startDay = contractStartDate?.startsWith(month) ? Number(contractStartDate.slice(8, 10)) : 1;
+  return { fromDays: deliveryDay - startDay, toDays: days - deliveryDay + 1 };
 }
 
 export function splitCents(totalCents: number, { fromDays, toDays }: DaySplit): [number, number] {
@@ -41,12 +47,24 @@ export function previousDay(date: string): string {
   return day.toISOString().slice(0, 10);
 }
 
-export function planChargeTransfer(charges: readonly TransferableCharge[], deliveryDate: string): ChargeTransferPlan {
+/** The month a charge belongs to: its period, or its due date when it has no period. */
+export const chargeMonth = (charge: Pick<TransferableCharge, 'period' | 'dueDate'>): string | undefined =>
+  (charge.period ?? charge.dueDate)?.slice(0, 7);
+
+/** A transferred charge falls due no earlier than the delivery: the new party never owes something already overdue. */
+export const bumpDueDate = (dueDate: string | null, deliveryDate: string): string | null =>
+  dueDate && dueDate < deliveryDate ? deliveryDate : dueDate;
+
+export function planChargeTransfer(
+  charges: readonly TransferableCharge[],
+  deliveryDate: string,
+  contractStartDate?: string,
+): ChargeTransferPlan {
   const deliveryMonth = deliveryDate.slice(0, 7);
-  const days = deliverySplit(deliveryDate);
+  const days = deliverySplit(deliveryDate, contractStartDate);
   const plan: ChargeTransferPlan = { split: [], move: [] };
   for (const charge of charges) {
-    const month = charge.period?.slice(0, 7);
+    const month = chargeMonth(charge);
     if (!month || month < deliveryMonth) continue;
     if (month > deliveryMonth) {
       plan.move.push(charge.id);

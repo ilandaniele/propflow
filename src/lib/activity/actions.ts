@@ -17,6 +17,7 @@ const ACTION_MODULE = {
   incident_resolved: 'incidents',
   cleaning_scheduled: 'operations',
   unit_transferred: 'operations',
+  tenant_developer_updated: 'operations',
   payment_created: 'payments',
   payment_approved: 'payments',
   payment_rejected: 'payments',
