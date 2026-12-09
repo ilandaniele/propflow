@@ -4027,6 +4027,8 @@
       "staff_role_changed": "Changed a member role",
       "api_key_created": "Created an API key",
       "api_key_revoked": "Revoked an API key",
+      "committee_role_granted": "Granted a committee role",
+      "committee_role_revoked": "Revoked a committee role",
       "branding_updated": "Updated branding"
     },
     "module": {
@@ -5139,6 +5141,55 @@
       "delivered": "Delivered ({count})",
       "none": "None.",
       "since": "Since {date}"
+    }
+  },
+  "communityRoles": {
+    "nav": {
+      "committee": "Committee",
+      "developerUnits": "My units"
+    },
+    "admin": {
+      "title": "Owners committee",
+      "description": "Committee members see their building reports in the portal, read-only and without personal data.",
+      "empty": "Not on any committee.",
+      "propertyLabel": "Building",
+      "propertyPlaceholder": "Choose a building",
+      "grant": "Add to committee",
+      "revoke": "Remove",
+      "error": "The change could not be saved."
+    },
+    "committee": {
+      "title": "Committee",
+      "readOnly": "Community reports, read-only.",
+      "property": "Building",
+      "month": "Month",
+      "apply": "Show",
+      "collections": "Collections and arrears",
+      "totalBalance": "Total balance",
+      "totalOverdue": "Overdue",
+      "unitsInArrears": "Units in arrears",
+      "unit": "Unit",
+      "balance": "Balance",
+      "overdue": "Overdue",
+      "noUnits": "No units with contracts.",
+      "commonExpenses": "Common expenses for {month}",
+      "noExpenses": "No common expenses this month.",
+      "uncategorized": "Uncategorized",
+      "funds": "Funds",
+      "noFunds": "No funds yet.",
+      "assemblies": "Assemblies",
+      "noAssemblies": "No assemblies."
+    },
+    "developer": {
+      "title": "My units",
+      "description": "Units your developer holds or held, with their charges and balance.",
+      "empty": "No units in your name.",
+      "held": "In your name",
+      "released": "Delivered",
+      "charged": "Charges",
+      "paid": "Paid",
+      "balance": "Balance",
+      "overdue": "Overdue"
     }
   }
 }

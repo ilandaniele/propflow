@@ -180,9 +180,10 @@ interface TenantNavProps {
   communitySwitcher?: ReactNode;
   logoUrl?: string | null;
   orgName?: string | null;
+  extraItems?: { label: string; href: string }[];
 }
 
-export function TenantNav({ userName, currentLocale = 'es', communitySwitcher, logoUrl, orgName }: TenantNavProps) {
+export function TenantNav({ userName, currentLocale = 'es', communitySwitcher, logoUrl, orgName, extraItems = [] }: TenantNavProps) {
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
 
@@ -203,7 +204,7 @@ export function TenantNav({ userName, currentLocale = 'es', communitySwitcher, l
           )}
         </Link>
         <nav className="flex items-center gap-1" aria-label="Tenant navigation">
-          {navItems.map((item) => {
+          {[...navItems, ...extraItems].map((item) => {
             const isActive = item.href === '/portal' ? pathname === '/portal' : pathname.startsWith(item.href);
             return (
               <Link
@@ -242,6 +243,27 @@ export function TenantNav({ userName, currentLocale = 'es', communitySwitcher, l
           </button>
         </div>
       </header>
+
+      {extraItems.length > 0 && (
+        <nav className="sm:hidden flex gap-2 overflow-x-auto bg-white border-b border-slate-200 px-4 py-2" aria-label="Profile navigation">
+          {extraItems.map((item) => {
+            const isActive = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={[
+                  'shrink-0 px-3 py-1.5 text-sm font-medium rounded-md',
+                  isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600',
+                ].join(' ')}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
 
       {/* Mobile bottom nav (first 4 items) */}
       <nav

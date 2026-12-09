@@ -4027,6 +4027,8 @@
       "staff_role_changed": "Alterou a função de um membro",
       "api_key_created": "Criou uma chave de API",
       "api_key_revoked": "Revogou uma chave de API",
+      "committee_role_granted": "Atribuiu um membro do comitê",
+      "committee_role_revoked": "Removeu um membro do comitê",
       "branding_updated": "Atualizou a marca"
     },
     "module": {
@@ -5139,6 +5141,55 @@
       "delivered": "Entregues ({count})",
       "none": "Nenhuma.",
       "since": "Desde {date}"
+    }
+  },
+  "communityRoles": {
+    "nav": {
+      "committee": "Comitê",
+      "developerUnits": "Minhas unidades"
+    },
+    "admin": {
+      "title": "Comitê de proprietários",
+      "description": "Os membros do comitê veem no portal os relatórios do seu prédio, somente leitura e sem dados pessoais.",
+      "empty": "Não integra nenhum comitê.",
+      "propertyLabel": "Prédio",
+      "propertyPlaceholder": "Escolher prédio",
+      "grant": "Adicionar ao comitê",
+      "revoke": "Remover",
+      "error": "Não foi possível salvar a alteração."
+    },
+    "committee": {
+      "title": "Comitê",
+      "readOnly": "Relatórios da comunidade, somente leitura.",
+      "property": "Prédio",
+      "month": "Mês",
+      "apply": "Ver",
+      "collections": "Cobrança e inadimplência",
+      "totalBalance": "Saldo total",
+      "totalOverdue": "Vencido",
+      "unitsInArrears": "Unidades inadimplentes",
+      "unit": "Unidade",
+      "balance": "Saldo",
+      "overdue": "Vencido",
+      "noUnits": "Sem unidades com contratos.",
+      "commonExpenses": "Despesas comuns de {month}",
+      "noExpenses": "Sem despesas comuns no mês.",
+      "uncategorized": "Sem categoria",
+      "funds": "Fundos",
+      "noFunds": "Sem fundos cadastrados.",
+      "assemblies": "Assembleias",
+      "noAssemblies": "Sem assembleias."
+    },
+    "developer": {
+      "title": "Minhas unidades",
+      "description": "Unidades que sua incorporadora tem ou teve em seu nome, com cobranças e saldo.",
+      "empty": "Não há unidades em seu nome.",
+      "held": "Em seu nome",
+      "released": "Entregue",
+      "charged": "Cobranças",
+      "paid": "Pago",
+      "balance": "Saldo",
+      "overdue": "Vencido"
     }
   }
 }

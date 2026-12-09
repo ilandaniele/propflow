@@ -38,4 +38,5 @@ export * from './access-control';
 export * from './payroll';
 export * from './billing-notices';
 export * from './unit-transfers';
+export * from './community-roles';
 export * from './relations';

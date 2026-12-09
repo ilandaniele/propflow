@@ -4027,6 +4027,8 @@
       "staff_role_changed": "Cambió el rol de un miembro",
       "api_key_created": "Creó una clave API",
       "api_key_revoked": "Revocó una clave API",
+      "committee_role_granted": "Asignó un miembro del comité",
+      "committee_role_revoked": "Quitó un miembro del comité",
       "branding_updated": "Actualizó la marca"
     },
     "module": {
@@ -5139,6 +5141,55 @@
       "delivered": "Entregadas ({count})",
       "none": "Ninguna.",
       "since": "Desde {date}"
+    }
+  },
+  "communityRoles": {
+    "nav": {
+      "committee": "Comité",
+      "developerUnits": "Mis unidades"
+    },
+    "admin": {
+      "title": "Comité de propietarios",
+      "description": "Los miembros del comité ven en el portal los reportes de su edificio, solo lectura y sin datos personales.",
+      "empty": "No integra ningún comité.",
+      "propertyLabel": "Edificio",
+      "propertyPlaceholder": "Elegir edificio",
+      "grant": "Agregar al comité",
+      "revoke": "Quitar",
+      "error": "No se pudo guardar el cambio."
+    },
+    "committee": {
+      "title": "Comité",
+      "readOnly": "Reportes de la comunidad, solo lectura.",
+      "property": "Edificio",
+      "month": "Mes",
+      "apply": "Ver",
+      "collections": "Cobranza y morosidad",
+      "totalBalance": "Saldo total",
+      "totalOverdue": "Vencido",
+      "unitsInArrears": "Unidades morosas",
+      "unit": "Unidad",
+      "balance": "Saldo",
+      "overdue": "Vencido",
+      "noUnits": "Sin unidades con contratos.",
+      "commonExpenses": "Gastos comunes de {month}",
+      "noExpenses": "Sin gastos comunes en el mes.",
+      "uncategorized": "Sin categoría",
+      "funds": "Fondos",
+      "noFunds": "Sin fondos registrados.",
+      "assemblies": "Asambleas",
+      "noAssemblies": "Sin asambleas."
+    },
+    "developer": {
+      "title": "Mis unidades",
+      "description": "Unidades que tu inmobiliaria tiene o tuvo a su nombre, con sus cargos y saldo.",
+      "empty": "No hay unidades a tu nombre.",
+      "held": "A tu nombre",
+      "released": "Entregada",
+      "charged": "Cargos",
+      "paid": "Pagado",
+      "balance": "Saldo",
+      "overdue": "Vencido"
     }
   }
 }

@@ -34,6 +34,8 @@ const ACTION_MODULE = {
   staff_role_changed: 'settings',
   api_key_created: 'settings',
   api_key_revoked: 'settings',
+  committee_role_granted: 'settings',
+  committee_role_revoked: 'settings',
   branding_updated: 'settings',
 } as const satisfies Record<string, ActivityModule>;
 
