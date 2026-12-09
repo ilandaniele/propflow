@@ -35,4 +35,5 @@ export * from './team';
 export * from './insurance';
 export * from './accounting';
 export * from './access-control';
+export * from './payroll';
 export * from './relations';

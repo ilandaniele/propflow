@@ -40,10 +40,12 @@ export const commonCharges = sqliteTable('common_charges', {
   method:      text('method').notNull(),
   period:      dateStr('period').notNull(),
   dueDate:     dateStr('due_date').notNull(),
+  payrollCents: integer('payroll_cents').notNull().default(0),
   createdBy:   text('created_by').references(() => profiles.id, { onDelete: 'set null' }),
   createdAt:   ts('created_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [
   uniqueIndex('uq_common_charges_property_period_description').on(t.orgId, t.propertyId, t.period, t.description),
+  uniqueIndex('uq_common_charges_payroll_property_period').on(t.orgId, t.propertyId, t.period).where(sql`payroll_cents > 0`),
   check('common_charges_method_check', sql`method IN ('equal', 'area')`),
   check('common_charges_total_check', sql`CAST(total_amount AS REAL) > 0`),
 ]);
