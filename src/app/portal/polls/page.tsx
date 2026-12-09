@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/auth/guards';
 import { listPollResults } from '@/lib/polls/queries';
+import { findTenantActiveUnit } from '@/lib/visitors/queries';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PollResults } from '@/components/polls/PollResults';
@@ -12,7 +13,8 @@ export default async function PortalPollsPage() {
   let ctx;
   try { ctx = await requireTenant(); } catch { redirect('/login'); }
   const t = await getTranslations('polls');
-  const polls = await listPollResults(ctx.orgId, ctx.userId);
+  const tenantUnit = await findTenantActiveUnit(ctx.orgId, ctx.userId);
+  const polls = tenantUnit ? await listPollResults(ctx.orgId, ctx.userId) : [];
 
   return (
     <div className="p-4 pb-20 sm:pb-4 space-y-4">

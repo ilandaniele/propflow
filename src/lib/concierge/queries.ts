@@ -109,7 +109,7 @@ export function listRecentPickups(orgId: string) {
     .limit(RECENT_PICKUPS_LIMIT);
 }
 
-/** A resident sees only their unit's packages received since their contract started. */
+/** A resident sees only their unit's packages received since their first contract on it started. */
 type ResidentPackageScope = { unitId: string; since: string };
 
 const residentPackages = (resident: ResidentPackageScope) =>

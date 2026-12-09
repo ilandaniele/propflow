@@ -96,6 +96,7 @@ export async function matchBankLine(_prev: ActionResult | null, formData: FormDa
   const result = await saveMatch(ctx.orgId, ctx.userId, parsed.data.line_id, parsed.data.payment_id);
   if (result.status === 'not_found') return Errors.NOT_FOUND();
   if (result.status === 'conflict') return Errors.CONFLICT('Line or payment is already reconciled');
+  if (result.status === 'rejected') return err('PAYMENT_REJECTED', 'A rejected payment cannot be reconciled with a bank line');
   if (result.status === 'period_closed') return periodClosedError(result.period);
 
   log.adminAction(ctx.userId, 'match_bank_line', 'bank_line', parsed.data.line_id);
@@ -121,6 +122,7 @@ export async function createPaymentFromBankLine(
   if (result.status === 'period_closed') return periodClosedError(result.period);
 
   log.adminAction(ctx.userId, 'create_payment_from_bank_line', 'payment', result.paymentId);
+  log.paymentApproved(ctx.userId, result.paymentId, ctx.orgId);
   await recordActivity({ orgId: ctx.orgId, actorId: ctx.userId, action: 'payment_created', resourceType: 'payment', resourceId: result.paymentId });
   revalidateReconciliation();
   return ok({ paymentId: result.paymentId });

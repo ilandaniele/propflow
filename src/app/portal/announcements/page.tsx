@@ -1,9 +1,7 @@
 import { redirect } from 'next/navigation';
 import { requireTenant } from '@/lib/auth/guards';
-import { db } from '@/lib/db';
-import { tenants, units } from '@/lib/db/schema';
-import { eq, and } from 'drizzle-orm';
 import { listTenantAnnouncements } from '@/lib/announcements/queries';
+import { findTenantActiveUnit } from '@/lib/visitors/queries';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Card } from '@/components/ui/Card';
@@ -13,18 +11,10 @@ export default async function PortalAnnouncementsPage() {
   let ctx;
   try { ctx = await requireTenant(); } catch { redirect('/login'); }
 
-  // Look up tenant's unit/property to apply audience filter
-  const tenantRows = await db
-    .select({ unitId: tenants.unitId, propertyId: units.propertyId })
-    .from(tenants)
-    .leftJoin(units, and(eq(units.id, tenants.unitId), eq(units.orgId, ctx.orgId)))
-    .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
-    .limit(1);
-
-  const tenantRecord = tenantRows[0] ?? null;
+  const tenantUnit = await findTenantActiveUnit(ctx.orgId, ctx.userId);
   const list = await listTenantAnnouncements(ctx.orgId, {
-    propertyId: tenantRecord?.propertyId ?? null,
-    unitId: tenantRecord?.unitId ?? null,
+    propertyId: tenantUnit?.propertyId ?? null,
+    unitId: tenantUnit?.unitId ?? null,
   });
 
   return (

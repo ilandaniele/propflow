@@ -2314,6 +2314,9 @@
       "ignore": "Ignorar",
       "restore": "Restaurar"
     },
+    "errors": {
+      "PAYMENT_REJECTED": "Este pagamento foi rejeitado e não pode ser conciliado com um movimento bancário. Escolha outro pagamento ou crie um novo."
+    },
     "autoMatch": {
       "submit": "Conciliar automaticamente",
       "result": "{matched, plural, =0 {Nenhum movimento com correspondência segura} one {# movimento conciliado} other {# movimentos conciliados}}"

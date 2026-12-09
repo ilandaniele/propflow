@@ -24,7 +24,10 @@ export type ReconciliationRow = {
 const selectClass = 'rounded-md border border-slate-300 px-2 py-1 text-xs max-w-56';
 
 function ErrorText({ state }: { state: ActionResult<unknown> | null }) {
-  return state?.error ? <p role="alert" className="w-full text-right text-xs text-red-600">{actionErrorMessage(state.error)}</p> : null;
+  const t = useTranslations('bankReconciliation');
+  if (!state?.error) return null;
+  const message = state.error.code === 'PAYMENT_REJECTED' ? t('errors.PAYMENT_REJECTED') : actionErrorMessage(state.error);
+  return <p role="alert" className="w-full text-right text-xs text-red-600">{message}</p>;
 }
 
 function MatchForm({ row }: { row: ReconciliationRow }) {
