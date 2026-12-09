@@ -1,4 +1,5 @@
-import { sqliteTable, text, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { sql } from 'drizzle-orm';
+import { sqliteTable, text, index, uniqueIndex, check } from 'drizzle-orm/sqlite-core';
 import { createdAt, id } from './columns';
 import { organizations, profiles, properties, tenants } from './core';
 
@@ -16,4 +17,5 @@ export const communityRoles = sqliteTable('community_roles', {
 }, (t) => [
   uniqueIndex('community_roles_tenant_property_role_uniq').on(t.tenantId, t.propertyId, t.role),
   index('idx_community_roles_org_property').on(t.orgId, t.propertyId),
+  check('community_roles_role_check', sql`role IN ('committee')`),
 ]);

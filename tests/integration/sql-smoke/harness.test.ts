@@ -95,7 +95,8 @@ describe('sql-smoke harness (local D1)', () => {
       '0064_payroll',
       '0065_billing_notifications',
       '0066_unit_transfer',
-      '0067_community_profiles',
+      '0067_sii_invoicing',
+      '0068_community_profiles',
     ]);
   });
 

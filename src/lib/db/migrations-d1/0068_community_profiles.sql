@@ -9,7 +9,8 @@ CREATE TABLE `community_roles` (
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`property_id`) REFERENCES `properties`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`created_by`) REFERENCES `profiles`(`id`) ON UPDATE no action ON DELETE set null
+	FOREIGN KEY (`created_by`) REFERENCES `profiles`(`id`) ON UPDATE no action ON DELETE set null,
+	CONSTRAINT "community_roles_role_check" CHECK(role IN ('committee'))
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `community_roles_tenant_property_role_uniq` ON `community_roles` (`tenant_id`,`property_id`,`role`);--> statement-breakpoint

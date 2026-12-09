@@ -31,6 +31,7 @@ on:
     - cron: '*/10 * * * *' # agent-sweep      — every 10 min (stale inbound, calendar, voice scanners)
     - cron: '0 15 * * 1-6' # voice-reactivation — 10:00 Lima, Mon-Sat
     - cron: '0 10 * * *'   # late-fees        — 05:00 Lima daily
+    - cron: '15 * * * *'   # einvoice-status  — hourly (SII acceptance sync, Chile)
   workflow_dispatch:
     inputs:
       job:
@@ -48,6 +49,7 @@ on:
           - agent-sweep
           - voice-reactivation
           - late-fees
+          - einvoice-status
 
 permissions:
   contents: read
@@ -77,7 +79,8 @@ jobs:
           agent-dispatch|*/5 * * * *|2|60|agent-dispatch
           agent-sweep|*/10 * * * *|2|60|agent-dispatch?sweep=1
           voice-reactivation|0 15 * * 1-6|4|240|voice-reactivation
-          late-fees|0 10 * * *|2|90|late-fees'
+          late-fees|0 10 * * *|2|90|late-fees
+          einvoice-status|15 * * * *|5|240|einvoice-status'
           if [ "$EVENT_NAME" = "schedule" ]; then
             FIELD=schedule; SELECTOR="$EVENT_SCHEDULE"
           else

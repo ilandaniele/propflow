@@ -54,9 +54,12 @@ export const organizations = sqliteTable('organizations', {
   id:        id(),
   name:      text('name').notNull(),
   slug:      text('slug').unique(),
+  country:   text('country').notNull().default('PE'),
   createdAt: ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt: ts('updated_at').notNull().$defaultFn(() => new Date()),
-});
+}, () => [
+  check('organizations_country_check', sql`country IN ('PE','CL')`),
+]);
 
 export const profiles = sqliteTable('profiles', {
   id:                id(),

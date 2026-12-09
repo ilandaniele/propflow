@@ -1,8 +1,9 @@
 import { serverEnv } from '@/lib/env';
 import { log } from '@/lib/log';
 import type { Amounts, CustomerDocType, DocType } from './calc';
+import { createOpenFacturaProvider, type OpenFacturaProvider, type SiiConfig } from './openfactura';
 
-export const PROVIDERS = ['sandbox', 'nubefact'] as const;
+export const PROVIDERS = ['sandbox', 'nubefact', 'openfactura'] as const;
 export type ProviderName = (typeof PROVIDERS)[number];
 export type EmitStatus = 'accepted_sandbox' | 'sent' | 'accepted' | 'rejected' | 'error';
 
@@ -22,6 +23,9 @@ export interface EmitResult {
   providerResponse: unknown;
   pdfUrl: string | null;
   error: string | null;
+  providerToken?: string | null;
+  folio?: number | null;
+  files?: { pdf?: string; xml?: string };
 }
 
 export interface EinvoiceProvider {
@@ -132,4 +136,16 @@ export function selectProvider(): EinvoiceProvider {
   const url = serverEnv.NUBEFACT_API_URL;
   const token = serverEnv.NUBEFACT_API_TOKEN;
   return url && token ? createNubefactProvider(url, token) : sandboxProvider;
+}
+
+export const COUNTRIES = ['PE', 'CL'] as const;
+export type Country = (typeof COUNTRIES)[number];
+
+export type CountryProvider =
+  | { country: 'PE'; provider: EinvoiceProvider }
+  | { country: 'CL'; provider: OpenFacturaProvider | null };
+
+export function selectProviderByCountry(country: string, sii: SiiConfig | null): CountryProvider {
+  if (country === 'CL') return { country, provider: sii ? createOpenFacturaProvider(sii) : null };
+  return { country: 'PE', provider: selectProvider() };
 }
