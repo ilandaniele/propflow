@@ -97,6 +97,7 @@ describe('sql-smoke harness (local D1)', () => {
       '0066_unit_transfer',
       '0067_sii_invoicing',
       '0068_community_profiles',
+      '0069_reminders_task_type',
     ]);
   });
 
