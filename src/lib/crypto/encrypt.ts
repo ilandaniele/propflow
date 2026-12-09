@@ -20,15 +20,21 @@ function getKey(): Buffer {
   return key;
 }
 
-export function encrypt(plaintext: string): string {
+/**
+ * `aad` (additional authenticated data) binds the ciphertext to a context such as
+ * `einvoice:${orgId}`: decrypting with a different aad fails the auth tag check.
+ * Omit it for payloads that predate the binding (Google tokens).
+ */
+export function encrypt(plaintext: string, aad?: string): string {
   const iv = crypto.randomBytes(IV_LENGTH);
   const cipher = crypto.createCipheriv(ALGORITHM, getKey(), iv);
+  if (aad !== undefined) cipher.setAAD(Buffer.from(aad, 'utf8'));
   const ciphertext = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   const authTag = cipher.getAuthTag();
   return Buffer.concat([iv, authTag, ciphertext]).toString('base64');
 }
 
-export function decrypt(payload: string): string {
+export function decrypt(payload: string, aad?: string): string {
   const raw = Buffer.from(payload, 'base64');
   if (raw.length < IV_LENGTH + 16) {
     throw new Error('[crypto/encrypt] payload too short to be valid');
@@ -39,6 +45,7 @@ export function decrypt(payload: string): string {
 
   const decipher = crypto.createDecipheriv(ALGORITHM, getKey(), iv);
   decipher.setAuthTag(authTag);
+  if (aad !== undefined) decipher.setAAD(Buffer.from(aad, 'utf8'));
   const plaintext = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
   return plaintext.toString('utf8');
 }

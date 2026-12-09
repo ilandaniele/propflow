@@ -34,6 +34,19 @@ describe('crypto/encrypt', () => {
     expect(() => decrypt(raw.toString('base64'))).toThrow();
   });
 
+  it('binds the ciphertext to the AAD when one is given', () => {
+    const ciphertext = encrypt('api-key', 'einvoice:org-1');
+    expect(decrypt(ciphertext, 'einvoice:org-1')).toBe('api-key');
+    expect(() => decrypt(ciphertext, 'einvoice:org-2')).toThrow();
+    expect(() => decrypt(ciphertext)).toThrow();
+  });
+
+  it('keeps ciphertext written without AAD readable without AAD', () => {
+    const ciphertext = encrypt('google-token');
+    expect(decrypt(ciphertext)).toBe('google-token');
+    expect(() => decrypt(ciphertext, 'einvoice:org-1')).toThrow();
+  });
+
   it('accepts a base64-encoded 32-byte key', () => {
     process.env.TOKEN_ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
     const ciphertext = encrypt('hello');
