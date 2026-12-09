@@ -4,8 +4,8 @@
  *
  * POST /api/cron/agent-dispatch?sweep=1
  * Runs the periodic sweep instead of the drain (src/lib/cron/agent-sweep.ts):
- * stale-inbound sweep, calendar-sync backstop, voice scanners. Called every
- * 5 minutes, before the drain of the same tick.
+ * stale-inbound sweep, calendar-sync backstop, voice scanners, resident billing
+ * notices. Called every 5 minutes, before the drain of the same tick.
  *
  * Auth: Authorization: Bearer {CRON_SECRET} (constant-time compare — AC10).
  */

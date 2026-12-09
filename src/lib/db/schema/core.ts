@@ -225,6 +225,7 @@ export const tenants = sqliteTable('tenants', {
   solvencyDocUrl:        text('solvency_doc_url'),
   acquisitionChannels:   text('acquisition_channels'),
   exitReason:            text('exit_reason'),
+  isDeveloper:           bool('is_developer').notNull().default(false),
   createdAt:             ts('created_at').notNull().$defaultFn(() => new Date()),
   updatedAt:             ts('updated_at').notNull().$defaultFn(() => new Date()),
 }, (t) => [

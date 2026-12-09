@@ -156,7 +156,9 @@
     "concierge": "Portaria",
     "auditLog": "Auditoria",
     "accounting": "Contabilidade",
-    "insurance": "Seguros"
+    "insurance": "Seguros",
+    "payroll": "Remunerações",
+    "unitDeliveries": "Entregas de unidades"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1083,7 +1085,8 @@
       "floor": "Andar",
       "view": "Ver"
     },
-    "maintenanceTab": "Manutenção"
+    "maintenanceTab": "Manutenção",
+    "transferTab": "Transferir"
   },
   "landing": {
     "nav": {
@@ -1480,7 +1483,8 @@
       "journal": "Livro diário",
       "ledger": "Livro razão",
       "trialBalance": "Balancete de verificação"
-    }
+    },
+    "payrollLink": "Remunerações"
   },
   "portfolio": {
     "title": "Portfólio",
@@ -3161,7 +3165,10 @@
       "noUnits": "O imóvel não tem unidades.",
       "invalidTotal": "O total deve ser maior que 0 e ter no máximo 2 casas decimais.",
       "duplicate": "Já existe um encargo comum com esse conceito para esse mês neste imóvel.",
-      "nothingToBill": "Nenhuma unidade tem contrato vigente nesse mês; não há a quem cobrar."
+      "nothingToBill": "Nenhuma unidade tem contrato vigente nesse mês; não há a quem cobrar.",
+      "payrollCurrency": "Há remunerações em moeda diferente de soles nesse mês; não podem ser somadas ao rateio.",
+      "payrollDuplicate": "A remuneração desse mês já foi cobrada em outra despesa comum deste imóvel.",
+      "payrollChanged": "As remunerações mudaram desde a pré-visualização. Gere a pré-visualização novamente para revisar o novo valor."
     },
     "expenses": {
       "load": "Usar despesas do mês",
@@ -3183,7 +3190,9 @@
       "areaOf": "m² de {unit}",
       "save": "Salvar coeficientes",
       "saved": "{count, plural, one {# unidade atualizada} other {# unidades atualizadas}}."
-    }
+    },
+    "includePayroll": "Incluir as remunerações do mês no total",
+    "previewPayroll": "Inclui remunerações de {payroll}. Total a ratear: {total}."
   },
   "utilities": {
     "title": "Pagamentos de Serviços",
@@ -4068,6 +4077,8 @@
       "payments_imported": "Importou pagamentos",
       "charge_created": "Criou uma cobrança",
       "unit_areas_updated": "Atualizou as áreas das unidades",
+      "unit_transferred": "Transferiu uma unidade",
+      "tenant_developer_updated": "Alterou a marca de incorporadora de um responsável",
       "late_fee_waived": "Perdoou uma multa",
       "statements_generated": "Gerou extratos",
       "statement_sent": "Enviou um extrato",
@@ -5048,6 +5059,148 @@
     "banner": {
       "summary": "Seguros: {expired} vencidos e {soon} vencendo em 30 dias.",
       "review": "Revisar"
+    }
+  },
+  "payroll": {
+    "title": "Remunerações",
+    "subtitle": "Colaboradores de cada imóvel e quanto recebem por mês. Cada pagamento é registrado como despesa na categoria Remuneraciones.",
+    "back": "Voltar para Finanças",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "totalsTitle": "Total de remunerações · {month}",
+    "totalsEmpty": "Ainda não há remunerações registradas neste mês.",
+    "totalsNote": "Este total pode ser somado ao rateio de encargos comuns do mês.",
+    "notRecorded": "Não registrado",
+    "breakdown": "Bruto {gross} · Bônus {bonuses} · Descontos {deductions}",
+    "paidOn": "Pago em {date}",
+    "unpaid": "Pendente",
+    "since": "Desde {date}",
+    "inactive": "Inativo",
+    "empty": {
+      "title": "Sem colaboradores",
+      "description": "Adicione as pessoas que trabalham nos seus imóveis (zeladores, limpeza, segurança) para registrar suas remunerações."
+    },
+    "columns": {
+      "collaborator": "Colaborador",
+      "baseSalary": "Salário base",
+      "month": "Mês"
+    },
+    "actions": {
+      "add": "Adicionar colaborador",
+      "record": "Registrar pagamento",
+      "editRecord": "Editar pagamento",
+      "edit": "Editar",
+      "deactivate": "Desativar",
+      "activate": "Ativar",
+      "deleteRecord": "Excluir pagamento",
+      "receipt": "Ver holerite",
+      "receiptError": "Não foi possível abrir o holerite."
+    },
+    "form": {
+      "createTitle": "Novo colaborador",
+      "editTitle": "Editar colaborador",
+      "recordTitle": "Remuneração de {name}",
+      "property": "Imóvel",
+      "chooseProperty": "Escolha um imóvel",
+      "fullName": "Nome completo",
+      "position": "Cargo",
+      "documentNumber": "Documento de identidade (opcional)",
+      "startDate": "Data de admissão",
+      "baseSalary": "Salário base mensal",
+      "currency": "Moeda",
+      "create": "Criar",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "record": "Registrar",
+      "period": "Mês",
+      "grossAmount": "Valor bruto",
+      "bonuses": "Bônus",
+      "deductions": "Descontos",
+      "paidOn": "Data de pagamento",
+      "receipt": "Holerite (PDF ou imagem, opcional)",
+      "postingHint": "Registrado como despesa do mês na categoria Remuneraciones. Se já existir, é atualizado."
+    }
+  },
+  "billingNotices": {
+    "defaultDescription": "Cobrança",
+    "noDueDate": "data a confirmar",
+    "chargeIssued": {
+      "inboxTitle": "Nova cobrança emitida",
+      "inboxBody": "{description} de {amount}, vence em {dueDate}.",
+      "subject": "Nova cobrança: {description}",
+      "greeting": "Olá {name},",
+      "body": "Foi emitida uma nova cobrança: {description} de {amount}, com vencimento em {dueDate}.",
+      "cta": "Ver e pagar no portal"
+    },
+    "paymentDue": {
+      "inboxTitle": "Pagamento a vencer",
+      "inboxBody": "{description} de {amount} vence em {dueDate}.",
+      "subject": "Seu pagamento vence em {dueDate}",
+      "greeting": "Olá {name},",
+      "body": "Lembramos que seu pagamento {description} de {amount} vence em {dueDate}.",
+      "cta": "Pagar no portal"
+    },
+    "settings": {
+      "title": "Avisos de cobrança aos inquilinos",
+      "help": "Os inquilinos recebem um aviso quando uma cobrança é emitida e outro antes do vencimento. Escolha com quantos dias de antecedência (0 = no dia do vencimento).",
+      "enabledLabel": "Ativar avisos automáticos aos inquilinos",
+      "enabledHelp": "Desativados por padrão. Ao ativar, só as cobranças criadas a partir desse momento recebem aviso de emissão; os lembretes de vencimento cobrem apenas cobranças ainda não pagas.",
+      "daysLabel": "Dias antes",
+      "save": "Salvar",
+      "saved": "Salvo"
+    }
+  },
+  "unitTransfers": {
+    "title": "Transferir unidade",
+    "subtitle": "Muda o responsável pela unidade a partir da data de entrega. As cobranças do mês são rateadas por dias e cada parte mantém seu histórico e dívida.",
+    "deliveryDate": "Data de entrega",
+    "existingParty": "Novo responsável",
+    "newPartyOption": "Criar um novo responsável",
+    "newPartyHint": "Novo responsável (só se não escolheu um acima)",
+    "fullName": "Nome completo",
+    "email": "E-mail",
+    "phone": "Telefone",
+    "prorationHint": "Os dias anteriores à entrega ficam com o responsável atual; a partir da entrega, com o novo. Cobranças de meses posteriores passam inteiras ao novo responsável.",
+    "noContract": "Esta unidade não tem contrato ativo para transferir.",
+    "endsContractOf": "O contrato de {name} será encerrado e um novo será criado para o novo responsável.",
+    "notDeveloperHint": "O titular do contrato, {name}, não está marcado como incorporadora, então não pode ser transferido.",
+    "contractToEnd": "Contrato a encerrar",
+    "contractPlaceholder": "Escolha o contrato",
+    "submit": "Transferir unidade",
+    "done": "Unidade transferida.",
+    "history": "Histórico de transferências",
+    "historyEmpty": "Esta unidade não tem transferências.",
+    "historyRow": "{from} → {to}",
+    "errors": {
+      "NO_ACTIVE_CONTRACT": "A unidade não tem contrato ativo para transferir.",
+      "SAME_PARTY": "O novo responsável já tem a unidade.",
+      "DELIVERY_BEFORE_START": "A data de entrega deve ser posterior ao início do contrato atual.",
+      "PERIOD_CLOSED": "Um período afetado pela transferência está fechado (mês de entrega, período ou vencimento de uma cobrança).",
+      "VALIDATION_ERROR": "Revise os dados: informe uma data e escolha um responsável ou digite o nome de um novo, não ambos.",
+      "generic": "Não foi possível transferir a unidade.",
+      "MULTIPLE_ACTIVE_CONTRACTS": "A unidade tem vários contratos ativos: escolha o que será transferido.",
+      "NOT_DEVELOPER": "Só é possível transferir contratos de um responsável marcado como incorporadora.",
+      "DELIVERY_IN_FUTURE": "A data de entrega não pode ser futura.",
+      "DELIVERY_AFTER_END": "A data de entrega é posterior ao fim do contrato.",
+      "TOO_MANY_CHARGES": "O contrato tem cobranças demais para transferir automaticamente.",
+      "TRANSFER_HAS_PAYMENT_INTENTS": "Uma cobrança a transferir tem um pagamento online aberto ou concluído.",
+      "TRANSFER_HAS_PAYMENTS": "Há pagamentos aprovados que já cobrem uma cobrança que seria transferida.",
+      "CONFLICT": "A unidade mudou durante a transferência. Revise e tente novamente."
+    },
+    "deliveries": {
+      "title": "Entregas de unidades",
+      "subtitle": "Unidades pendentes de entrega e entregues, por incorporadora.",
+      "markTitle": "Marcar responsável como incorporadora",
+      "markLabel": "Responsável",
+      "markPlaceholder": "Escolha um responsável",
+      "mark": "Marcar como incorporadora",
+      "unmark": "Remover marca",
+      "error": "Não foi possível salvar.",
+      "empty": "Ainda não há incorporadoras marcadas.",
+      "pending": "Pendentes de entrega ({count})",
+      "delivered": "Entregues ({count})",
+      "none": "Nenhuma.",
+      "since": "Desde {date}"
     }
   }
 }

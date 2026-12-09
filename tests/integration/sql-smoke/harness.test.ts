@@ -92,7 +92,10 @@ describe('sql-smoke harness (local D1)', () => {
       '0061_access_qr',
       '0062_building_insurance',
       '0063_assemblies',
-      '0064_sii_invoicing',
+      '0064_payroll',
+      '0065_billing_notifications',
+      '0066_unit_transfer',
+      '0067_sii_invoicing',
     ]);
   });
 

@@ -156,7 +156,9 @@
     "concierge": "Concierge",
     "auditLog": "Audit log",
     "accounting": "Accounting",
-    "insurance": "Insurance"
+    "insurance": "Insurance",
+    "payroll": "Payroll",
+    "unitDeliveries": "Unit deliveries"
   },
   "tenants": {
     "title": "Tenants",
@@ -1083,7 +1085,8 @@
       "floor": "Floor",
       "view": "View"
     },
-    "maintenanceTab": "Maintenance"
+    "maintenanceTab": "Maintenance",
+    "transferTab": "Transfer"
   },
   "landing": {
     "nav": {
@@ -1480,7 +1483,8 @@
       "journal": "Journal",
       "ledger": "General ledger",
       "trialBalance": "Trial balance"
-    }
+    },
+    "payrollLink": "Payroll"
   },
   "portfolio": {
     "title": "Portfolio",
@@ -3161,7 +3165,10 @@
       "noUnits": "The property has no units.",
       "invalidTotal": "The total must be greater than 0 with at most 2 decimals.",
       "duplicate": "A common charge with that concept already exists for that month on this property.",
-      "nothingToBill": "No unit has an active contract that month, so there is nobody to bill."
+      "nothingToBill": "No unit has an active contract that month, so there is nobody to bill.",
+      "payrollCurrency": "Some payroll that month is not in soles, so it cannot be added to the split.",
+      "payrollDuplicate": "This month's payroll was already billed in another common charge for this property.",
+      "payrollChanged": "The payroll changed since the preview. Preview again to review the new amount."
     },
     "expenses": {
       "load": "Use month expenses",
@@ -3183,7 +3190,9 @@
       "areaOf": "m² of {unit}",
       "save": "Save coefficients",
       "saved": "{count, plural, one {# unit updated} other {# units updated}}."
-    }
+    },
+    "includePayroll": "Include this month's payroll in the total",
+    "previewPayroll": "Includes payroll of {payroll}. Total to split: {total}."
   },
   "utilities": {
     "title": "Utility Payments",
@@ -4068,6 +4077,8 @@
       "payments_imported": "Imported payments",
       "charge_created": "Created a charge",
       "unit_areas_updated": "Updated unit areas",
+      "unit_transferred": "Transferred a unit",
+      "tenant_developer_updated": "Changed a tenant's developer flag",
       "late_fee_waived": "Waived a late fee",
       "statements_generated": "Generated statements",
       "statement_sent": "Sent a statement",
@@ -5048,6 +5059,148 @@
     "banner": {
       "summary": "Insurance: {expired} expired and {soon} expiring within 30 days.",
       "review": "Review"
+    }
+  },
+  "payroll": {
+    "title": "Payroll",
+    "subtitle": "Staff at each property and what they are paid each month. Every payment is recorded as an expense in the Payroll category.",
+    "back": "Back to Finance",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "totalsTitle": "Payroll total · {month}",
+    "totalsEmpty": "No payroll recorded this month yet.",
+    "totalsNote": "This total can be added to the month's common charge split.",
+    "notRecorded": "Not recorded",
+    "breakdown": "Gross {gross} · Bonuses {bonuses} · Deductions {deductions}",
+    "paidOn": "Paid on {date}",
+    "unpaid": "Unpaid",
+    "since": "Since {date}",
+    "inactive": "Inactive",
+    "empty": {
+      "title": "No staff yet",
+      "description": "Add the people who work at your properties (concierges, cleaning, security) to record their pay."
+    },
+    "columns": {
+      "collaborator": "Staff member",
+      "baseSalary": "Base salary",
+      "month": "Month"
+    },
+    "actions": {
+      "add": "Add staff member",
+      "record": "Record payment",
+      "editRecord": "Edit payment",
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "deleteRecord": "Delete payment",
+      "receipt": "View payslip",
+      "receiptError": "Could not open the payslip."
+    },
+    "form": {
+      "createTitle": "New staff member",
+      "editTitle": "Edit staff member",
+      "recordTitle": "Pay for {name}",
+      "property": "Property",
+      "chooseProperty": "Choose a property",
+      "fullName": "Full name",
+      "position": "Position",
+      "documentNumber": "ID document (optional)",
+      "startDate": "Start date",
+      "baseSalary": "Monthly base salary",
+      "currency": "Currency",
+      "create": "Create",
+      "save": "Save",
+      "saving": "Saving…",
+      "record": "Record",
+      "period": "Month",
+      "grossAmount": "Gross amount",
+      "bonuses": "Bonuses",
+      "deductions": "Deductions",
+      "paidOn": "Payment date",
+      "receipt": "Payslip (PDF or image, optional)",
+      "postingHint": "Recorded as an expense for the month in the Remuneraciones category. If it already exists, it is updated."
+    }
+  },
+  "billingNotices": {
+    "defaultDescription": "Charge",
+    "noDueDate": "on a date to be confirmed",
+    "chargeIssued": {
+      "inboxTitle": "New charge issued",
+      "inboxBody": "{description} for {amount}, due {dueDate}.",
+      "subject": "New charge: {description}",
+      "greeting": "Hi {name},",
+      "body": "A new charge was issued: {description} for {amount}, due {dueDate}.",
+      "cta": "View and pay in the portal"
+    },
+    "paymentDue": {
+      "inboxTitle": "Payment due soon",
+      "inboxBody": "{description} for {amount} is due {dueDate}.",
+      "subject": "Your payment is due {dueDate}",
+      "greeting": "Hi {name},",
+      "body": "This is a reminder that your payment {description} for {amount} is due {dueDate}.",
+      "cta": "Pay in the portal"
+    },
+    "settings": {
+      "title": "Tenant billing notices",
+      "help": "Tenants get a notice when a charge is issued and another before it falls due. Choose how many days ahead (0 = on the due date).",
+      "enabledLabel": "Turn on automatic tenant notices",
+      "enabledHelp": "Off by default. Once on, only charges created from that moment get an issued notice; due reminders only cover charges that are still unpaid.",
+      "daysLabel": "Days before",
+      "save": "Save",
+      "saved": "Saved"
+    }
+  },
+  "unitTransfers": {
+    "title": "Transfer unit",
+    "subtitle": "Change who is responsible for the unit from the delivery date. The month's charges are prorated by day and each party keeps its own history and debt.",
+    "deliveryDate": "Delivery date",
+    "existingParty": "New responsible party",
+    "newPartyOption": "Create a new party",
+    "newPartyHint": "New party (only if you did not pick one above)",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "prorationHint": "Days before delivery stay with the current party; from delivery on, with the new one. Charges for later months move entirely to the new party.",
+    "noContract": "This unit has no active contract to transfer.",
+    "endsContractOf": "This ends the contract of {name} and starts one for the new party.",
+    "notDeveloperHint": "The contract holder, {name}, is not flagged as developer, so it cannot be transferred.",
+    "contractToEnd": "Contract to end",
+    "contractPlaceholder": "Pick the contract",
+    "submit": "Transfer unit",
+    "done": "Unit transferred.",
+    "history": "Transfer history",
+    "historyEmpty": "This unit has no transfers.",
+    "historyRow": "{from} → {to}",
+    "errors": {
+      "NO_ACTIVE_CONTRACT": "The unit has no active contract to transfer.",
+      "SAME_PARTY": "The new party already holds the unit.",
+      "DELIVERY_BEFORE_START": "The delivery date must be after the current contract starts.",
+      "PERIOD_CLOSED": "A period touched by the transfer is closed (delivery month, a charge period or due date).",
+      "VALIDATION_ERROR": "Check the data: give a date and either pick a party or type a new one's name, not both.",
+      "generic": "The unit could not be transferred.",
+      "MULTIPLE_ACTIVE_CONTRACTS": "The unit has several active contracts: pick the one to transfer.",
+      "NOT_DEVELOPER": "Only contracts held by a party flagged as developer can be transferred.",
+      "DELIVERY_IN_FUTURE": "The delivery date cannot be in the future.",
+      "DELIVERY_AFTER_END": "The delivery date is after the contract ends.",
+      "TOO_MANY_CHARGES": "The contract has too many charges to transfer automatically.",
+      "TRANSFER_HAS_PAYMENT_INTENTS": "A charge to transfer has an open or completed online payment.",
+      "TRANSFER_HAS_PAYMENTS": "Approved payments already cover a charge that would be transferred.",
+      "CONFLICT": "The unit changed while it was being transferred. Review it and try again."
+    },
+    "deliveries": {
+      "title": "Unit deliveries",
+      "subtitle": "Units pending delivery and delivered, per developer.",
+      "markTitle": "Flag a party as developer",
+      "markLabel": "Party",
+      "markPlaceholder": "Pick a party",
+      "mark": "Flag as developer",
+      "unmark": "Remove flag",
+      "error": "Could not save.",
+      "empty": "No developers flagged yet.",
+      "pending": "Pending delivery ({count})",
+      "delivered": "Delivered ({count})",
+      "none": "None.",
+      "since": "Since {date}"
     }
   }
 }

@@ -13,6 +13,7 @@ const DEFAULT_FOLLOWUP_POLICY = parseFollowupPolicy(undefined);
 import { isVisitButtonReply } from '@/lib/agent/visits/button-reply';
 import { ANNOUNCEMENT_TEMPLATE } from '@/lib/announcements/delivery';
 import { PACKAGE_TEMPLATE } from '@/lib/concierge/notify';
+import { CHARGE_NOTICE_TEMPLATES } from '@/lib/notifications/charge-notices';
 
 const CONFIRMAR_VISITA_VOZ = 'confirmacion_visita_llamada';
 
@@ -21,8 +22,16 @@ function catalogNames(): string[] {
 }
 
 describe('WHATSAPP_TEMPLATE_CATALOG', () => {
-  it('has exactly 9 templates', () => {
-    expect(WHATSAPP_TEMPLATE_CATALOG).toHaveLength(9);
+  it('has exactly 11 templates', () => {
+    expect(WHATSAPP_TEMPLATE_CATALOG).toHaveLength(11);
+  });
+
+  it('includes the charge-notice templates with their 4 variables (name, description, amount, due date)', () => {
+    for (const name of Object.values(CHARGE_NOTICE_TEMPLATES)) {
+      const def = WHATSAPP_TEMPLATE_CATALOG.find((d) => d.name === name);
+      expect(def).toBeDefined();
+      expect(def!.bodyExamples).toHaveLength(4);
+    }
   });
 
   it('names match the constants used by reminder-jobs.ts (VISIT_TEMPLATES)', () => {

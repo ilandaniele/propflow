@@ -51,6 +51,7 @@ export const ADMIN_NAV_MODULES: AdminNavModule[] = [
       { href: '/dashboard/pricing', labelKey: 'pricingTables' },
       { href: '/dashboard/finance/utilities', labelKey: 'utilities', staffArea: 'finance' },
       { href: '/dashboard/finance/accounting', labelKey: 'accounting', staffArea: 'finance' },
+      { href: '/dashboard/finance/payroll', labelKey: 'payroll', staffArea: 'finance' },
       { href: '/dashboard/cash-accounts', labelKey: 'cashAccounts' },
       { href: '/dashboard/finance/payables', labelKey: 'payables' },
       { href: '/dashboard/budget', labelKey: 'budget' },
@@ -81,6 +82,7 @@ export const ADMIN_NAV_MODULES: AdminNavModule[] = [
     items: [
       { href: '/dashboard/properties', labelKey: 'properties' },
       { href: '/dashboard/units', labelKey: 'units' },
+      { href: '/dashboard/units/deliveries', labelKey: 'unitDeliveries' },
       { href: '/dashboard/tenants', labelKey: 'tenants' },
       { href: '/dashboard/contracts', labelKey: 'contracts' },
       { href: '/dashboard/leads', labelKey: 'leads' },

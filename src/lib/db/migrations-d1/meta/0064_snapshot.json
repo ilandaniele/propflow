@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "b66da897-d836-45bb-8f32-1bc15536fe2b",
+  "id": "6bda801d-81b5-4e45-aaf5-e3e3b9044add",
   "prevId": "48d5095c-f90d-4b6b-aef4-a8269dc79ccb",
   "tables": {
     "accounts": {
@@ -864,14 +864,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "country": {
-          "name": "country",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'PE'"
-        },
         "created_at": {
           "name": "created_at",
           "type": "integer",
@@ -899,12 +891,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {
-        "organizations_country_check": {
-          "name": "organizations_country_check",
-          "value": "country IN ('PE','CL')"
-        }
-      }
+      "checkConstraints": {}
     },
     "profiles": {
       "name": "profiles",
@@ -4190,6 +4177,14 @@
           "notNull": true,
           "autoincrement": false
         },
+        "payroll_cents": {
+          "name": "payroll_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -4215,6 +4210,16 @@
             "description"
           ],
           "isUnique": true
+        },
+        "uq_common_charges_payroll_property_period": {
+          "name": "uq_common_charges_payroll_property_period",
+          "columns": [
+            "org_id",
+            "property_id",
+            "period"
+          ],
+          "isUnique": true,
+          "where": "payroll_cents > 0"
         }
       },
       "foreignKeys": {
@@ -21351,159 +21356,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "einvoice_credentials": {
-      "name": "einvoice_credentials",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "provider": {
-          "name": "provider",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "environment": {
-          "name": "environment",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'sandbox'"
-        },
-        "tax_treatment": {
-          "name": "tax_treatment",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'exento'"
-        },
-        "api_key_enc": {
-          "name": "api_key_enc",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "emisor_rut": {
-          "name": "emisor_rut",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "emisor_name": {
-          "name": "emisor_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "emisor_giro": {
-          "name": "emisor_giro",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "emisor_acteco": {
-          "name": "emisor_acteco",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "emisor_address": {
-          "name": "emisor_address",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "emisor_comuna": {
-          "name": "emisor_comuna",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "emisor_sucursal": {
-          "name": "emisor_sucursal",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "einvoice_credentials_org_provider_uniq": {
-          "name": "einvoice_credentials_org_provider_uniq",
-          "columns": [
-            "org_id",
-            "provider"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "einvoice_credentials_org_id_organizations_id_fk": {
-          "name": "einvoice_credentials_org_id_organizations_id_fk",
-          "tableFrom": "einvoice_credentials",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "einvoice_credentials_provider_check": {
-          "name": "einvoice_credentials_provider_check",
-          "value": "provider IN ('openfactura')"
-        },
-        "einvoice_credentials_environment_check": {
-          "name": "einvoice_credentials_environment_check",
-          "value": "environment IN ('sandbox','production')"
-        },
-        "einvoice_credentials_tax_treatment_check": {
-          "name": "einvoice_credentials_tax_treatment_check",
-          "value": "tax_treatment IN ('exento','afecto')"
-        }
-      }
-    },
     "einvoice_series": {
       "name": "einvoice_series",
       "columns": {
@@ -21582,7 +21434,7 @@
       "checkConstraints": {
         "einvoice_series_doc_type_check": {
           "name": "einvoice_series_doc_type_check",
-          "value": "doc_type IN ('boleta','factura','boleta_exenta','factura_exenta','nota_credito')"
+          "value": "doc_type IN ('boleta','factura')"
         },
         "einvoice_series_next_number_check": {
           "name": "einvoice_series_next_number_check",
@@ -21656,13 +21508,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "customer_details": {
-          "name": "customer_details",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "total": {
           "name": "total",
           "type": "text",
@@ -21714,43 +21559,8 @@
           "notNull": false,
           "autoincrement": false
         },
-        "provider_token": {
-          "name": "provider_token",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "folio": {
-          "name": "folio",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "pdf_url": {
           "name": "pdf_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "pdf_key": {
-          "name": "pdf_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "xml_key": {
-          "name": "xml_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "references_id": {
-          "name": "references_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -21759,35 +21569,6 @@
         "error": {
           "name": "error",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "environment": {
-          "name": "environment",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "issue_date": {
-          "name": "issue_date",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "status_checks": {
-          "name": "status_checks",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "voided_at": {
-          "name": "voided_at",
-          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -21822,14 +21603,6 @@
           "columns": [
             "charge_id"
           ],
-          "isUnique": true,
-          "where": "doc_type <> 'nota_credito' AND voided_at IS NULL"
-        },
-        "einvoices_references_uniq": {
-          "name": "einvoices_references_uniq",
-          "columns": [
-            "references_id"
-          ],
           "isUnique": true
         },
         "idx_einvoices_org_created": {
@@ -21837,14 +21610,6 @@
           "columns": [
             "org_id",
             "created_at"
-          ],
-          "isUnique": false
-        },
-        "idx_einvoices_status_provider": {
-          "name": "idx_einvoices_status_provider",
-          "columns": [
-            "status",
-            "provider"
           ],
           "isUnique": false
         }
@@ -21882,23 +21647,19 @@
       "checkConstraints": {
         "einvoices_doc_type_check": {
           "name": "einvoices_doc_type_check",
-          "value": "doc_type IN ('boleta','factura','boleta_exenta','factura_exenta','nota_credito')"
+          "value": "doc_type IN ('boleta','factura')"
         },
         "einvoices_customer_doc_type_check": {
           "name": "einvoices_customer_doc_type_check",
-          "value": "customer_doc_type IN ('dni','ruc','rut','none')"
+          "value": "customer_doc_type IN ('dni','ruc','none')"
         },
         "einvoices_provider_check": {
           "name": "einvoices_provider_check",
-          "value": "provider IN ('sandbox','nubefact','openfactura')"
+          "value": "provider IN ('sandbox','nubefact')"
         },
         "einvoices_status_check": {
           "name": "einvoices_status_check",
           "value": "status IN ('pending','accepted_sandbox','sent','accepted','rejected','error')"
-        },
-        "einvoices_environment_check": {
-          "name": "einvoices_environment_check",
-          "value": "environment IS NULL OR environment IN ('sandbox','production')"
         }
       }
     },
@@ -24359,6 +24120,369 @@
         "access_entries_result_check": {
           "name": "access_entries_result_check",
           "value": "result IN ('granted', 'denied')"
+        }
+      }
+    },
+    "payroll_collaborators": {
+      "name": "payroll_collaborators",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "property_id": {
+          "name": "property_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "document_number": {
+          "name": "document_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "base_salary": {
+          "name": "base_salary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'PEN'"
+        },
+        "active": {
+          "name": "active",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "idx_payroll_collaborators_org_property": {
+          "name": "idx_payroll_collaborators_org_property",
+          "columns": [
+            "org_id",
+            "property_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "payroll_collaborators_org_id_organizations_id_fk": {
+          "name": "payroll_collaborators_org_id_organizations_id_fk",
+          "tableFrom": "payroll_collaborators",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payroll_collaborators_property_id_properties_id_fk": {
+          "name": "payroll_collaborators_property_id_properties_id_fk",
+          "tableFrom": "payroll_collaborators",
+          "tableTo": "properties",
+          "columnsFrom": [
+            "property_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "payroll_collaborators_salary_check": {
+          "name": "payroll_collaborators_salary_check",
+          "value": "CAST(base_salary AS REAL) > 0"
+        },
+        "payroll_collaborators_currency_check": {
+          "name": "payroll_collaborators_currency_check",
+          "value": "currency IN ('PEN','USD','EUR')"
+        }
+      }
+    },
+    "payroll_records": {
+      "name": "payroll_records",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "collaborator_id": {
+          "name": "collaborator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "period": {
+          "name": "period",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "gross_amount": {
+          "name": "gross_amount",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bonuses": {
+          "name": "bonuses",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'0.00'"
+        },
+        "deductions": {
+          "name": "deductions",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'0.00'"
+        },
+        "total_amount": {
+          "name": "total_amount",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'PEN'"
+        },
+        "paid_on": {
+          "name": "paid_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "document_id": {
+          "name": "document_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expense_id": {
+          "name": "expense_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "uq_payroll_records_collaborator_period": {
+          "name": "uq_payroll_records_collaborator_period",
+          "columns": [
+            "collaborator_id",
+            "period"
+          ],
+          "isUnique": true
+        },
+        "idx_payroll_records_org_period": {
+          "name": "idx_payroll_records_org_period",
+          "columns": [
+            "org_id",
+            "period"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "payroll_records_org_id_organizations_id_fk": {
+          "name": "payroll_records_org_id_organizations_id_fk",
+          "tableFrom": "payroll_records",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payroll_records_collaborator_id_payroll_collaborators_id_fk": {
+          "name": "payroll_records_collaborator_id_payroll_collaborators_id_fk",
+          "tableFrom": "payroll_records",
+          "tableTo": "payroll_collaborators",
+          "columnsFrom": [
+            "collaborator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payroll_records_document_id_documents_id_fk": {
+          "name": "payroll_records_document_id_documents_id_fk",
+          "tableFrom": "payroll_records",
+          "tableTo": "documents",
+          "columnsFrom": [
+            "document_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "payroll_records_expense_id_expenses_id_fk": {
+          "name": "payroll_records_expense_id_expenses_id_fk",
+          "tableFrom": "payroll_records",
+          "tableTo": "expenses",
+          "columnsFrom": [
+            "expense_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "payroll_records_created_by_profiles_id_fk": {
+          "name": "payroll_records_created_by_profiles_id_fk",
+          "tableFrom": "payroll_records",
+          "tableTo": "profiles",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "payroll_records_gross_check": {
+          "name": "payroll_records_gross_check",
+          "value": "CAST(gross_amount AS REAL) > 0"
+        },
+        "payroll_records_bonuses_check": {
+          "name": "payroll_records_bonuses_check",
+          "value": "CAST(bonuses AS REAL) >= 0"
+        },
+        "payroll_records_deductions_check": {
+          "name": "payroll_records_deductions_check",
+          "value": "CAST(deductions AS REAL) >= 0"
+        },
+        "payroll_records_total_check": {
+          "name": "payroll_records_total_check",
+          "value": "CAST(total_amount AS REAL) > 0"
+        },
+        "payroll_records_currency_check": {
+          "name": "payroll_records_currency_check",
+          "value": "currency IN ('PEN','USD','EUR')"
         }
       }
     }
