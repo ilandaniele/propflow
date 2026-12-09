@@ -1,8 +1,10 @@
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { charges, einvoiceSeries, einvoices, tenants } from '@/lib/db/schema';
+import type { EinvoiceCustomerDetails } from '@/lib/db/schema/einvoices';
 import type { Amounts, CustomerDocType, DocType } from './calc';
-import type { EmitResult, ProviderName } from './providers';
+import type { SiiDocType } from './chile';
+import type { EmitResult, EmitStatus, ProviderName } from './providers';
 
 export const EINVOICE_PAGE_SIZE = 50;
 const EMITTABLE_CHARGES_LIMIT = 100;
@@ -17,11 +19,16 @@ export async function listEinvoices(orgId: string, page: number) {
     customerDocNumber: einvoices.customerDocNumber,
     total: einvoices.total,
     igv: einvoices.igv,
+    currency: einvoices.currency,
+    folio: einvoices.folio,
     provider: einvoices.provider,
     status: einvoices.status,
     pdfUrl: einvoices.pdfUrl,
+    pdfKey: einvoices.pdfKey,
+    xmlKey: einvoices.xmlKey,
     error: einvoices.error,
     createdAt: einvoices.createdAt,
+    voided: sql<boolean>`EXISTS (SELECT 1 FROM einvoices nc WHERE nc.org_id = "einvoices"."org_id" AND nc.references_id = "einvoices"."id")`.mapWith(Boolean),
   })
     .from(einvoices)
     .where(eq(einvoices.orgId, orgId))
@@ -66,11 +73,14 @@ export async function findChargeForEinvoice(orgId: string, chargeId: string) {
 export interface EinvoiceDraft extends Amounts {
   orgId: string;
   chargeId: string;
-  docType: DocType;
+  docType: DocType | SiiDocType;
   series: string;
-  customerDocType: CustomerDocType;
+  customerDocType: CustomerDocType | 'rut';
   customerDocNumber: string | null;
   customerName: string;
+  customerDetails?: EinvoiceCustomerDetails | null;
+  currency?: string;
+  referencesId?: string;
   provider: ProviderName;
 }
 
@@ -97,8 +107,49 @@ export async function reserveEinvoice(draft: EinvoiceDraft): Promise<{ id: strin
   return inserted[0];
 }
 
-export async function saveEmitResult(id: string, result: EmitResult) {
+export async function saveEmitResult(id: string, result: Omit<EmitResult, 'files'>, keys: { pdfKey?: string; xmlKey?: string } = {}) {
+  const { status, providerResponse, pdfUrl, error, providerToken, folio } = result;
   await db.update(einvoices)
-    .set({ ...result, updatedAt: new Date() })
+    .set({ status, providerResponse, pdfUrl, error, providerToken, folio, ...keys, updatedAt: new Date() })
     .where(eq(einvoices.id, id));
+}
+
+export async function findEinvoiceForCreditNote(orgId: string, id: string) {
+  const [row] = await db.select({
+    id: einvoices.id,
+    chargeId: einvoices.chargeId,
+    docType: einvoices.docType,
+    customerDocType: einvoices.customerDocType,
+    customerDocNumber: einvoices.customerDocNumber,
+    customerName: einvoices.customerName,
+    customerDetails: einvoices.customerDetails,
+    total: einvoices.total,
+    base: einvoices.base,
+    igv: einvoices.igv,
+    provider: einvoices.provider,
+    status: einvoices.status,
+    folio: einvoices.folio,
+    createdAt: einvoices.createdAt,
+  })
+    .from(einvoices)
+    .where(and(eq(einvoices.id, id), eq(einvoices.orgId, orgId)))
+    .limit(1);
+  return row ?? null;
+}
+
+export function listPendingSiiStatus(limit: number) {
+  return db.select({ id: einvoices.id, orgId: einvoices.orgId, providerToken: einvoices.providerToken })
+    .from(einvoices)
+    .where(and(eq(einvoices.provider, 'openfactura'), eq(einvoices.status, 'sent'), isNotNull(einvoices.providerToken)))
+    .orderBy(einvoices.updatedAt)
+    .limit(limit);
+}
+
+export async function updateEinvoiceStatuses(updates: { id: string; orgId: string; status: EmitStatus }[]) {
+  if (updates.length === 0) return;
+  const [first, ...rest] = updates.map(({ id, orgId, status }) =>
+    db.update(einvoices)
+      .set({ status, updatedAt: new Date() })
+      .where(and(eq(einvoices.id, id), eq(einvoices.orgId, orgId))));
+  await db.batch([first, ...rest]);
 }
