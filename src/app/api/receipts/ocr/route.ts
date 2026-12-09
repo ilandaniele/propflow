@@ -44,7 +44,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const rows = await db
     .select({ id: receiptUploads.id, filePath: receiptUploads.filePath, ocrStatus: receiptUploads.ocrStatus })
     .from(receiptUploads)
-    .where(and(eq(receiptUploads.id, parsed.data.receipt_id), eq(receiptUploads.orgId, ctx.orgId)))
+    .where(and(
+      eq(receiptUploads.id, parsed.data.receipt_id),
+      eq(receiptUploads.orgId, ctx.orgId),
+      ctx.role === 'tenant' ? eq(receiptUploads.uploadedBy, ctx.userId) : undefined,
+    ))
     .limit(1);
 
   const receipt = rows[0];

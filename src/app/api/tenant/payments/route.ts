@@ -82,9 +82,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         unitLabel:    units.label,
       })
       .from(payments)
-      .leftJoin(contracts,   eq(payments.contractId, contracts.id))
-      .leftJoin(properties,  eq(contracts.unitId,    properties.id))
-      .leftJoin(units,       eq(contracts.unitId,    units.id))
+      .leftJoin(contracts,   and(eq(payments.contractId, contracts.id), eq(contracts.orgId, ctx.orgId)))
+      .leftJoin(units,       and(eq(contracts.unitId, units.id), eq(units.orgId, ctx.orgId)))
+      .leftJoin(properties,  and(eq(units.propertyId, properties.id), eq(properties.orgId, ctx.orgId)))
       .where(whereClause)
       .orderBy(sortOrder)
       .limit(limit)

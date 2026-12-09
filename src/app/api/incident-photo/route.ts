@@ -3,6 +3,7 @@ import { canStaffRead, requireUser } from '@/lib/auth/guards';
 import { getSignedUrl } from '@/lib/storage/index';
 import { isSafeOrgScopedPath } from '@/lib/storage/path';
 import { z } from 'zod';
+import { tenantOwnsIncidentPhoto } from '@/lib/incidents/ownership';
 
 const QuerySchema = z.object({
   path: z.string().min(1).max(500),
@@ -29,6 +30,9 @@ export async function GET(request: NextRequest) {
   // Path must be a clean {org_id}/{incident_id}/{file} scoped to the caller's org
   // (rejects .. and prefix tricks — AC8: orgId isolation, ASVS V12.3.1).
   if (!isSafeOrgScopedPath(storagePath, ctx.orgId)) {
+    return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'Resource not found' } }, { status: 404 });
+  }
+  if (ctx.role === 'tenant' && !(await tenantOwnsIncidentPhoto(ctx.orgId, ctx.userId, storagePath))) {
     return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'Resource not found' } }, { status: 404 });
   }
 

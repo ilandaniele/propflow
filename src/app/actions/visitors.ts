@@ -36,6 +36,7 @@ export async function createVisitorLog(
   // For tenant callers: validate that the unit belongs to their active contract (IC-E3)
   let unitId = parsed.data.unit_id ?? null;
   let hostTenantId = parsed.data.host_tenant_id ?? null;
+  let propertyId = parsed.data.property_id ?? null;
   if (ctx.role === 'tenant') {
     const tenantUnit = await findTenantActiveUnit(ctx.orgId, ctx.userId);
     if (!tenantUnit) return Errors.FORBIDDEN();
@@ -44,12 +45,13 @@ export async function createVisitorLog(
     // A tenant may only log visitors they themselves host — never impersonate
     // another tenant via a client-supplied host_tenant_id.
     hostTenantId = tenantUnit.tenantId;
+    propertyId = tenantUnit.propertyId;
   }
 
   try {
     await db.insert(visitorLogs).values({
       orgId: ctx.orgId,
-      propertyId: parsed.data.property_id ?? null,
+      propertyId,
       unitId,
       visitorName: parsed.data.visitor_name,
       hostTenantId,
@@ -76,7 +78,7 @@ export async function updateVisitorLog(
 ): Promise<ActionResult> {
   let ctx;
   try { ctx = await requireUser(); } catch { return Errors.UNAUTHORIZED(); }
-  if (!canStaffWrite(ctx, 'operations')) return Errors.FORBIDDEN();
+  if (ctx.role !== 'admin' || !canStaffWrite(ctx, 'operations')) return Errors.FORBIDDEN();
 
   const rl = mutationRateLimit(ctx.userId, 'update-visitor-log');
   if (!rl.success) return Errors.RATE_LIMITED();

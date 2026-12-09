@@ -4,9 +4,10 @@ import { authorizedVisitors, contracts, tenants, units, visitorLogs } from '@/li
 
 export async function findTenantActiveUnit(orgId: string, profileId: string) {
   const rows = await db
-    .select({ tenantId: tenants.id, unitId: contracts.unitId })
+    .select({ tenantId: tenants.id, unitId: contracts.unitId, propertyId: units.propertyId })
     .from(tenants)
     .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.orgId, orgId), eq(contracts.status, 'active')))
+    .innerJoin(units, and(eq(units.id, contracts.unitId), eq(units.orgId, orgId)))
     .where(and(eq(tenants.profileId, profileId), eq(tenants.orgId, orgId)))
     .limit(1);
   return rows[0] ?? null;

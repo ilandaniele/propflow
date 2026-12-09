@@ -31,7 +31,7 @@ async function seedTenantWithUnit(db: SmokeDb, contractStatus: string) {
   await db.insert(schema.contracts).values({
     orgId: org.id, tenantId: tenant.id, unitId: unit.id, startDate: '2026-01-01', monthlyRent: '800.00', status: contractStatus,
   });
-  return { orgId: org.id, profileId: profile.id, tenantId: tenant.id, unitId: unit.id, otherUnitId: other.id };
+  return { orgId: org.id, propertyId: property.id, profileId: profile.id, tenantId: tenant.id, unitId: unit.id, otherUnitId: other.id };
 }
 
 describe('visitor access queries (real SQL)', () => {
@@ -40,7 +40,7 @@ describe('visitor access queries (real SQL)', () => {
     const active = await seedTenantWithUnit(smoke.db, 'active');
     const ended = await seedTenantWithUnit(smoke.db, 'terminated');
 
-    expect(await findTenantActiveUnit(active.orgId, active.profileId)).toEqual({ tenantId: active.tenantId, unitId: active.unitId });
+    expect(await findTenantActiveUnit(active.orgId, active.profileId)).toEqual({ tenantId: active.tenantId, unitId: active.unitId, propertyId: active.propertyId });
     expect(await findTenantActiveUnit(ended.orgId, ended.profileId)).toBeNull();
     expect(await findTenantActiveUnit(ended.orgId, active.profileId)).toBeNull();
   });

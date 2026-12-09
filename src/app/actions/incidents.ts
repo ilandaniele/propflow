@@ -15,6 +15,8 @@ import {
 import { log } from '@/lib/log';
 import { saveIncidentSchedule } from '@/lib/incidents/schedule';
 import { recordActivity } from '@/lib/activity/record';
+import { tenantOwnsIncident } from '@/lib/incidents/ownership';
+import { findTenantActiveUnit } from '@/lib/visitors/queries';
 import { recordPreventiveCompletion } from '@/lib/maintenance/orders';
 import { buildStatusNotification, statusChanged, type IncidentStatus } from '@/lib/incidents/status-notification';
 import type { ActionResult } from '@/lib/errors';
@@ -41,13 +43,20 @@ export async function createIncident(
   // B4: For tenant callers always derive tenant_id server-side from DB,
   // IGNORING any client-supplied tenant_id to prevent tenant impersonation.
   let tenantId: string | null;
+  let unitId = parsed.data.unit_id || null;
+  let propertyId = parsed.data.property_id || null;
   if (ctx.role === 'tenant') {
-    const tenantRows = await db
-      .select({ id: tenants.id })
-      .from(tenants)
-      .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
-      .limit(1);
+    const [tenantRows, activeUnit] = await Promise.all([
+      db
+        .select({ id: tenants.id })
+        .from(tenants)
+        .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
+        .limit(1),
+      findTenantActiveUnit(ctx.orgId, ctx.userId),
+    ]);
     tenantId = tenantRows[0]?.id ?? null;
+    unitId = activeUnit?.unitId ?? null;
+    propertyId = activeUnit?.propertyId ?? null;
   } else {
     tenantId = parsed.data.tenant_id || null;
   }
@@ -61,8 +70,8 @@ export async function createIncident(
         orgId: ctx.orgId,
         createdBy: ctx.userId,
         tenantId: tenantId || null,
-        unitId: parsed.data.unit_id || null,
-        propertyId: parsed.data.property_id || null,
+        unitId,
+        propertyId,
         category: parsed.data.category,
         title: parsed.data.title,
         description: parsed.data.description,
@@ -175,6 +184,9 @@ export async function addIncidentComment(
     .limit(1);
 
   if (!incidentRows[0]) return Errors.NOT_FOUND();
+  if (ctx.role === 'tenant' && !(await tenantOwnsIncident(ctx.orgId, ctx.userId, parsed.data.incident_id))) {
+    return Errors.NOT_FOUND();
+  }
 
   try {
     await db.insert(incidentComments).values({
