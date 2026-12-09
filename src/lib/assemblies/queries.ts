@@ -4,6 +4,7 @@ import { insertWhere } from '@/lib/db/insert-where';
 import { assemblies, assemblyAgendaItems, assemblyAttendance, assemblyVotes, contracts, documents, properties, tenants, units } from '@/lib/db/schema';
 import { buildAssemblySummary } from './summary';
 import type { AssemblySummary } from './summary';
+import { residentOwnsUnit } from '@/lib/tenants/resident-units';
 import { resolveUnitWeights, sumWeights } from './tally';
 import type { VoteChoice } from './tally';
 
@@ -190,19 +191,9 @@ export async function residentUnits(orgId: string, profileId: string) {
   return db
     .selectDistinct({ id: units.id, label: units.label, propertyId: units.propertyId })
     .from(tenants)
-    .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.status, 'active')))
+    .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.orgId, orgId), eq(contracts.status, 'active')))
     .innerJoin(units, and(eq(units.id, contracts.unitId), eq(units.orgId, orgId)))
     .where(and(eq(tenants.orgId, orgId), eq(tenants.profileId, profileId)));
-}
-
-async function residentOwnsUnit(orgId: string, profileId: string, unitId: string): Promise<boolean> {
-  const [row] = await db
-    .select({ id: tenants.id })
-    .from(tenants)
-    .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.status, 'active')))
-    .where(and(eq(tenants.orgId, orgId), eq(tenants.profileId, profileId), eq(contracts.unitId, unitId)))
-    .limit(1);
-  return Boolean(row);
 }
 
 export type ResidentOutcome = 'saved' | 'not_found' | 'not_open' | 'closed' | 'already_voted' | 'forbidden_unit';

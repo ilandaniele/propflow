@@ -11,7 +11,7 @@ export default async function PortalPackagesPage() {
   const ctx = await requireTenant();
   const t = await getTranslations('concierge');
   const tenantUnit = await findTenantActiveUnit(ctx.orgId, ctx.userId);
-  const packages = tenantUnit ? await listUnitPackages(ctx.orgId, tenantUnit.unitId) : [];
+  const packages = tenantUnit ? await listUnitPackages(ctx.orgId, tenantUnit) : [];
   const pending = packages.filter((p) => !p.pickedUpAt);
   const collected = packages.filter((p) => p.pickedUpAt);
   const now = new Date();

@@ -1,4 +1,4 @@
-import { and, desc, eq, exists, inArray, ne, not, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { and, desc, eq, exists, inArray, not, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { scheduleReceiptNotices } from '@/lib/receipts/receipt-notice';
 import { asBatch, chunk, rowsPerInsert } from '@/lib/db/batch';
@@ -19,8 +19,17 @@ const AUTO_MATCH_MOVEMENTS = ['payment', 'partial_payment', 'deposit'];
 
 export type ImportResult = { importId: string; inserted: number; duplicates: number };
 export type AutoMatchResult = { approvedIds: string[]; truncated: boolean };
-export type MatchResult = { status: 'not_found' } | { status: 'conflict' } | { status: 'done' };
-export type CreateFromLineResult = { status: 'not_found' } | { status: 'conflict' } | { status: 'done'; paymentId: string };
+export type MatchResult =
+  | { status: 'not_found' }
+  | { status: 'conflict' }
+  | { status: 'rejected' }
+  | { status: 'period_closed'; period: string }
+  | { status: 'done'; approvedIds: string[] };
+export type CreateFromLineResult =
+  | { status: 'not_found' }
+  | { status: 'conflict' }
+  | { status: 'period_closed'; period: string }
+  | { status: 'done'; paymentId: string };
 
 export async function importBankLines(orgId: string, createdBy: string, fileName: string, lines: StatementLine[]): Promise<ImportResult> {
   const [row] = await db.insert(bankImports)
@@ -99,11 +108,11 @@ async function findOpenLine(orgId: string, lineId: string) {
   return line;
 }
 
-async function linkLine(lineId: string, paymentId: string, userId: string): Promise<boolean> {
+async function linkLine(orgId: string, lineId: string, paymentId: string, userId: string): Promise<boolean> {
   try {
     const rows = await db.update(bankLines)
       .set({ status: 'matched', paymentId, resolvedBy: userId, resolvedAt: new Date() })
-      .where(and(eq(bankLines.id, lineId), eq(bankLines.status, 'unmatched')))
+      .where(and(eq(bankLines.id, lineId), eq(bankLines.orgId, orgId), eq(bankLines.status, 'unmatched')))
       .returning({ id: bankLines.id });
     return rows.length === 1;
   } catch (error) {
@@ -112,26 +121,56 @@ async function linkLine(lineId: string, paymentId: string, userId: string): Prom
   }
 }
 
+/** Links the line and, for an open payment, approves it in one batch; nothing is written when a guard no longer holds. */
 export async function matchBankLine(orgId: string, userId: string, lineId: string, paymentId: string): Promise<MatchResult> {
   const [line, [payment]] = await Promise.all([
     findOpenLine(orgId, lineId),
-    db.select({ id: payments.id, status: payments.status })
+    db.select({ id: payments.id, status: payments.status, paidAt: payments.paidAt })
       .from(payments)
       .where(and(eq(payments.id, paymentId), eq(payments.orgId, orgId)))
       .limit(1),
   ]);
   if (!line || !payment) return { status: 'not_found' };
-  if (!(await linkLine(lineId, paymentId, userId))) return { status: 'conflict' };
-
-  if (payment.status !== 'approved') {
-    const now = new Date();
-    const approved = await db.update(payments)
-      .set({ status: 'approved', approvedBy: userId, approvedAt: now, updatedAt: now })
-      .where(and(eq(payments.id, paymentId), eq(payments.orgId, orgId), ne(payments.status, 'approved')))
-      .returning({ id: payments.id });
-    if (approved.length > 0) await scheduleReceiptNotices(orgId, [paymentId]);
+  if (payment.status === 'rejected') return { status: 'rejected' };
+  const needsApproval = OPEN_PAYMENT_STATUSES.includes(payment.status);
+  if (!needsApproval && payment.status !== 'approved') return { status: 'conflict' };
+  if (needsApproval) {
+    const [closedPeriod] = await findClosedPeriods(orgId, [payment.paidAt]);
+    if (closedPeriod) return { status: 'period_closed', period: closedPeriod };
   }
-  return { status: 'done' };
+
+  const now = new Date();
+  const linkLineUpdate = db.update(bankLines)
+    .set({ status: 'matched', paymentId, resolvedBy: userId, resolvedAt: now })
+    .where(and(
+      eq(bankLines.id, lineId),
+      eq(bankLines.orgId, orgId),
+      eq(bankLines.status, 'unmatched'),
+      not(exists(db.select({ id: bankLines.id }).from(bankLines).where(eq(bankLines.paymentId, paymentId)))),
+      exists(db.select({ id: payments.id }).from(payments).where(and(
+        eq(payments.id, paymentId),
+        eq(payments.orgId, orgId),
+        inArray(payments.status, needsApproval ? OPEN_PAYMENT_STATUSES : ['approved']),
+      ))),
+    ))
+    .returning({ id: bankLines.id });
+  const linkedLine = db.select({ id: bankLines.id })
+    .from(bankLines)
+    .where(and(eq(bankLines.paymentId, payments.id), eq(bankLines.orgId, orgId), eq(bankLines.status, 'matched')));
+  const approvePayment = db.update(payments)
+    .set({ status: 'approved', approvedBy: userId, approvedAt: now, updatedAt: now })
+    .where(and(eq(payments.id, paymentId), eq(payments.orgId, orgId), inArray(payments.status, OPEN_PAYMENT_STATUSES), exists(linkedLine)))
+    .returning({ id: payments.id });
+
+  let results: { id: string }[][];
+  try {
+    results = (await db.batch(needsApproval ? [linkLineUpdate, approvePayment] : [linkLineUpdate])) as { id: string }[][];
+  } catch (error) {
+    if (isUniqueViolation(error)) return { status: 'conflict' };
+    throw error;
+  }
+  if (results[0].length === 0) return { status: 'conflict' };
+  return { status: 'done', approvedIds: (results[1] ?? []).map((row) => row.id) };
 }
 
 export async function createPaymentFromLine(orgId: string, userId: string, lineId: string, contractId: string): Promise<CreateFromLineResult> {
@@ -144,6 +183,8 @@ export async function createPaymentFromLine(orgId: string, userId: string, lineI
       .limit(1),
   ]);
   if (!line || !contract) return { status: 'not_found' };
+  const [closedPeriod] = await findClosedPeriods(orgId, [line.postedOn]);
+  if (closedPeriod) return { status: 'period_closed', period: closedPeriod };
 
   const now = new Date();
   const [payment] = await db.insert(payments).values({
@@ -160,7 +201,7 @@ export async function createPaymentFromLine(orgId: string, userId: string, lineI
     reference: line.reference,
   }).returning({ id: payments.id });
 
-  if (!(await linkLine(lineId, payment.id, userId))) {
+  if (!(await linkLine(orgId, lineId, payment.id, userId))) {
     await db.delete(payments).where(eq(payments.id, payment.id));
     return { status: 'conflict' };
   }

@@ -70,20 +70,11 @@ vi.mock('@/lib/auth/guards', () => ({
 }));
 
 // ---------------------------------------------------------------------------
-// Mock: @/lib/db
+// Mock: @/lib/tenants/resident-units (active-contract lookup)
 // ---------------------------------------------------------------------------
 
-vi.mock('@/lib/db', () => ({
-  db: {
-    select: vi.fn(() => ({
-      from: vi.fn().mockReturnThis(),
-      where: vi.fn().mockReturnThis(),
-      limit: vi.fn(async () => {
-        if (!mockState.tenantUnitId) return [];
-        return [{ unitId: mockState.tenantUnitId }];
-      }),
-    })),
-  },
+vi.mock('@/lib/tenants/resident-units', () => ({
+  residentOwnsUnit: vi.fn(async (_orgId: string, _profileId: string, unitId: string) => mockState.tenantUnitId === unitId),
 }));
 
 // ---------------------------------------------------------------------------

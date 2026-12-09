@@ -16,7 +16,8 @@
 import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { asBatch } from '@/lib/db/batch';
-import { unitImages, units, tenants } from '@/lib/db/schema';
+import { unitImages, units } from '@/lib/db/schema';
+import { findTenantActiveUnit } from '@/lib/visitors/queries';
 import { eq, and, asc, desc, count as drizzleCount } from 'drizzle-orm';
 import { requireAdmin, requireTenant } from '@/lib/auth/guards';
 import { Errors, ok } from '@/lib/errors';
@@ -515,18 +516,8 @@ export async function getUnitImagesTenant(): Promise<ActionResult<NormalizedImag
   let ctx;
   try { ctx = await requireTenant(); } catch { return Errors.UNAUTHORIZED(); }
 
-  // Look up the tenant's assigned unit from the tenants table
-  const tenantRows = await db
-    .select({ unitId: tenants.unitId })
-    .from(tenants)
-    .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
-    .limit(1);
-
-  const assignedUnitId = tenantRows[0]?.unitId ?? null;
-  if (!assignedUnitId) {
-    // Tenant has no assigned unit — return empty list
-    return ok([]);
-  }
+  const assignedUnitId = (await findTenantActiveUnit(ctx.orgId, ctx.userId))?.unitId;
+  if (!assignedUnitId) return ok([]);
 
   let rows: Array<{
     id: string; storagePath: string; filename: string; mimeType: string;

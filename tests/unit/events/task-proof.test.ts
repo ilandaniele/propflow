@@ -116,7 +116,7 @@ function makeClaudeResponse(text: string) {
 }
 
 function setupDefaultData(opts: { proof?: unknown; task?: unknown } = {}) {
-  selectResults['task_proofs']  = opts.proof ? [opts.proof] : [{ id: 'proof-1', imagePath: 'orgs/org-1/proofs/img.jpg' }];
+  selectResults['task_proofs']  = opts.proof ? [opts.proof] : [{ id: 'proof-1', taskId: 'task-1', imagePath: 'orgs/org-1/proofs/img.jpg' }];
   selectResults['tenant_tasks'] = opts.task  ? [opts.task]  : [{ id: 'task-1', taskType: 'maintenance', title: 'Fix roof' }];
   selectResults['profiles']     = [{ id: 'admin-1' }];
 }
@@ -151,6 +151,14 @@ describe('handleTaskProof', () => {
 
     await handleTaskProof(BASE_PAYLOAD);
     expect(mockGetSignedUrl).not.toHaveBeenCalled();
+  });
+
+  it('returns early when the proof belongs to another task', async () => {
+    selectResults['task_proofs'] = [{ id: 'proof-1', taskId: 'task-2', imagePath: 'orgs/org-1/proofs/img.jpg' }];
+
+    await handleTaskProof(BASE_PAYLOAD);
+    expect(mockGetSignedUrl).not.toHaveBeenCalled();
+    expect(updateCalls['task_proofs']).toBeUndefined();
   });
 
   // ── Signed URL failure ─────────────────────────────────────────────────────

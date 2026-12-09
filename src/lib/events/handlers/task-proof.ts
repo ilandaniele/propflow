@@ -39,7 +39,7 @@ export async function handleTaskProof(
 
   // Fetch proof + task data
   const [proofRows, taskRows] = await Promise.all([
-    db.select({ id: taskProofs.id, imagePath: taskProofs.imagePath })
+    db.select({ id: taskProofs.id, taskId: taskProofs.taskId, imagePath: taskProofs.imagePath })
       .from(taskProofs)
       .where(and(eq(taskProofs.id, proofId), eq(taskProofs.orgId, orgId)))
       .limit(1),
@@ -56,6 +56,10 @@ export async function handleTaskProof(
     log.error('[task-proof-handler] proof or task not found', { orgId, proofId, taskId });
     return;
   }
+  if (proof.taskId !== taskId) {
+    log.error('[task-proof-handler] proof does not belong to task', { orgId, proofId, taskId });
+    return;
+  }
 
   const { imagePath } = proof;
   const { taskType, title } = task;
@@ -66,7 +70,7 @@ export async function handleTaskProof(
     signedUrl = await getSignedUrl('task-proofs', imagePath, 60);
   } catch (e) {
     log.error('[task-proof-handler] cannot get signed URL', { orgId, imagePath, error: (e as Error).message });
-    await markProofResult(proofId, 'uncertain', 0, 'Could not access image', 'pending');
+    await markProofResult(orgId, taskId, proofId, 'uncertain', 0, 'Could not access image', 'pending');
     return;
   }
 
@@ -82,7 +86,7 @@ export async function handleTaskProof(
     if (['image/jpeg', 'image/png', 'image/webp'].includes(ct)) mimeType = ct as typeof mimeType;
   } catch (e) {
     log.error('[task-proof-handler] fetch failed', { orgId, error: (e as Error).message });
-    await markProofResult(proofId, 'uncertain', 0, 'Image fetch failed', 'pending');
+    await markProofResult(orgId, taskId, proofId, 'uncertain', 0, 'Image fetch failed', 'pending');
     return;
   }
 
@@ -123,14 +127,14 @@ export async function handleTaskProof(
 
     let raw: unknown;
     try { raw = JSON.parse(cleaned); } catch {
-      await markProofResult(proofId, 'uncertain', 0, 'Parse error', 'pending');
+      await markProofResult(orgId, taskId, proofId, 'uncertain', 0, 'Parse error', 'pending');
       return;
     }
 
     const parsed = TaskProofVerifySchema.safeParse(raw);
     if (!parsed.success) {
       log.warn('[task-proof-handler] schema validation failed', { orgId });
-      await markProofResult(proofId, 'uncertain', 0, 'Schema error', 'pending');
+      await markProofResult(orgId, taskId, proofId, 'uncertain', 0, 'Schema error', 'pending');
       return;
     }
 
@@ -139,7 +143,7 @@ export async function handleTaskProof(
 
     if (valid && confidence >= TASK_PROOF_CONFIDENCE_THRESHOLD) {
       // Auto-complete task
-      await markProofResult(proofId, 'valid', confidence, reasoning, 'accepted');
+      await markProofResult(orgId, taskId, proofId, 'valid', confidence, reasoning, 'accepted');
       await db
         .update(tenantTasks)
         .set({ status: 'completed', completedAt: new Date(), updatedAt: new Date() })
@@ -147,7 +151,7 @@ export async function handleTaskProof(
       log.info('[task-proof-handler] task completed', { orgId, taskId });
     } else {
       // Needs admin review
-      await markProofResult(proofId, verdict, confidence, reasoning, 'pending');
+      await markProofResult(orgId, taskId, proofId, verdict, confidence, reasoning, 'pending');
       await db
         .update(tenantTasks)
         .set({ status: 'proof_pending_review', updatedAt: new Date() })
@@ -177,7 +181,7 @@ export async function handleTaskProof(
   } catch (e) {
     clearTimeout(timeout);
     log.error('[task-proof-handler] claude call failed', { orgId, error: (e as Error).name });
-    await markProofResult(proofId, 'uncertain', 0, 'AI error', 'pending');
+    await markProofResult(orgId, taskId, proofId, 'uncertain', 0, 'AI error', 'pending');
     await db
       .update(tenantTasks)
       .set({ status: 'proof_pending_review', updatedAt: new Date() })
@@ -186,6 +190,8 @@ export async function handleTaskProof(
 }
 
 async function markProofResult(
+  orgId: string,
+  taskId: string,
   proofId: string,
   verdict: 'valid' | 'invalid' | 'uncertain',
   confidence: number,
@@ -199,5 +205,5 @@ async function markProofResult(
       aiConfidence:  String(confidence),
       adminDecision: adminDecision === 'pending' ? null : adminDecision,
     })
-    .where(eq(taskProofs.id, proofId));
+    .where(and(eq(taskProofs.id, proofId), eq(taskProofs.taskId, taskId), eq(taskProofs.orgId, orgId)));
 }

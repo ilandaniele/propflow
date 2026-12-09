@@ -288,10 +288,10 @@ export const documents = sqliteTable('documents', {
 export const reminders = sqliteTable('reminders', {
   id:             id(),
   orgId:          text('org_id').notNull().references(() => organizations.id, { onDelete: 'cascade' }),
-  type:           text('type').notNull(),        // 'lease_renewal'|'payment_due'|'custom'
-  targetType:     text('target_type').notNull(), // 'contract'|'charge'|'tenant'
+  type:           text('type').notNull(),        // 'lease_renewal'|'payment_due'|'custom'|'task_reminder'
+  targetType:     text('target_type').notNull(), // 'contract'|'charge'|'tenant'|'tenant_task'
   targetId:       text('target_id').notNull(),
-  channel:        text('channel').notNull().default('both'),  // 'email'|'in_app'|'both'
+  channel:        text('channel').notNull().default('both'),  // 'email'|'in_app'|'both'|'whatsapp'
   scheduledFor:   dateStr('scheduled_for').notNull(),
   sentAt:         ts('sent_at'),
   status:         text('status').notNull().default('scheduled'),  // 'scheduled'|'sent'|'failed'|'skipped'
@@ -303,9 +303,9 @@ export const reminders = sqliteTable('reminders', {
   index('idx_reminders_org').on(t.orgId),
   index('idx_reminders_org_date_status').on(t.orgId, t.scheduledFor, t.status),
   index('idx_reminders_target').on(t.targetType, t.targetId),
-  check('reminders_type_check', sql`type IN ('lease_renewal','payment_due','custom')`),
-  check('reminders_target_type_check', sql`target_type IN ('contract','charge','tenant')`),
-  check('reminders_channel_check', sql`channel IN ('email','in_app','both')`),
+  check('reminders_type_check', sql`type IN ('lease_renewal','payment_due','custom','task_reminder')`),
+  check('reminders_target_type_check', sql`target_type IN ('contract','charge','tenant','tenant_task')`),
+  check('reminders_channel_check', sql`channel IN ('email','in_app','both','whatsapp')`),
   check('reminders_status_check', sql`status IN ('scheduled','sent','failed','skipped')`),
 ]);
 

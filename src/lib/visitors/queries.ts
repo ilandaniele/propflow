@@ -1,18 +1,26 @@
-import { and, asc, desc, eq, gte, or } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, or, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { authorizedVisitors, contracts, tenants, units, visitorLogs } from '@/lib/db/schema';
+import { limaToday } from '@/lib/document-expirations/status';
 
-/** The resident's current unit; `since` is the start date of that contract, the floor of what they may see of the unit's history. */
+/**
+ * The resident's current unit; `since` is the floor of what they may see of the unit's history: the earliest start of
+ * any of their contracts on it (a renewal or transfer starts later), never later than today in Lima.
+ */
 export async function findTenantActiveUnit(orgId: string, profileId: string) {
+  const earliestStart = sql<string>`(select min(c.start_date) from ${contracts} as c where c.tenant_id = ${tenants.id} and c.unit_id = ${contracts.unitId} and c.org_id = ${orgId})`;
   const rows = await db
-    .select({ tenantId: tenants.id, unitId: contracts.unitId, propertyId: units.propertyId, since: contracts.startDate })
+    .select({ tenantId: tenants.id, unitId: contracts.unitId, propertyId: units.propertyId, since: earliestStart })
     .from(tenants)
     .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.orgId, orgId), eq(contracts.status, 'active')))
     .innerJoin(units, and(eq(units.id, contracts.unitId), eq(units.orgId, orgId)))
     .where(and(eq(tenants.profileId, profileId), eq(tenants.orgId, orgId)))
     .orderBy(asc(tenants.createdAt), asc(tenants.id), desc(contracts.startDate), asc(contracts.id))
     .limit(1);
-  return rows[0] ?? null;
+  const row = rows[0];
+  if (!row) return null;
+  const today = limaToday();
+  return { ...row, since: row.since < today ? row.since : today };
 }
 
 export async function unitBelongsToOrg(orgId: string, unitId: string) {
@@ -21,8 +29,8 @@ export async function unitBelongsToOrg(orgId: string, unitId: string) {
   return rows.length > 0;
 }
 
-/** Start of a contract day as the instant from which rows count as the current occupant's. */
-const sinceInstant = (since: string) => new Date(`${since}T00:00:00.000Z`);
+/** Start of a contract day in Lima as the instant from which rows count as the current occupant's. */
+export const sinceInstant = (since: string) => new Date(`${since}T00:00:00-05:00`);
 
 /** A resident sees the unit's logs from their contract start on, plus any visit they hosted. */
 export interface ResidentVisitorScope {

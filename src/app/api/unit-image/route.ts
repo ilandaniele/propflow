@@ -6,7 +6,7 @@
  * Auth: supports both admin and tenant sessions (requireUser()).
  * IDOR guards:
  *   - Admin: path must start with admin's org_id
- *   - Tenant: path must start with {orgId}/{tenantUnitId}/ (their assigned unit only)
+ *   - Tenant: path unit must be one they hold an active contract on
  *
  * Security controls (spec §Security):
  *   - V12.4.1 storage bucket is PRIVATE — reads only via signed URL
@@ -18,7 +18,7 @@
  *   200 { url: string, expiresIn: 3600 }
  *   400 if path is missing or malformed
  *   404 if path org_id does not match caller's org (prevents enumeration)
- *   404 if tenant cannot access that unit (not their assigned unit)
+ *   404 if tenant has no active contract on that unit
  *   500 on signed-URL generation failure (logged, no internals leaked)
  */
 
@@ -27,9 +27,7 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth/guards';
-import { db } from '@/lib/db';
-import { tenants } from '@/lib/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { residentOwnsUnit } from '@/lib/tenants/resident-units';
 import { getSignedUrl } from '@/lib/storage/index';
 import { Errors } from '@/lib/errors';
 import { log } from '@/lib/log';
@@ -75,18 +73,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json(Errors.NOT_FOUND(), { status: 404 });
   }
 
-  // 4. Tenant-specific IDOR: must be tenant's assigned unit — Drizzle (AC1)
-  if (ctx.role === 'tenant') {
-    const tenantRows = await db
-      .select({ unitId: tenants.unitId })
-      .from(tenants)
-      .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
-      .limit(1);
-
-    const tenantRow = tenantRows[0];
-    if (!tenantRow?.unitId || tenantRow.unitId !== pathUnitId) {
-      return NextResponse.json(Errors.NOT_FOUND(), { status: 404 });
-    }
+  // 4. Tenant-specific IDOR: active contract on the unit
+  if (ctx.role === 'tenant' && !(await residentOwnsUnit(ctx.orgId, ctx.userId, pathUnitId))) {
+    return NextResponse.json(Errors.NOT_FOUND(), { status: 404 });
   }
 
   // 5. Generate signed URL via R2 storage lib (AC1: no supabase.storage calls)

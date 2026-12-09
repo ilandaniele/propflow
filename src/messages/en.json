@@ -2314,6 +2314,9 @@
       "ignore": "Ignore",
       "restore": "Restore"
     },
+    "errors": {
+      "PAYMENT_REJECTED": "This payment was rejected and cannot be reconciled with a bank line. Pick another payment or create a new one."
+    },
     "autoMatch": {
       "submit": "Match automatically",
       "result": "{matched, plural, =0 {No line with a confident match} one {# line matched} other {# lines matched}}"

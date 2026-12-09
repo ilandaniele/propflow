@@ -2,8 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
+import { asBatch } from '@/lib/db/batch';
 import { tenants, tenantTasks, taskProofs } from '@/lib/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, exists, notInArray } from 'drizzle-orm';
 import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, ok } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
@@ -120,6 +121,8 @@ export async function cancelTenantTask(
   return ok(undefined);
 }
 
+const FINAL_TASK_STATUSES = ['completed', 'cancelled'];
+
 export async function verifyTaskProofAdminOverride(
   _prev: ActionResult,
   formData: FormData
@@ -139,17 +142,32 @@ export async function verifyTaskProofAdminOverride(
   }
 
   try {
-    await db
+    const [task] = await db
+      .select({ status: tenantTasks.status })
+      .from(tenantTasks)
+      .where(and(eq(tenantTasks.id, taskId), eq(tenantTasks.orgId, ctx.orgId)))
+      .limit(1);
+    if (!task) return Errors.NOT_FOUND();
+    if (FINAL_TASK_STATUSES.includes(task.status)) return Errors.CONFLICT('Task is already completed or cancelled');
+
+    const proofMatch = and(eq(taskProofs.id, proofId), eq(taskProofs.taskId, taskId), eq(taskProofs.orgId, ctx.orgId));
+    const decideProof = db
       .update(taskProofs)
       .set({ adminDecision: decision })
-      .where(and(eq(taskProofs.id, proofId), eq(taskProofs.orgId, ctx.orgId)));
-
-    if (decision === 'accepted') {
-      await db
-        .update(tenantTasks)
-        .set({ status: 'completed', completedAt: new Date(), updatedAt: new Date() })
-        .where(and(eq(tenantTasks.id, taskId), eq(tenantTasks.orgId, ctx.orgId)));
-    }
+      .where(proofMatch)
+      .returning({ id: taskProofs.id });
+    const completeTask = db
+      .update(tenantTasks)
+      .set({ status: 'completed', completedAt: new Date(), updatedAt: new Date() })
+      .where(and(
+        eq(tenantTasks.id, taskId),
+        eq(tenantTasks.orgId, ctx.orgId),
+        notInArray(tenantTasks.status, FINAL_TASK_STATUSES),
+        exists(db.select({ id: taskProofs.id }).from(taskProofs).where(proofMatch)),
+      ));
+    const batch = asBatch(decision === 'accepted' ? [decideProof, completeTask] : [decideProof]);
+    const [updated] = (await db.batch(batch!)) as { id: string }[][];
+    if (updated.length === 0) return Errors.NOT_FOUND();
   } catch (e) {
     log.error('[verifyTaskProofAdminOverride] db error', { code: e instanceof Error ? e.message : String(e) });
     return Errors.INTERNAL();

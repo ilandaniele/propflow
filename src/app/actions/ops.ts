@@ -9,15 +9,14 @@ import {
   reminders,
   notificationInbox,
   profiles,
-  tenants,
-  units,
 } from '@/lib/db/schema';
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { Errors, ok } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
 import { recordActivity } from '@/lib/activity/record';
+import { activeResidentProfileIds } from '@/lib/tenants/resident-units';
 import type { ActionResult } from '@/lib/errors';
 import {
   AnnouncementSchema,
@@ -131,36 +130,9 @@ export async function publishAnnouncement(
         .where(and(eq(profiles.orgId, ctx.orgId), eq(profiles.role, 'tenant')));
       targetProfileIds = profileRows.map(p => p.id);
     } else if (ann.audience === 'property' && ann.propertyId) {
-      // Get units in the property
-      const unitRows = await db
-        .select({ id: units.id })
-        .from(units)
-        .where(and(eq(units.propertyId, ann.propertyId), eq(units.orgId, ctx.orgId)));
-
-      const unitIds = unitRows.map(u => u.id);
-      if (unitIds.length > 0) {
-        // Get tenants in those units
-        const tenantRows = await db
-          .select({ profileId: tenants.profileId })
-          .from(tenants)
-          .where(and(inArray(tenants.unitId, unitIds), eq(tenants.orgId, ctx.orgId)));
-
-        const profileIds = tenantRows.map(t => t.profileId).filter(Boolean) as string[];
-        if (profileIds.length > 0) {
-          const profileRows = await db
-            .select({ id: profiles.id })
-            .from(profiles)
-            .where(inArray(profiles.id, profileIds));
-          targetProfileIds = profileRows.map(p => p.id);
-        }
-      }
+      targetProfileIds = await activeResidentProfileIds(ctx.orgId, { propertyId: ann.propertyId });
     } else if (ann.audience === 'unit' && ann.unitId) {
-      const tenantRows = await db
-        .select({ profileId: tenants.profileId })
-        .from(tenants)
-        .where(and(eq(tenants.unitId, ann.unitId), eq(tenants.orgId, ctx.orgId)));
-
-      targetProfileIds = tenantRows.map(t => t.profileId).filter(Boolean) as string[];
+      targetProfileIds = await activeResidentProfileIds(ctx.orgId, { unitId: ann.unitId });
     }
 
     // Insert inbox rows (cap at 200 for inline fan-out)

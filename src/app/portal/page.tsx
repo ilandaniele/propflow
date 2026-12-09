@@ -35,13 +35,8 @@ export default async function PortalOverviewPage() {
     .select({
       id:           tenants.id,
       fullName:     tenants.fullName,
-      unitId:       tenants.unitId,
-      unitLabel:    units.label,
-      propertyName: properties.name,
     })
     .from(tenants)
-    .leftJoin(units, and(eq(units.id, tenants.unitId), eq(units.orgId, ctx.orgId)))
-    .leftJoin(properties, and(eq(properties.id, units.propertyId), eq(properties.orgId, ctx.orgId)))
     .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
     .limit(1);
 
@@ -69,8 +64,12 @@ export default async function PortalOverviewPage() {
         monthlyRent: contracts.monthlyRent,
         startDate:   contracts.startDate,
         endDate:     contracts.endDate,
+        unitLabel:    units.label,
+        propertyName: properties.name,
       })
       .from(contracts)
+      .innerJoin(units, and(eq(units.id, contracts.unitId), eq(units.orgId, ctx.orgId)))
+      .innerJoin(properties, and(eq(properties.id, units.propertyId), eq(properties.orgId, ctx.orgId)))
       .where(and(eq(contracts.tenantId, tenantRecord.id), eq(contracts.orgId, ctx.orgId), eq(contracts.status, 'active')))
       .limit(1),
     getTenantStatement(ctx.orgId, tenantRecord.id),
@@ -98,9 +97,9 @@ export default async function PortalOverviewPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-bold text-slate-900">Welcome back, {firstName}</h1>
-        {(tenantRecord.unitLabel || tenantRecord.propertyName) && (
+        {contract && (
           <p className="text-sm text-slate-500 mt-0.5">
-            {tenantRecord.propertyName} — {tenantRecord.unitLabel}
+            {contract.propertyName} — {contract.unitLabel}
           </p>
         )}
       </div>
