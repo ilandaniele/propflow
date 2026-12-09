@@ -92,13 +92,14 @@ describe('audit log (real SQL)', () => {
     expect(ids.size).toBe(AUDIT_PAGE_SIZE + 3);
   });
 
-  it('keeps audit events out of the tenant activity feed', async () => {
+  it('keeps audit events, including free-text expenses, out of the tenant activity feed', async () => {
     const { org, ana } = await seedOrgWithAdmins();
     await recordActivity([
       { orgId: org.id, actorId: ana.id, action: 'payment_approved', resourceType: 'payment' },
-      { orgId: org.id, actorId: ana.id, action: 'expense_recorded', resourceType: 'expense' },
+      { orgId: org.id, actorId: ana.id, action: 'expense_recorded', resourceType: 'expense', summary: 'Reparacion unidad 4B' },
+      { orgId: org.id, actorId: ana.id, action: 'incident_resolved', resourceType: 'incident' },
     ]);
-    expect((await listActivity(org.id)).map((e) => e.action)).toEqual(['expense_recorded']);
+    expect((await listActivity(org.id)).map((e) => e.action)).toEqual(['incident_resolved']);
   });
 
   it('is append-only: updates and deletes are rejected', async () => {

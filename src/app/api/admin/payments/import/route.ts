@@ -15,7 +15,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { recordActivity } from '@/lib/activity/record';
 import { db } from '@/lib/db';
 import { importLogs, tenants, contracts, payments } from '@/lib/db/schema';
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, and, inArray, ne } from 'drizzle-orm';
 import { asBatch, chunk, rowsPerInsert } from '@/lib/db/batch';
 import { parsePaymentsCsv } from '@/lib/csv/parsePaymentsCsv';
 
@@ -136,6 +136,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           importId:  sql`excluded.import_id`,
           updatedAt: now,
         },
+        // An approved payment is final: re-importing the same external id never rewrites it.
+        setWhere: ne(payments.status, 'approved'),
       })),
     ...chunk(inserts, PAYMENT_ROWS_PER_INSERT).map((part) => db.insert(payments).values(part)),
   ]);

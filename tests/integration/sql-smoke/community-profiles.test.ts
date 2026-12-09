@@ -145,4 +145,95 @@ describe('community profiles (real SQL)', () => {
     const other = await seedCommunity();
     expect(await loadContractBalances(other.org.id, { tenantId: residentA.tenant.id }, TODAY)).toEqual([]);
   });
+
+  it('committee access needs residency: grant is rejected without an active contract there and a move-out ends it', async () => {
+    const { grantCommittee } = await import('@/app/actions/community-roles');
+    const { committeePropertiesFor, portalProfilesFor } = await import('@/lib/community-roles/queries');
+    const { org, property, otherProperty, residentA, outsider } = await seedCommunity();
+
+    // Lives in Torre Sur, not Torre Norte.
+    const rejected = await grantCommittee({}, form({ tenant_id: outsider.tenant.id, property_id: property.id }));
+    expect(rejected.error?.code).toBe('NOT_RESIDENT');
+    expect(await db.select().from(schema.communityRoles).where(eq(schema.communityRoles.tenantId, outsider.tenant.id))).toEqual([]);
+
+    expect((await grantCommittee({}, form({ tenant_id: residentA.tenant.id, property_id: property.id }))).error).toBeUndefined();
+    expect(await committeePropertiesFor(org.id, residentA.profile.id)).toEqual([{ id: property.id, name: 'Torre Norte' }]);
+
+    expect((await portalProfilesFor(org.id, residentA.profile.id)).isCommittee).toBe(true);
+
+    // A role row left over in a property they do not live in grants nothing.
+    await db.insert(schema.communityRoles).values({ orgId: org.id, tenantId: residentA.tenant.id, propertyId: otherProperty.id, role: 'committee' });
+    expect((await committeePropertiesFor(org.id, residentA.profile.id)).map((p) => p.id)).toEqual([property.id]);
+
+    // Moved out: the committee page finds no property and answers 404.
+    await db.update(schema.contracts).set({ status: 'terminated' }).where(eq(schema.contracts.id, residentA.contract.id));
+    expect(await committeePropertiesFor(org.id, residentA.profile.id)).toEqual([]);
+    expect((await portalProfilesFor(org.id, residentA.profile.id)).isCommittee).toBe(false);
+  });
+
+  it('the CHECK constraint refuses any role but committee', async () => {
+    const { org, property, residentA } = await seedCommunity();
+    await expect(db.insert(schema.communityRoles).values({
+      orgId: org.id, tenantId: residentA.tenant.id, propertyId: property.id, role: 'admin' as 'committee',
+    })).rejects.toThrow();
+  });
+
+  it('committee figures show the active contract per unit and previous holders as one separate debt', async () => {
+    const { loadCommitteeReport } = await import('@/lib/community-roles/report');
+    const { org, property, residentA } = await seedCommunity();
+    const previous = await seedContract(db, org.id, residentA.unit.id, { status: 'terminated', startDate: '2022-01-01', endDate: '2023-12-31' });
+    await db.insert(schema.charges).values({
+      orgId: org.id, contractId: previous.contract.id, tenantId: previous.tenant.id, period: '2023-12-01', amount: '1000.00', kind: 'rent', description: 'Renta', dueDate: '2023-12-05',
+    });
+    // A credit on yet another ended contract must not net against that debt.
+    const credited = await seedContract(db, org.id, residentA.unit.id, { status: 'terminated', startDate: '2020-01-01', endDate: '2021-12-31' });
+    await db.insert(schema.payments).values({
+      orgId: org.id, contractId: credited.contract.id, tenantId: credited.tenant.id, amount: '400.00', paidAt: '2021-12-01', status: 'approved',
+    });
+
+    const report = await loadCommitteeReport(org.id, property.id, '2026-03', TODAY);
+    expect(report.units.find((unit) => unit.unitLabel === 'A-101')).toMatchObject({ balanceCents: 140000, overdueCents: 55000 });
+    expect(report.totals).toEqual({ balanceCents: 280000, overdueCents: 110000, unitsInArrears: 2 });
+    expect(report.formerOccupantsDebtCents).toBe(100000);
+  });
+
+  it('loads every contract of a large property instead of cutting at the page size', async () => {
+    const { loadContractBalances, BALANCE_PAGE_SIZE } = await import('@/lib/finance/contract-balances');
+    const org = await seedOrg(db);
+    const property = await seedProperty(db, org.id);
+    const total = BALANCE_PAGE_SIZE + 25;
+    const now = new Date();
+    const unitRows = Array.from({ length: total }, (_, i) => ({ id: crypto.randomUUID(), orgId: org.id, propertyId: property.id, label: `U-${String(i).padStart(4, '0')}`, createdAt: now, updatedAt: now }));
+    const tenantRows = unitRows.map((unit, i) => ({ id: crypto.randomUUID(), orgId: org.id, fullName: `T${i}`, createdAt: now, updatedAt: now }));
+    const contractRows = unitRows.map((unit, i) => ({ id: crypto.randomUUID(), orgId: org.id, tenantId: tenantRows[i].id, unitId: unit.id, startDate: '2024-01-01', monthlyRent: '100.00', status: 'active', createdAt: now, updatedAt: now }));
+    for (let i = 0; i < total; i += 5) {
+      await db.insert(schema.units).values(unitRows.slice(i, i + 5));
+      await db.insert(schema.tenants).values(tenantRows.slice(i, i + 5));
+      await db.insert(schema.contracts).values(contractRows.slice(i, i + 5));
+    }
+
+    const balances = await loadContractBalances(org.id, { propertyId: property.id }, TODAY);
+    expect(balances).toHaveLength(total);
+    expect(new Set(balances.map((row) => row.contractId)).size).toBe(total);
+  });
+
+  it('profile aggregation spans every tenant record of the profile in the org', async () => {
+    const { portalProfilesFor } = await import('@/lib/community-roles/queries');
+    const { loadContractBalances } = await import('@/lib/finance/contract-balances');
+    const { org, property, residentA } = await seedCommunity();
+    const second = await seedContract(db, org.id, (await seedUnit(db, org.id, property.id, { label: 'C-303' })).id);
+    await db.update(schema.tenants).set({ profileId: residentA.profile.id, isDeveloper: true }).where(eq(schema.tenants.id, second.tenant.id));
+    await db.insert(schema.communityRoles).values({ orgId: org.id, tenantId: second.tenant.id, propertyId: property.id, role: 'committee' });
+
+    const profiles = await portalProfilesFor(org.id, residentA.profile.id);
+    expect(profiles).toMatchObject({ tenantId: residentA.tenant.id, isDeveloper: true, isCommittee: true });
+    expect([...profiles.tenantIds].sort()).toEqual([residentA.tenant.id, second.tenant.id].sort());
+
+    const rows = await loadContractBalances(org.id, { tenantIds: profiles.tenantIds }, TODAY);
+    expect(rows.map((row) => row.contractId).sort()).toEqual([residentA.contract.id, second.contract.id].sort());
+    expect(await loadContractBalances(org.id, { tenantIds: [] }, TODAY)).toEqual([]);
+
+    const other = await seedCommunity();
+    expect(await portalProfilesFor(other.org.id, residentA.profile.id)).toEqual({ tenantId: null, tenantIds: [], isDeveloper: false, isCommittee: false });
+  });
 });

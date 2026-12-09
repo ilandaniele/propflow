@@ -43,10 +43,14 @@ export type ActivityAction = keyof typeof ACTION_MODULE;
 
 export const ACTIVITY_ACTIONS = Object.keys(ACTION_MODULE) as ActivityAction[];
 
-/** Actions tenants see in the portal feed; everything else is admin-only audit. */
+/**
+ * Actions tenants see in the portal feed; everything else is admin-only audit.
+ * expense_recorded stays out: its summary is the free-text expense description, visible org-wide.
+ * The remaining summaries carry no unit or tenant: announcements only for audience 'all', cleanings only
+ * without a unit, incident resolutions none.
+ */
 export const FEED_ACTIONS = [
   'announcement_published',
-  'expense_recorded',
   'incident_resolved',
   'cleaning_scheduled',
 ] as const satisfies readonly ActivityAction[];

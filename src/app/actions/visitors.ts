@@ -9,6 +9,7 @@ import { Errors, ok } from '@/lib/errors';
 import type { AuthContext } from '@/lib/auth/guards';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
+import { orgOwnsRefs } from '@/lib/org-refs';
 import type { ActionResult } from '@/lib/errors';
 import { VisitorLogSchema, UpdateVisitorLogSchema } from '@/lib/schemas/community';
 import { AuthorizedVisitorSchema, RemoveAuthorizedVisitorSchema } from '@/lib/visitors/schemas';
@@ -46,6 +47,9 @@ export async function createVisitorLog(
     // another tenant via a client-supplied host_tenant_id.
     hostTenantId = tenantUnit.tenantId;
     propertyId = tenantUnit.propertyId;
+  } else if (!(await orgOwnsRefs(ctx.orgId, { tenantId: hostTenantId, unitId, propertyId }))) {
+    // Admin-supplied references must belong to the caller's org.
+    return Errors.NOT_FOUND();
   }
 
   try {

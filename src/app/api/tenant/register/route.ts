@@ -13,7 +13,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { profiles, tenants } from '@/lib/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, asc } from 'drizzle-orm';
 import { tenantRegistrationSchema } from '@/lib/schemas/tenantRegistration';
 import { log } from '@/lib/log';
 import { actionRateLimit, getClientIp } from '@/lib/ratelimit';
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   // Resolve org_id from profile (may not exist yet for new users) — Drizzle (AC1)
   const profileRows = await db
-    .select({ id: profiles.id, orgId: profiles.orgId, role: profiles.role })
+    .select({ id: profiles.id, orgId: profiles.orgId, role: profiles.role, email: profiles.email })
     .from(profiles)
     .where(eq(profiles.userId, user.id))
     .limit(1);
@@ -92,18 +92,28 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  // Step 3: check for duplicate tenant in this org — Drizzle (AC1, AC8: org scoped)
-  const existingRows = await db
-    .select({ id: tenants.id })
+  // Step 3: the email always comes from the authenticated account, never from the body, so a caller
+  // cannot register a row under someone else's address nor probe which emails are tenants.
+  const sessionEmail = (user.email ?? profileRow.email ?? '').trim().toLowerCase();
+  if (!sessionEmail) {
+    return NextResponse.json(
+      { error: { code: 'NO_EMAIL', message: 'Your account has no email address.' } },
+      { status: 422 }
+    );
+  }
+
+  // Already registered: answer exactly as for a fresh registration (own row only), no 409 — Drizzle (AC1, AC8: org scoped)
+  const [existing] = await db
+    .select({ id: tenants.id, email: tenants.email, fullName: tenants.fullName })
     .from(tenants)
-    .where(and(eq(tenants.orgId, orgId), eq(tenants.email!, data.email)))
+    .where(and(eq(tenants.orgId, orgId), eq(tenants.profileId, user.id)))
+    .orderBy(asc(tenants.createdAt), asc(tenants.id))
     .limit(1);
 
-  if (existingRows.length > 0) {
-    return NextResponse.json(
-      { error: { code: 'DUPLICATE_TENANT', message: 'A tenant with this email already exists in your organization.' } },
-      { status: 409 }
-    );
+  if (existing) {
+    return NextResponse.json({
+      tenant: { id: existing.id, email: existing.email, full_name: existing.fullName },
+    });
   }
 
   // Step 4: insert tenant row — Drizzle (AC1)
@@ -117,7 +127,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         orgId,
         profileId:              user.id,
         fullName,
-        email:                  data.email,
+        email:                  sessionEmail,
         phone:                  data.phone,
         documentNumber:         data.dni ?? null,
         dateOfBirth:            data.birth_date ?? null,

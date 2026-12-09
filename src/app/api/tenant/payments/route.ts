@@ -45,6 +45,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     .select({ id: tenants.id })
     .from(tenants)
     .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
+    .orderBy(asc(tenants.createdAt), asc(tenants.id))
     .limit(1);
 
   if (tenantRows.length === 0) {

@@ -26,7 +26,7 @@ export function GrantCommitteeForm({ tenantId, properties }: { tenantId: string;
         ))}
       </select>
       <Button type="submit" size="sm" loading={pending}>{t('grant')}</Button>
-      {state.error && <span className="text-xs text-red-600" role="alert">{t('error')}</span>}
+      {state.error && <span className="text-xs text-red-600" role="alert">{state.error.code === 'NOT_RESIDENT' ? t('notResident') : t('error')}</span>}
     </form>
   );
 }

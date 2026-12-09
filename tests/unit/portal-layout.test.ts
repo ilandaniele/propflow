@@ -92,7 +92,7 @@ vi.mock('@/lib/memberships/queries', () => ({
 }));
 
 vi.mock('@/lib/community-roles/queries', () => ({
-  portalProfilesFor: vi.fn().mockResolvedValue({ tenantId: null, isDeveloper: false, isCommittee: false }),
+  portalProfilesFor: vi.fn().mockResolvedValue({ tenantId: null, tenantIds: [], isDeveloper: false, isCommittee: false }),
 }));
 
 vi.mock('@/components/communities/CommunitySwitcher', () => ({

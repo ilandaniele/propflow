@@ -42,15 +42,13 @@ beforeEach(() => {
 describe('POST /api/ai/chat', () => {
   const call = async () => (await import('@/app/api/ai/chat/route')).POST(request('/api/ai/chat'));
 
-  it('403s restricted staff and lets full admins and tenants through to the rate limiter', async () => {
-    for (const ctx of [FINANCE, OPERATIONS, VIEWER]) {
+  it('403s tenants and restricted staff, and lets only full admins through to the rate limiter', async () => {
+    for (const ctx of [FINANCE, OPERATIONS, VIEWER, TENANT]) {
       session.ctx = ctx;
       expect((await call()).status).toBe(403);
     }
-    for (const ctx of [FULL_ADMIN, TENANT]) {
-      session.ctx = ctx;
-      expect((await call()).status).toBe(429);
-    }
+    session.ctx = FULL_ADMIN;
+    expect((await call()).status).toBe(429);
   });
 
   it('401s when unauthenticated', async () => {

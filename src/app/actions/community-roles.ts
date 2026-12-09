@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/guards';
-import { Errors, ok } from '@/lib/errors';
+import { Errors, err, ok } from '@/lib/errors';
 import type { ActionResult } from '@/lib/errors';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
@@ -20,7 +20,8 @@ export async function grantCommittee(_prev: ActionResult, formData: FormData): P
   const { tenant_id: tenantId, property_id: propertyId } = parsed.data;
 
   const granted = await grantCommitteeRole({ orgId: ctx.orgId, tenantId, propertyId, createdBy: ctx.userId });
-  if (granted === null) return Errors.NOT_FOUND();
+  if (granted === 'not_found') return Errors.NOT_FOUND();
+  if (granted === 'not_resident') return err('NOT_RESIDENT', 'The tenant needs an active contract in this property to join its committee');
   if (!granted.created) return ok(undefined);
 
   log.adminAction(ctx.userId, 'grant_committee_role', 'tenant', tenantId);

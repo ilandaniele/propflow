@@ -5218,7 +5218,8 @@
       "propertyPlaceholder": "Escolher prédio",
       "grant": "Adicionar ao comitê",
       "revoke": "Remover",
-      "error": "Não foi possível salvar a alteração."
+      "error": "Não foi possível salvar a alteração.",
+      "notResident": "Não é possível adicionar: o inquilino precisa de um contrato ativo neste prédio."
     },
     "committee": {
       "title": "Comitê",
@@ -5240,7 +5241,8 @@
       "funds": "Fundos",
       "noFunds": "Sem fundos cadastrados.",
       "assemblies": "Assembleias",
-      "noAssemblies": "Sem assembleias."
+      "noAssemblies": "Sem assembleias.",
+      "formerOccupantsDebt": "Dívida de ocupantes anteriores"
     },
     "developer": {
       "title": "Minhas unidades",

@@ -20,7 +20,7 @@ describe('activity actions', () => {
   });
 
   it('keeps audit actions out of the tenant feed', () => {
-    for (const action of ['payment_approved', 'charge_created', 'statement_sent', 'api_key_created'] as const) {
+    for (const action of ['payment_approved', 'charge_created', 'statement_sent', 'api_key_created', 'expense_recorded'] as const) {
       expect(FEED_ACTIONS as readonly string[]).not.toContain(action);
     }
   });

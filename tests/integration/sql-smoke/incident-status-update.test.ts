@@ -127,4 +127,16 @@ describe('updateIncident status change', () => {
     expect(await inbox(db, profile.id)).toHaveLength(0);
     expect(await listIncidentStatusEvents(other.id, incident.id)).toHaveLength(0);
   });
+
+  it('never resolves the tenant of another org to notify', async () => {
+    const { db } = smoke;
+    const { org, admin, incident } = await seedIncident(db, false);
+    const foreign = await seedIncident(db, true);
+    const [foreignTenant] = await db.select().from(schema.tenants).where(eq(schema.tenants.id, foreign.incident.tenantId!));
+    await db.update(schema.incidents).set({ tenantId: foreignTenant.id }).where(eq(schema.incidents.id, incident.id));
+    authBox.ctx = { userId: admin.id, orgId: org.id };
+
+    expect((await updateIncident({}, form({ id: incident.id, status: 'solved' }))).error).toBeUndefined();
+    expect(await inbox(db, foreign.profile.id)).toHaveLength(0);
+  });
 });

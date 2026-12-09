@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { requireTenant } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
 import { tenants, incidents } from '@/lib/db/schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, asc, desc } from 'drizzle-orm';
 import { Card } from '@/components/ui/Card';
 import { StatusPill, PriorityPill } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -21,6 +21,7 @@ export default async function PortalIncidentsPage() {
     .select({ id: tenants.id })
     .from(tenants)
     .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
+    .orderBy(asc(tenants.createdAt), asc(tenants.id))
     .limit(1);
 
   const tenantRecord = tenantRows[0] ?? null;

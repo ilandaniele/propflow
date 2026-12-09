@@ -18,9 +18,9 @@ export default async function DeveloperUnitsPage() {
     portalProfilesFor(ctx.orgId, ctx.userId),
     getTranslations('communityRoles.developer'),
   ]);
-  if (!profiles.isDeveloper || !profiles.tenantId) notFound();
+  if (!profiles.isDeveloper || profiles.tenantIds.length === 0) notFound();
 
-  const contracts = await loadContractBalances(ctx.orgId, { tenantId: profiles.tenantId }, limaToday());
+  const contracts = await loadContractBalances(ctx.orgId, { tenantIds: profiles.tenantIds }, limaToday());
 
   return (
     <div className="p-4 pb-20 sm:pb-4 space-y-4">

@@ -83,6 +83,12 @@ export default async function CommitteePage({ searchParams }: Props) {
             </tbody>
           </table>
         )}
+        {report.formerOccupantsDebtCents > 0 && (
+          <p className="mt-3 flex justify-between border-t border-slate-100 pt-3 text-sm">
+            <span className="text-slate-700">{t('formerOccupantsDebt')}</span>
+            <span className="tabular-nums text-red-700">{money(report.formerOccupantsDebtCents)}</span>
+          </p>
+        )}
       </Card>
 
       <Card>

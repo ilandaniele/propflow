@@ -5218,7 +5218,8 @@
       "propertyPlaceholder": "Elegir edificio",
       "grant": "Agregar al comité",
       "revoke": "Quitar",
-      "error": "No se pudo guardar el cambio."
+      "error": "No se pudo guardar el cambio.",
+      "notResident": "No se puede agregar: el inquilino necesita un contrato activo en este edificio."
     },
     "committee": {
       "title": "Comité",
@@ -5240,7 +5241,8 @@
       "funds": "Fondos",
       "noFunds": "Sin fondos registrados.",
       "assemblies": "Asambleas",
-      "noAssemblies": "Sin asambleas."
+      "noAssemblies": "Sin asambleas.",
+      "formerOccupantsDebt": "Deuda de ocupantes anteriores"
     },
     "developer": {
       "title": "Mis unidades",

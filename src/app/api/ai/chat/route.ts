@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { db } from '@/lib/db';
 import { aiChatMessages } from '@/lib/db/schema';
-import { isTenantOrFullAdmin, requireUser } from '@/lib/auth/guards';
+import { requireUser } from '@/lib/auth/guards';
 import { Errors } from '@/lib/errors';
 import { aiChatRateLimit } from '@/lib/ratelimit';
 import { assertServerEnv } from '@/lib/env';
@@ -30,7 +30,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try { ctx = await requireUser(); } catch {
     return NextResponse.json(Errors.UNAUTHORIZED(), { status: 401 });
   }
-  if (!isTenantOrFullAdmin(ctx)) return NextResponse.json(Errors.FORBIDDEN(), { status: 403 });
+  // buildOrgContext carries org-wide finance aggregates: full admins only, never tenants or restricted staff.
+  if (ctx.role !== 'admin' || ctx.staffRole !== null) return NextResponse.json(Errors.FORBIDDEN(), { status: 403 });
 
   // Rate limit: 20/day/user + 5/min/user + 500/day/org (fail-closed — LLM10)
   const rl = aiChatRateLimit(ctx.userId, ctx.orgId);

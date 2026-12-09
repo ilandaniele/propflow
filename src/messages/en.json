@@ -5218,7 +5218,8 @@
       "propertyPlaceholder": "Choose a building",
       "grant": "Add to committee",
       "revoke": "Remove",
-      "error": "The change could not be saved."
+      "error": "The change could not be saved.",
+      "notResident": "Cannot add: the tenant needs an active contract in this building."
     },
     "committee": {
       "title": "Committee",
@@ -5240,7 +5241,8 @@
       "funds": "Funds",
       "noFunds": "No funds yet.",
       "assemblies": "Assemblies",
-      "noAssemblies": "No assemblies."
+      "noAssemblies": "No assemblies.",
+      "formerOccupantsDebt": "Debt from previous occupants"
     },
     "developer": {
       "title": "My units",

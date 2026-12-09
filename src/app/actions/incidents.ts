@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { incidents, incidentComments, incidentStatusEvents, tenants, notificationInbox } from '@/lib/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, asc } from 'drizzle-orm';
 import { canStaffWrite, requireStaff, requireUser } from '@/lib/auth/guards';
 import { attachIncidentPhoto, photoFromForm, validateIncidentPhoto } from '@/lib/incidents/photo';
 import { Errors, ok } from '@/lib/errors';
@@ -13,6 +13,8 @@ import {
   AddCommentSchema,
 } from '@/lib/schemas/incident';
 import { log } from '@/lib/log';
+import { mutationRateLimit } from '@/lib/ratelimit';
+import { orgOwnsRefs } from '@/lib/org-refs';
 import { saveIncidentSchedule } from '@/lib/incidents/schedule';
 import { recordActivity } from '@/lib/activity/record';
 import { tenantOwnsIncident } from '@/lib/incidents/ownership';
@@ -28,6 +30,7 @@ export async function createIncident(
   let ctx;
   try { ctx = await requireUser(); } catch { return Errors.UNAUTHORIZED(); }
   if (!canStaffWrite(ctx, 'operations')) return Errors.FORBIDDEN();
+  if (!mutationRateLimit(ctx.userId, 'create-incident').success) return Errors.RATE_LIMITED();
 
   const parsed = CreateIncidentSchema.safeParse(Object.fromEntries(
     [...formData.entries()].filter(([, v]) => typeof v === 'string')
@@ -51,14 +54,17 @@ export async function createIncident(
         .select({ id: tenants.id })
         .from(tenants)
         .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
+        .orderBy(asc(tenants.createdAt), asc(tenants.id))
         .limit(1),
       findTenantActiveUnit(ctx.orgId, ctx.userId),
     ]);
-    tenantId = tenantRows[0]?.id ?? null;
+    tenantId = activeUnit?.tenantId ?? tenantRows[0]?.id ?? null;
     unitId = activeUnit?.unitId ?? null;
     propertyId = activeUnit?.propertyId ?? null;
   } else {
     tenantId = parsed.data.tenant_id || null;
+    // Admin-supplied references must belong to the caller's org, never to another one.
+    if (!(await orgOwnsRefs(ctx.orgId, { tenantId, unitId, propertyId }))) return Errors.NOT_FOUND();
   }
 
   // Insert incident row first — DB generates the real UUID.
@@ -111,7 +117,7 @@ export async function updateIncident(
   const existing = await db
     .select({ id: incidents.id, status: incidents.status, title: incidents.title, tenantProfileId: tenants.profileId })
     .from(incidents)
-    .leftJoin(tenants, eq(tenants.id, incidents.tenantId))
+    .leftJoin(tenants, and(eq(tenants.id, incidents.tenantId), eq(tenants.orgId, ctx.orgId)))
     .where(and(eq(incidents.id, id), eq(incidents.orgId, ctx.orgId)))
     .limit(1);
 

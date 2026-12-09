@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import { eq } from 'drizzle-orm';
 import * as schema from '@/lib/db/schema';
 import { createSmokeDb, seedOrg, seedProfile, seedProperty, type SmokeDb } from './setup';
 
@@ -40,7 +41,7 @@ describe('visitor access queries (real SQL)', () => {
     const active = await seedTenantWithUnit(smoke.db, 'active');
     const ended = await seedTenantWithUnit(smoke.db, 'terminated');
 
-    expect(await findTenantActiveUnit(active.orgId, active.profileId)).toEqual({ tenantId: active.tenantId, unitId: active.unitId, propertyId: active.propertyId });
+    expect(await findTenantActiveUnit(active.orgId, active.profileId)).toEqual({ tenantId: active.tenantId, unitId: active.unitId, propertyId: active.propertyId, since: '2026-01-01' });
     expect(await findTenantActiveUnit(ended.orgId, ended.profileId)).toBeNull();
     expect(await findTenantActiveUnit(ended.orgId, active.profileId)).toBeNull();
   });
@@ -59,6 +60,44 @@ describe('visitor access queries (real SQL)', () => {
     expect(byCode.map((v) => [v.visitorName, v.unitLabel])).toEqual([['Uno', 'A1']]);
     expect((await listVisitorLogs(a.orgId, { unitId: a.otherUnitId })).map((v) => v.visitorName)).toEqual(['Dos']);
     expect(await listVisitorLogs(a.orgId)).toHaveLength(2);
+  });
+
+  it('shows a new occupant only what was recorded since their contract started, plus visits they host', async () => {
+    const q = await import('@/lib/visitors/queries');
+    const a = await seedTenantWithUnit(smoke.db, 'active');
+    const [tenant] = await smoke.db.select().from(schema.tenants).where(eq(schema.tenants.id, a.tenantId));
+    const before = new Date('2025-12-01T10:00:00Z');
+    const after = new Date('2026-02-01T10:00:00Z');
+    const [previous] = await smoke.db.insert(schema.tenants).values({ orgId: a.orgId, fullName: 'Previous', unitId: a.unitId }).returning();
+    await smoke.db.insert(schema.visitorLogs).values([
+      { orgId: a.orgId, createdBy: a.profileId, unitId: a.unitId, visitorName: 'Old guest', visitDate: '2025-12-01', hostTenantId: previous.id, createdAt: before },
+      { orgId: a.orgId, createdBy: a.profileId, unitId: a.unitId, visitorName: 'Old own guest', visitDate: '2025-12-02', hostTenantId: tenant.id, createdAt: before },
+      { orgId: a.orgId, createdBy: a.profileId, unitId: a.unitId, visitorName: 'New guest', visitDate: '2026-02-01', createdAt: after },
+    ]);
+    await smoke.db.insert(schema.authorizedVisitors).values([
+      { orgId: a.orgId, unitId: a.unitId, fullName: 'Old driver', createdAt: before },
+      { orgId: a.orgId, unitId: a.unitId, fullName: 'Own old nanny', createdBy: a.profileId, createdAt: before },
+      { orgId: a.orgId, unitId: a.unitId, fullName: 'New nanny', createdAt: after },
+    ]);
+
+    const unit = await q.findTenantActiveUnit(a.orgId, a.profileId);
+    const resident = { since: unit!.since, tenantId: a.tenantId, profileId: a.profileId };
+    const logs = await q.listVisitorLogs(a.orgId, { unitId: a.unitId, resident });
+    expect(logs.map((v) => v.visitorName).sort()).toEqual(['New guest', 'Old own guest']);
+    const authorized = await q.listAuthorizedVisitors(a.orgId, a.unitId, resident);
+    expect(authorized.map((v) => v.fullName).sort()).toEqual(['New nanny', 'Own old nanny']);
+    expect(await q.listVisitorLogs(a.orgId, { unitId: a.unitId })).toHaveLength(3);
+  });
+
+  it('picks the oldest tenant record deterministically when a profile has several', async () => {
+    const { findTenantActiveUnit } = await import('@/lib/visitors/queries');
+    const a = await seedTenantWithUnit(smoke.db, 'active');
+    const [later] = await smoke.db.insert(schema.tenants)
+      .values({ orgId: a.orgId, fullName: 'Duplicate', profileId: a.profileId, createdAt: new Date('2030-01-01T00:00:00Z') }).returning();
+    await smoke.db.insert(schema.contracts).values({
+      orgId: a.orgId, tenantId: later.id, unitId: a.otherUnitId, startDate: '2026-03-01', monthlyRent: '800.00', status: 'active',
+    });
+    for (let i = 0; i < 3; i++) expect((await findTenantActiveUnit(a.orgId, a.profileId))?.tenantId).toBe(a.tenantId);
   });
 
   it('lists authorized visitors per unit and deletes only within scope', async () => {
