@@ -36,6 +36,7 @@ import { NotesTab } from './_tabs/NotesTab';
 import { PortalPreviewTab } from './_tabs/PortalPreviewTab';
 import type { ActivityEvent } from '@/lib/tenants/activity-feed';
 import { CustomFieldsCard } from '@/components/custom-fields/CustomFieldsCard';
+import { CommitteeRolesCard } from '@/components/community-roles/CommitteeRolesCard';
 
 export const metadata: Metadata = { title: 'Tenant Details' };
 
@@ -208,6 +209,7 @@ export default async function TenantDetailPage({ params }: Props) {
             tenantId={id}
           />
           <CustomFieldsCard orgId={ctx.orgId} entityType="tenant" entityId={id} />
+          <CommitteeRolesCard orgId={ctx.orgId} tenantId={id} />
         </div>
       ),
     },

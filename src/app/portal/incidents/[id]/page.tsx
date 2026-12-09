@@ -10,6 +10,7 @@ import { StatusPill, PriorityPill } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
 import { PortalCommentForm } from './PortalCommentForm';
 import { formatDate, formatDateTime } from '@/lib/format-date';
+import { tenantOwnsIncident } from '@/lib/incidents/ownership';
 
 export const metadata: Metadata = { title: 'Incident Details' };
 
@@ -19,6 +20,8 @@ export default async function PortalIncidentDetailPage({ params }: Props) {
   const { id } = await params;
   let ctx;
   try { ctx = await requireTenant(); } catch { redirect('/login'); }
+
+  if (!(await tenantOwnsIncident(ctx.orgId, ctx.userId, id))) notFound();
 
   const [incidentRows, commentRows] = await Promise.all([
     db

@@ -91,6 +91,10 @@ vi.mock('@/lib/memberships/queries', () => ({
   listUserCommunities: (userId: string) => mockListUserCommunities(userId),
 }));
 
+vi.mock('@/lib/community-roles/queries', () => ({
+  portalProfilesFor: vi.fn().mockResolvedValue({ tenantId: null, tenantIds: [], isDeveloper: false, isCommittee: false }),
+}));
+
 vi.mock('@/components/communities/CommunitySwitcher', () => ({
   CommunitySwitcher: vi.fn(() => null),
 }));

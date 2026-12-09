@@ -29,14 +29,14 @@ describe('activity feed (real SQL)', () => {
     const other = await seedOrg(smoke.db);
     const admin = await seedProfile(smoke.db, org.id, { email: `a-${crypto.randomUUID()}@example.com` });
 
-    await recordActivity({ orgId: org.id, actorId: admin.id, action: 'expense_recorded', resourceType: 'expense', summary: 'x'.repeat(300) });
+    await recordActivity({ orgId: org.id, actorId: admin.id, action: 'announcement_published', resourceType: 'announcement', summary: 'x'.repeat(300) });
     await smoke.db.insert(schema.activityEvents).values([
       { orgId: org.id, actorId: admin.id, action: 'incident_resolved', resourceType: 'incident', createdAt: new Date('2026-01-15T12:00:00Z') },
       { orgId: other.id, action: 'announcement_published', resourceType: 'announcement' },
     ]);
 
     const all = await listActivity(org.id);
-    expect(all.map((e) => e.action)).toEqual(['expense_recorded', 'incident_resolved']);
+    expect(all.map((e) => e.action)).toEqual(['announcement_published', 'incident_resolved']);
     expect(all[0].summary).toHaveLength(200);
 
     const january = await listActivity(org.id, resolveActivityRange({ from: '2026-01-01', to: '2026-01-31' }));

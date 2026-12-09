@@ -13,6 +13,9 @@ import { getSignedUrl } from '@/lib/storage/index';
 import { isSafeOrgScopedPath } from '@/lib/storage/path';
 import { Errors } from '@/lib/errors';
 import { log } from '@/lib/log';
+import { db } from '@/lib/db';
+import { tenants } from '@/lib/db/schema';
+import { and, eq } from 'drizzle-orm';
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   let ctx;
@@ -24,6 +27,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const path = request.nextUrl.searchParams.get('path');
   if (!isSafeOrgScopedPath(path, ctx.orgId)) {
     return NextResponse.json(Errors.NOT_FOUND(), { status: 404 });
+  }
+  if (ctx.role === 'tenant') {
+    const own = await db
+      .select({ id: tenants.id })
+      .from(tenants)
+      .where(and(eq(tenants.orgId, ctx.orgId), eq(tenants.profileId, ctx.userId), eq(tenants.photoUrl, path)))
+      .limit(1);
+    if (!own.length) return NextResponse.json(Errors.NOT_FOUND(), { status: 404 });
   }
 
   // Generate signed URL via R2 storage lib (AC1: no supabase.storage calls)

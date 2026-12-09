@@ -19,9 +19,10 @@ export default async function PortalVisitorsPage() {
     );
   }
 
+  const resident = { since: tenantUnit.since, tenantId: tenantUnit.tenantId, profileId: ctx.userId };
   const [visitors, authorized] = await Promise.all([
-    listVisitorLogs(ctx.orgId, { unitId: tenantUnit.unitId }),
-    listAuthorizedVisitors(ctx.orgId, tenantUnit.unitId),
+    listVisitorLogs(ctx.orgId, { unitId: tenantUnit.unitId, resident }),
+    listAuthorizedVisitors(ctx.orgId, tenantUnit.unitId, resident),
   ]);
 
   return (

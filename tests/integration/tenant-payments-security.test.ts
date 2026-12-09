@@ -35,7 +35,7 @@ vi.mock('@/lib/auth/guards', () => ({
 // ── Mock @/lib/db — route uses Drizzle db directly ────────────────────────────
 //
 // The route chains:
-//   db.select({id}).from(tenants).where(and(eq(...), eq(...))).limit(1) → tenantRows
+//   db.select({id}).from(tenants).where(and(eq(...), eq(...))).orderBy(...).limit(1) → tenantRows
 //   db.select({...}).from(payments).leftJoin(...).where(...).orderBy(...).limit(n).offset(n) → rows
 //   db.select({value: sqlCount()}).from(payments).where(...) → countRows
 //
@@ -60,9 +60,11 @@ vi.mock('@/lib/db', () => ({
               return [];
             }),
             orderBy: vi.fn(() => ({
-              limit: vi.fn(() => ({
-                offset: vi.fn(async () => state.payments),
-              })),
+              // Tenant lookup (first select) awaits limit(1) directly; the payments page chains .offset().
+              limit: vi.fn(() => Object.assign(
+                Promise.resolve(callNum === 1 ? [{ id: state.tenantId }] : []),
+                { offset: vi.fn(async () => state.payments) },
+              )),
             })),
           })),
           leftJoin: vi.fn(function chainLeftJoin() {

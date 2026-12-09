@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireTenant } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
-import { profiles, payments } from '@/lib/db/schema';
+import { profiles, payments, tenants } from '@/lib/db/schema';
 import { eq, and, inArray } from 'drizzle-orm';
 import { parsePaymentsCsv } from '@/lib/csv/parsePaymentsCsv';
 
@@ -68,7 +68,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const existingRows = await db
       .select({ externalPaymentId: payments.externalPaymentId })
       .from(payments)
-      .where(and(eq(payments.orgId, ctx.orgId), inArray(payments.externalPaymentId, externalIds)));
+      .innerJoin(tenants, and(eq(tenants.id, payments.tenantId), eq(tenants.orgId, ctx.orgId)))
+      .where(and(
+        eq(payments.orgId, ctx.orgId),
+        eq(tenants.profileId, ctx.userId),
+        inArray(payments.externalPaymentId, externalIds),
+      ));
     duplicates = existingRows.map(r => r.externalPaymentId).filter((v): v is string => v !== null);
   }
 

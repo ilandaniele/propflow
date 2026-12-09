@@ -45,6 +45,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     .select({ id: tenants.id })
     .from(tenants)
     .where(and(eq(tenants.profileId, ctx.userId), eq(tenants.orgId, ctx.orgId)))
+    .orderBy(asc(tenants.createdAt), asc(tenants.id))
     .limit(1);
 
   if (tenantRows.length === 0) {
@@ -82,9 +83,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         unitLabel:    units.label,
       })
       .from(payments)
-      .leftJoin(contracts,   eq(payments.contractId, contracts.id))
-      .leftJoin(properties,  eq(contracts.unitId,    properties.id))
-      .leftJoin(units,       eq(contracts.unitId,    units.id))
+      .leftJoin(contracts,   and(eq(payments.contractId, contracts.id), eq(contracts.orgId, ctx.orgId)))
+      .leftJoin(units,       and(eq(contracts.unitId, units.id), eq(units.orgId, ctx.orgId)))
+      .leftJoin(properties,  and(eq(units.propertyId, properties.id), eq(properties.orgId, ctx.orgId)))
       .where(whereClause)
       .orderBy(sortOrder)
       .limit(limit)

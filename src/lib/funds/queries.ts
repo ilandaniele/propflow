@@ -116,7 +116,23 @@ export async function listFunds(orgId: string, page: number): Promise<{ items: F
     db.select({ total: count() }).from(funds).where(eq(funds.orgId, orgId)),
   ]);
 
+  return { items: await withBalances(orgId, rows), total };
+}
+
+const EMPTY_BALANCE: FundBalance = { billedCents: 0, collectedCents: 0, spentCents: 0, balanceCents: 0 };
+
+async function withBalances<T extends { id: string }>(orgId: string, rows: T[]): Promise<Array<T & FundBalance>> {
   const balances = await loadBalances(orgId, rows.map((row) => row.id));
-  const empty: FundBalance = { billedCents: 0, collectedCents: 0, spentCents: 0, balanceCents: 0 };
-  return { items: rows.map((row) => ({ ...row, ...(balances.get(row.id) ?? empty) })), total };
+  return rows.map((row) => ({ ...row, ...(balances.get(row.id) ?? EMPTY_BALANCE) }));
+}
+
+/** Every fund of one property with its balance; a property holds a handful of funds, so no paging. */
+export async function listPropertyFunds(orgId: string, propertyId: string): Promise<Array<FundRecord & FundBalance>> {
+  const rows = await db
+    .select(fundColumns)
+    .from(funds)
+    .where(and(eq(funds.orgId, orgId), eq(funds.propertyId, propertyId)))
+    .orderBy(asc(funds.name))
+    .limit(MAX_FUND_OPTIONS);
+  return withBalances(orgId, rows);
 }

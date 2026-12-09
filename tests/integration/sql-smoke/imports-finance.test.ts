@@ -7,7 +7,7 @@
 
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { NextRequest } from 'next/server';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import * as schema from '@/lib/db/schema';
 import { createSmokeDb, seedOrg, seedProfile, seedProperty, type SmokeDb } from './setup';
 
@@ -70,7 +70,7 @@ describe('POST /api/admin/payments/import (real SQL)', () => {
     auth.ctx = { userId: admin.id, orgId: org.id, role: 'admin' };
     const { POST } = await import('@/app/api/admin/payments/import/route');
 
-    const withIds = Array.from({ length: 80 }, (_, i) => `2024-03-15,850.5,PEN,approved,transfer,ana@example.com,PAY-${i}`);
+    const withIds = Array.from({ length: 80 }, (_, i) => `2024-03-15,850.5,PEN,${i === 79 ? 'pending' : 'approved'},transfer,ana@example.com,PAY-${i}`);
     const plain = Array.from({ length: 70 }, () => '2024-03-16,100,PEN,pending,cash,ana@example.com,');
     const res = await POST(csvRequest('/api/admin/payments/import', header, [...withIds, ...plain]));
 
@@ -81,12 +81,17 @@ describe('POST /api/admin/payments/import (real SQL)', () => {
     expect(rows.every((r) => r.contractId === contract.id && r.tenantId === tenant.id)).toBe(true);
     expect(rows.find((r) => r.externalPaymentId === 'PAY-0')?.amount).toBe('850.5');
 
-    const again = await POST(csvRequest('/api/admin/payments/import', header, ['2024-03-20,900,PEN,approved,card,ana@example.com,PAY-0']));
-    expect(await again.json()).toMatchObject({ updated: 1, failed: 0 });
+    const again = await POST(csvRequest('/api/admin/payments/import', header, [
+      '2024-03-20,900,PEN,approved,card,ana@example.com,PAY-0',
+      '2024-03-20,900,PEN,approved,card,ana@example.com,PAY-79',
+    ]));
+    expect(await again.json()).toMatchObject({ failed: 0 });
     const upserted = await db.select().from(schema.payments)
-      .where(and(eq(schema.payments.orgId, org.id), eq(schema.payments.externalPaymentId, 'PAY-0')));
-    expect(upserted).toHaveLength(1);
-    expect(upserted[0]).toMatchObject({ amount: '900', paidAt: '2024-03-20' });
+      .where(and(eq(schema.payments.orgId, org.id), inArray(schema.payments.externalPaymentId, ['PAY-0', 'PAY-79'])));
+    expect(upserted).toHaveLength(2);
+    // An already approved payment is final; a pending one is updated.
+    expect(upserted.find((r) => r.externalPaymentId === 'PAY-0')).toMatchObject({ amount: '850.5', paidAt: '2024-03-15', status: 'approved' });
+    expect(upserted.find((r) => r.externalPaymentId === 'PAY-79')).toMatchObject({ amount: '900', paidAt: '2024-03-20', status: 'approved' });
   });
 
   it('a failing row rolls back the whole import and marks the log failed', async () => {
