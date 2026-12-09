@@ -157,7 +157,8 @@
     "auditLog": "Audit log",
     "accounting": "Accounting",
     "insurance": "Insurance",
-    "payroll": "Payroll"
+    "payroll": "Payroll",
+    "unitDeliveries": "Unit deliveries"
   },
   "tenants": {
     "title": "Tenants",
@@ -1084,7 +1085,8 @@
       "floor": "Floor",
       "view": "View"
     },
-    "maintenanceTab": "Maintenance"
+    "maintenanceTab": "Maintenance",
+    "transferTab": "Transfer"
   },
   "landing": {
     "nav": {
@@ -4013,6 +4015,8 @@
       "payments_imported": "Imported payments",
       "charge_created": "Created a charge",
       "unit_areas_updated": "Updated unit areas",
+      "unit_transferred": "Transferred a unit",
+      "tenant_developer_updated": "Changed a tenant's developer flag",
       "late_fee_waived": "Waived a late fee",
       "statements_generated": "Generated statements",
       "statement_sent": "Sent a statement",
@@ -5082,6 +5086,59 @@
       "daysLabel": "Days before",
       "save": "Save",
       "saved": "Saved"
+    }
+  },
+  "unitTransfers": {
+    "title": "Transfer unit",
+    "subtitle": "Change who is responsible for the unit from the delivery date. The month's charges are prorated by day and each party keeps its own history and debt.",
+    "deliveryDate": "Delivery date",
+    "existingParty": "New responsible party",
+    "newPartyOption": "Create a new party",
+    "newPartyHint": "New party (only if you did not pick one above)",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "prorationHint": "Days before delivery stay with the current party; from delivery on, with the new one. Charges for later months move entirely to the new party.",
+    "noContract": "This unit has no active contract to transfer.",
+    "endsContractOf": "This ends the contract of {name} and starts one for the new party.",
+    "notDeveloperHint": "The contract holder, {name}, is not flagged as developer, so it cannot be transferred.",
+    "contractToEnd": "Contract to end",
+    "contractPlaceholder": "Pick the contract",
+    "submit": "Transfer unit",
+    "done": "Unit transferred.",
+    "history": "Transfer history",
+    "historyEmpty": "This unit has no transfers.",
+    "historyRow": "{from} → {to}",
+    "errors": {
+      "NO_ACTIVE_CONTRACT": "The unit has no active contract to transfer.",
+      "SAME_PARTY": "The new party already holds the unit.",
+      "DELIVERY_BEFORE_START": "The delivery date must be after the current contract starts.",
+      "PERIOD_CLOSED": "A period touched by the transfer is closed (delivery month, a charge period or due date).",
+      "VALIDATION_ERROR": "Check the data: give a date and either pick a party or type a new one's name, not both.",
+      "generic": "The unit could not be transferred.",
+      "MULTIPLE_ACTIVE_CONTRACTS": "The unit has several active contracts: pick the one to transfer.",
+      "NOT_DEVELOPER": "Only contracts held by a party flagged as developer can be transferred.",
+      "DELIVERY_IN_FUTURE": "The delivery date cannot be in the future.",
+      "DELIVERY_AFTER_END": "The delivery date is after the contract ends.",
+      "TOO_MANY_CHARGES": "The contract has too many charges to transfer automatically.",
+      "TRANSFER_HAS_PAYMENT_INTENTS": "A charge to transfer has an open or completed online payment.",
+      "TRANSFER_HAS_PAYMENTS": "Approved payments already cover a charge that would be transferred.",
+      "CONFLICT": "The unit changed while it was being transferred. Review it and try again."
+    },
+    "deliveries": {
+      "title": "Unit deliveries",
+      "subtitle": "Units pending delivery and delivered, per developer.",
+      "markTitle": "Flag a party as developer",
+      "markLabel": "Party",
+      "markPlaceholder": "Pick a party",
+      "mark": "Flag as developer",
+      "unmark": "Remove flag",
+      "error": "Could not save.",
+      "empty": "No developers flagged yet.",
+      "pending": "Pending delivery ({count})",
+      "delivered": "Delivered ({count})",
+      "none": "None.",
+      "since": "Since {date}"
     }
   }
 }

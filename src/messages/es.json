@@ -157,7 +157,8 @@
     "auditLog": "Auditoría",
     "accounting": "Contabilidad",
     "insurance": "Seguros",
-    "payroll": "Remuneraciones"
+    "payroll": "Remuneraciones",
+    "unitDeliveries": "Entregas de unidades"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1084,7 +1085,8 @@
       "floor": "Piso",
       "view": "Ver"
     },
-    "maintenanceTab": "Mantenimiento"
+    "maintenanceTab": "Mantenimiento",
+    "transferTab": "Transferir"
   },
   "landing": {
     "nav": {
@@ -4013,6 +4015,8 @@
       "payments_imported": "Importó pagos",
       "charge_created": "Creó un cargo",
       "unit_areas_updated": "Actualizó las superficies de unidades",
+      "unit_transferred": "Transfirió una unidad",
+      "tenant_developer_updated": "Cambió la marca de inmobiliaria de un responsable",
       "late_fee_waived": "Condonó una mora",
       "statements_generated": "Generó estados de cuenta",
       "statement_sent": "Envió un estado de cuenta",
@@ -5082,6 +5086,59 @@
       "daysLabel": "Días antes",
       "save": "Guardar",
       "saved": "Guardado"
+    }
+  },
+  "unitTransfers": {
+    "title": "Transferir unidad",
+    "subtitle": "Cambia el responsable de la unidad desde la fecha de entrega. Los cargos del mes se prorratean por días y cada parte conserva su historial y deuda.",
+    "deliveryDate": "Fecha de entrega",
+    "existingParty": "Nuevo responsable",
+    "newPartyOption": "Crear un responsable nuevo",
+    "newPartyHint": "Responsable nuevo (solo si no lo elegiste arriba)",
+    "fullName": "Nombre completo",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "prorationHint": "Los días anteriores a la entrega quedan con el responsable actual; desde la entrega, con el nuevo. Los cargos de meses posteriores pasan completos al nuevo responsable.",
+    "noContract": "Esta unidad no tiene un contrato activo para transferir.",
+    "endsContractOf": "Se termina el contrato de {name} y se crea uno para el nuevo responsable.",
+    "notDeveloperHint": "El titular del contrato, {name}, no está marcado como inmobiliaria, por lo que no se puede transferir.",
+    "contractToEnd": "Contrato a terminar",
+    "contractPlaceholder": "Elige el contrato",
+    "submit": "Transferir unidad",
+    "done": "Unidad transferida.",
+    "history": "Historial de transferencias",
+    "historyEmpty": "Esta unidad no tiene transferencias.",
+    "historyRow": "{from} → {to}",
+    "errors": {
+      "NO_ACTIVE_CONTRACT": "La unidad no tiene un contrato activo para transferir.",
+      "SAME_PARTY": "El nuevo responsable ya tiene la unidad.",
+      "DELIVERY_BEFORE_START": "La fecha de entrega debe ser posterior al inicio del contrato actual.",
+      "PERIOD_CLOSED": "Un período afectado por la transferencia está cerrado (mes de entrega, período o vencimiento de un cargo).",
+      "VALIDATION_ERROR": "Revisa los datos: indica una fecha y elige un responsable o escribe el nombre de uno nuevo, no ambos.",
+      "generic": "No se pudo transferir la unidad.",
+      "MULTIPLE_ACTIVE_CONTRACTS": "La unidad tiene varios contratos activos: elige el que se transfiere.",
+      "NOT_DEVELOPER": "Solo se pueden transferir contratos de un responsable marcado como inmobiliaria.",
+      "DELIVERY_IN_FUTURE": "La fecha de entrega no puede ser futura.",
+      "DELIVERY_AFTER_END": "La fecha de entrega es posterior al fin del contrato.",
+      "TOO_MANY_CHARGES": "El contrato tiene demasiados cargos para transferirlos automáticamente.",
+      "TRANSFER_HAS_PAYMENT_INTENTS": "Un cargo a transferir tiene un pago en línea abierto o completado.",
+      "TRANSFER_HAS_PAYMENTS": "Hay pagos aprobados que ya cubren un cargo que se transferiría.",
+      "CONFLICT": "La unidad cambió mientras se transfería. Revísala e inténtalo de nuevo."
+    },
+    "deliveries": {
+      "title": "Entregas de unidades",
+      "subtitle": "Unidades pendientes de entrega y entregadas, por inmobiliaria.",
+      "markTitle": "Marcar responsable como inmobiliaria",
+      "markLabel": "Responsable",
+      "markPlaceholder": "Elige un responsable",
+      "mark": "Marcar como inmobiliaria",
+      "unmark": "Quitar marca",
+      "error": "No se pudo guardar.",
+      "empty": "Aún no hay inmobiliarias marcadas.",
+      "pending": "Pendientes de entrega ({count})",
+      "delivered": "Entregadas ({count})",
+      "none": "Ninguna.",
+      "since": "Desde {date}"
     }
   }
 }

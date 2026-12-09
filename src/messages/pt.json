@@ -157,7 +157,8 @@
     "auditLog": "Auditoria",
     "accounting": "Contabilidade",
     "insurance": "Seguros",
-    "payroll": "Remunerações"
+    "payroll": "Remunerações",
+    "unitDeliveries": "Entregas de unidades"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1084,7 +1085,8 @@
       "floor": "Andar",
       "view": "Ver"
     },
-    "maintenanceTab": "Manutenção"
+    "maintenanceTab": "Manutenção",
+    "transferTab": "Transferir"
   },
   "landing": {
     "nav": {
@@ -4013,6 +4015,8 @@
       "payments_imported": "Importou pagamentos",
       "charge_created": "Criou uma cobrança",
       "unit_areas_updated": "Atualizou as áreas das unidades",
+      "unit_transferred": "Transferiu uma unidade",
+      "tenant_developer_updated": "Alterou a marca de incorporadora de um responsável",
       "late_fee_waived": "Perdoou uma multa",
       "statements_generated": "Gerou extratos",
       "statement_sent": "Enviou um extrato",
@@ -5082,6 +5086,59 @@
       "daysLabel": "Dias antes",
       "save": "Salvar",
       "saved": "Salvo"
+    }
+  },
+  "unitTransfers": {
+    "title": "Transferir unidade",
+    "subtitle": "Muda o responsável pela unidade a partir da data de entrega. As cobranças do mês são rateadas por dias e cada parte mantém seu histórico e dívida.",
+    "deliveryDate": "Data de entrega",
+    "existingParty": "Novo responsável",
+    "newPartyOption": "Criar um novo responsável",
+    "newPartyHint": "Novo responsável (só se não escolheu um acima)",
+    "fullName": "Nome completo",
+    "email": "E-mail",
+    "phone": "Telefone",
+    "prorationHint": "Os dias anteriores à entrega ficam com o responsável atual; a partir da entrega, com o novo. Cobranças de meses posteriores passam inteiras ao novo responsável.",
+    "noContract": "Esta unidade não tem contrato ativo para transferir.",
+    "endsContractOf": "O contrato de {name} será encerrado e um novo será criado para o novo responsável.",
+    "notDeveloperHint": "O titular do contrato, {name}, não está marcado como incorporadora, então não pode ser transferido.",
+    "contractToEnd": "Contrato a encerrar",
+    "contractPlaceholder": "Escolha o contrato",
+    "submit": "Transferir unidade",
+    "done": "Unidade transferida.",
+    "history": "Histórico de transferências",
+    "historyEmpty": "Esta unidade não tem transferências.",
+    "historyRow": "{from} → {to}",
+    "errors": {
+      "NO_ACTIVE_CONTRACT": "A unidade não tem contrato ativo para transferir.",
+      "SAME_PARTY": "O novo responsável já tem a unidade.",
+      "DELIVERY_BEFORE_START": "A data de entrega deve ser posterior ao início do contrato atual.",
+      "PERIOD_CLOSED": "Um período afetado pela transferência está fechado (mês de entrega, período ou vencimento de uma cobrança).",
+      "VALIDATION_ERROR": "Revise os dados: informe uma data e escolha um responsável ou digite o nome de um novo, não ambos.",
+      "generic": "Não foi possível transferir a unidade.",
+      "MULTIPLE_ACTIVE_CONTRACTS": "A unidade tem vários contratos ativos: escolha o que será transferido.",
+      "NOT_DEVELOPER": "Só é possível transferir contratos de um responsável marcado como incorporadora.",
+      "DELIVERY_IN_FUTURE": "A data de entrega não pode ser futura.",
+      "DELIVERY_AFTER_END": "A data de entrega é posterior ao fim do contrato.",
+      "TOO_MANY_CHARGES": "O contrato tem cobranças demais para transferir automaticamente.",
+      "TRANSFER_HAS_PAYMENT_INTENTS": "Uma cobrança a transferir tem um pagamento online aberto ou concluído.",
+      "TRANSFER_HAS_PAYMENTS": "Há pagamentos aprovados que já cobrem uma cobrança que seria transferida.",
+      "CONFLICT": "A unidade mudou durante a transferência. Revise e tente novamente."
+    },
+    "deliveries": {
+      "title": "Entregas de unidades",
+      "subtitle": "Unidades pendentes de entrega e entregues, por incorporadora.",
+      "markTitle": "Marcar responsável como incorporadora",
+      "markLabel": "Responsável",
+      "markPlaceholder": "Escolha um responsável",
+      "mark": "Marcar como incorporadora",
+      "unmark": "Remover marca",
+      "error": "Não foi possível salvar.",
+      "empty": "Ainda não há incorporadoras marcadas.",
+      "pending": "Pendentes de entrega ({count})",
+      "delivered": "Entregues ({count})",
+      "none": "Nenhuma.",
+      "since": "Desde {date}"
     }
   }
 }
