@@ -34,6 +34,12 @@ vi.mock('@/lib/receipts/payment-receipt', () => ({
   })),
 }));
 
+vi.mock('@/lib/notifications/billing-notice-ledger', () => ({
+  claimOrRetryNotice: vi.fn(async () => ({ id: 'notice-1', retry: false }) as { id: string; retry: boolean } | null),
+  listRetryableNotices: vi.fn(async () => [] as { orgId: string; targetId: string }[]),
+  recordNoticeOutcomes: vi.fn(async (_outcomes: unknown[]) => undefined),
+}));
+
 vi.mock('@/lib/log', () => ({
   log: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), paymentApproved: vi.fn() },
 }));
@@ -48,7 +54,8 @@ vi.mock('@/lib/auth/guards', () => ({
 
 import { sendEmail } from '@/lib/notifications/email';
 import { log } from '@/lib/log';
-import { sendReceiptNotice } from '@/lib/receipts/receipt-notice';
+import { claimOrRetryNotice, listRetryableNotices, recordNoticeOutcomes } from '@/lib/notifications/billing-notice-ledger';
+import { retryReceiptNotices, sendReceiptNotice } from '@/lib/receipts/receipt-notice';
 import { approvePayment } from '@/app/actions/payments';
 
 const PAYMENT_ID = '11111111-1111-4111-8111-111111111111';
@@ -105,11 +112,50 @@ describe('sendReceiptNotice', () => {
     expect(log.error).toHaveBeenCalledWith('[receipt-notice] email failed', expect.objectContaining({ requestId: 'req-9', paymentId: PAYMENT_ID }));
   });
 
+  it('does nothing when another run already owns the notice', async () => {
+    state.selectResults = [[recipient]];
+    vi.mocked(claimOrRetryNotice).mockResolvedValueOnce(null);
+    await sendReceiptNotice('org-1', PAYMENT_ID, 'req-1');
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(state.inserts).toHaveLength(0);
+  });
+
+  it('resends a retried notice without a second inbox entry', async () => {
+    state.selectResults = [[recipient]];
+    vi.mocked(claimOrRetryNotice).mockResolvedValueOnce({ id: 'notice-1', retry: true });
+    await sendReceiptNotice('org-1', PAYMENT_ID, 'req-1');
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(state.inserts).toHaveLength(0);
+    expect(recordNoticeOutcomes).toHaveBeenCalledWith([expect.objectContaining({ id: 'notice-1', status: 'sent', channel: 'email' })]);
+  });
+
+  it('records a failed send so it can be retried', async () => {
+    state.selectResults = [[recipient]];
+    vi.mocked(sendEmail).mockResolvedValueOnce({ success: false, error: 'rate_limited' });
+    await sendReceiptNotice('org-1', PAYMENT_ID, 'req-1');
+    expect(recordNoticeOutcomes).toHaveBeenCalledWith([expect.objectContaining({ status: 'failed', error: 'rate_limited' })]);
+  });
+
   it('swallows an exception from the email helper', async () => {
     state.selectResults = [[recipient]];
     vi.mocked(sendEmail).mockRejectedValueOnce(new Error('boom'));
     await expect(sendReceiptNotice('org-1', PAYMENT_ID, 'req-9')).resolves.toBeUndefined();
     expect(log.error).toHaveBeenCalledWith('[receipt-notice] failed', expect.objectContaining({ requestId: 'req-9', error: 'boom' }));
+  });
+});
+
+describe('retryReceiptNotices', () => {
+  it('re-drives every retryable receipt notice', async () => {
+    vi.mocked(listRetryableNotices).mockResolvedValueOnce([{ orgId: 'org-1', targetId: PAYMENT_ID }]);
+    state.selectResults = [[recipient]];
+    expect(await retryReceiptNotices()).toBe(1);
+    expect(listRetryableNotices).toHaveBeenCalledWith('payment_confirmed', 5, expect.any(Date));
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('is a no-op when nothing is retryable', async () => {
+    expect(await retryReceiptNotices()).toBe(0);
+    expect(sendEmail).not.toHaveBeenCalled();
   });
 });
 

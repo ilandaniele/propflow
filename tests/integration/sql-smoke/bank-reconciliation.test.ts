@@ -28,6 +28,15 @@ vi.mock('@/lib/period-close/queries', async (importOriginal) => {
   };
 });
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: vi.fn(),
+}));
+vi.mock('@/lib/notifications/email', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/notifications/email')>()),
+  sendEmail: vi.fn(async () => ({ success: true })),
+}));
 
 import {
   autoMatchBankStatement,

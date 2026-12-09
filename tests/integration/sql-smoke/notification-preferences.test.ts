@@ -138,3 +138,44 @@ describe('runReminderEngine honours email opt-outs (real SQL)', () => {
     expect(inbox.map((i) => i.type).sort()).toEqual(['lease_renewal', 'payment_due']);
   });
 });
+
+describe('runReminderEngine payment-due reminders vs billing notices (real SQL)', () => {
+  it('keeps mailing orgs without billing notices and leaves orgs with notices on to the new module', async () => {
+    const { runReminderEngine, todayStr } = await import('@/lib/notifications/reminder-engine');
+    const db = smoke.db;
+    const today = todayStr();
+
+    async function seedOrgWithCharge(email: string, settings: { enabled: boolean } | null) {
+      const org = await seedOrg(db);
+      if (settings) await db.insert(schema.billingNoticeSettings).values({ orgId: org.id, enabled: settings.enabled, enabledAt: settings.enabled ? new Date() : null });
+      const property = await seedProperty(db, org.id);
+      const profile = await seedTenantProfile(db, org.id, email);
+      const [unit] = await db.insert(schema.units).values({ orgId: org.id, propertyId: property.id, label: email }).returning();
+      const [tenant] = await db.insert(schema.tenants).values({ orgId: org.id, fullName: email, email, profileId: profile.id, unitId: unit.id }).returning();
+      const [contract] = await db.insert(schema.contracts)
+        .values({ orgId: org.id, tenantId: tenant.id, unitId: unit.id, startDate: '2026-01-01', endDate: '2099-01-01', monthlyRent: '800.00', status: 'active' })
+        .returning();
+      const [charge] = await db.insert(schema.charges).values({ orgId: org.id, contractId: contract.id, tenantId: tenant.id, amount: '800.00', dueDate: today }).returning();
+      return { org, profile, charge };
+    }
+
+    const noRow = await seedOrgWithCharge('no-row@example.com', null);
+    const off = await seedOrgWithCharge('off@example.com', { enabled: false });
+    const on = await seedOrgWithCharge('on@example.com', { enabled: true });
+
+    await runReminderEngine('https://propflow.test');
+
+    const sent = (sendEmailMock.mock.calls as unknown as Array<[{ to: string; context: string }]>).map(([opts]) => `${opts.to}:${opts.context}`);
+    expect(sent).toContain('no-row@example.com:payment_due');
+    expect(sent).toContain('off@example.com:payment_due');
+    expect(sent.filter((r) => r.startsWith('on@example.com'))).toEqual([]);
+
+    const ledger = (orgId: string) => db.select().from(schema.reminders)
+      .where(and(eq(schema.reminders.orgId, orgId), eq(schema.reminders.type, 'payment_due')));
+    expect(await ledger(noRow.org.id)).toHaveLength(1);
+    expect(await ledger(off.org.id)).toHaveLength(1);
+    expect(await ledger(on.org.id)).toEqual([]);
+    const onInbox = await db.select().from(schema.notificationInbox).where(eq(schema.notificationInbox.profileId, on.profile.id));
+    expect(onInbox).toEqual([]);
+  });
+});

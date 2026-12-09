@@ -5054,5 +5054,34 @@
       "receipt": "Holerite (PDF ou imagem, opcional)",
       "postingHint": "Registrado como despesa do mês na categoria Remuneraciones. Se já existir, é atualizado."
     }
+  },
+  "billingNotices": {
+    "defaultDescription": "Cobrança",
+    "noDueDate": "data a confirmar",
+    "chargeIssued": {
+      "inboxTitle": "Nova cobrança emitida",
+      "inboxBody": "{description} de {amount}, vence em {dueDate}.",
+      "subject": "Nova cobrança: {description}",
+      "greeting": "Olá {name},",
+      "body": "Foi emitida uma nova cobrança: {description} de {amount}, com vencimento em {dueDate}.",
+      "cta": "Ver e pagar no portal"
+    },
+    "paymentDue": {
+      "inboxTitle": "Pagamento a vencer",
+      "inboxBody": "{description} de {amount} vence em {dueDate}.",
+      "subject": "Seu pagamento vence em {dueDate}",
+      "greeting": "Olá {name},",
+      "body": "Lembramos que seu pagamento {description} de {amount} vence em {dueDate}.",
+      "cta": "Pagar no portal"
+    },
+    "settings": {
+      "title": "Avisos de cobrança aos inquilinos",
+      "help": "Os inquilinos recebem um aviso quando uma cobrança é emitida e outro antes do vencimento. Escolha com quantos dias de antecedência (0 = no dia do vencimento).",
+      "enabledLabel": "Ativar avisos automáticos aos inquilinos",
+      "enabledHelp": "Desativados por padrão. Ao ativar, só as cobranças criadas a partir desse momento recebem aviso de emissão; os lembretes de vencimento cobrem apenas cobranças ainda não pagas.",
+      "daysLabel": "Dias antes",
+      "save": "Salvar",
+      "saved": "Salvo"
+    }
   }
 }

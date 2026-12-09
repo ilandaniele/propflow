@@ -1,5 +1,6 @@
-import { and, desc, eq, exists, inArray, not, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { and, desc, eq, exists, inArray, ne, not, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
+import { scheduleReceiptNotices } from '@/lib/receipts/receipt-notice';
 import { asBatch, chunk, rowsPerInsert } from '@/lib/db/batch';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { bankImports, bankLines, contracts, payments, tenants } from '@/lib/db/schema';
@@ -124,9 +125,11 @@ export async function matchBankLine(orgId: string, userId: string, lineId: strin
 
   if (payment.status !== 'approved') {
     const now = new Date();
-    await db.update(payments)
+    const approved = await db.update(payments)
       .set({ status: 'approved', approvedBy: userId, approvedAt: now, updatedAt: now })
-      .where(eq(payments.id, paymentId));
+      .where(and(eq(payments.id, paymentId), eq(payments.orgId, orgId), ne(payments.status, 'approved')))
+      .returning({ id: payments.id });
+    if (approved.length > 0) await scheduleReceiptNotices(orgId, [paymentId]);
   }
   return { status: 'done' };
 }
@@ -161,6 +164,7 @@ export async function createPaymentFromLine(orgId: string, userId: string, lineI
     await db.delete(payments).where(eq(payments.id, payment.id));
     return { status: 'conflict' };
   }
+  await scheduleReceiptNotices(orgId, [payment.id]);
   return { status: 'done', paymentId: payment.id };
 }
 

@@ -11,10 +11,11 @@ import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
 import { buildPaymentReceiptEmail, sendEmail } from '@/lib/notifications/email';
 import { loadPaymentReceipt } from './payment-receipt';
 import { formatReceiptAmount } from './format';
+import { claimOrRetryNotice, listRetryableNotices, recordNoticeOutcomes } from '@/lib/notifications/billing-notice-ledger';
 
 async function loadRecipient(orgId: string, paymentId: string) {
   const [row] = await db
-    .select({ email: tenants.email, profileId: tenants.profileId, language: tenants.preferredLanguage })
+    .select({ tenantId: tenants.id, email: tenants.email, profileId: tenants.profileId, language: tenants.preferredLanguage })
     .from(payments)
     .innerJoin(tenants, and(eq(tenants.id, payments.tenantId), eq(tenants.orgId, orgId)))
     .where(and(eq(payments.id, paymentId), eq(payments.orgId, orgId)))
@@ -37,10 +38,17 @@ export async function sendReceiptNotice(orgId: string, paymentId: string, reques
     const [recipient, receipt] = await Promise.all([loadRecipient(orgId, paymentId), loadPaymentReceipt(orgId, paymentId)]);
     if (!recipient || !receipt) return;
 
+    const notice = await claimOrRetryNotice({ orgId, kind: 'payment_confirmed', targetId: paymentId, tenantId: recipient.tenantId });
+    if (!notice) {
+      log.info('[receipt-notice] already notified, skipped', { requestId, paymentId });
+      return;
+    }
+    const noticeId = notice.id;
+
     const t = await receiptTranslator(recipient.language);
     const values = { number: receipt.number, amount: formatReceiptAmount(receipt), name: receipt.tenantName };
 
-    if (recipient.profileId) {
+    if (recipient.profileId && !notice.retry) {
       await db.insert(notificationInbox).values({
         orgId,
         profileId: recipient.profileId,
@@ -54,6 +62,7 @@ export async function sendReceiptNotice(orgId: string, paymentId: string, reques
 
     if (!recipient.email) {
       log.info('[receipt-notice] tenant has no email, skipped', { requestId, paymentId });
+      await recordNoticeOutcomes([{ id: noticeId, status: 'skipped', channel: null, error: null }]);
       return;
     }
 
@@ -66,9 +75,26 @@ export async function sendReceiptNotice(orgId: string, paymentId: string, reques
     });
     const result = await sendEmail({ to: recipient.email, subject, html, context: 'payment_receipt' });
     if (!result.success) log.error('[receipt-notice] email failed', { requestId, paymentId, error: result.error });
+    await recordNoticeOutcomes([{
+      id: noticeId,
+      status: result.success ? 'sent' : 'failed',
+      channel: 'email',
+      error: result.success ? null : (result.error ?? 'send_failed').slice(0, 200),
+    }]);
   } catch (e) {
     log.error('[receipt-notice] failed', { requestId, paymentId, error: errorMessage(e) });
   }
+}
+
+/** Receipts per sweep run: one email each, within the budget of the other sweep steps. */
+const RECEIPT_RETRIES_PER_RUN = 5;
+
+/** Re-sends receipt emails that failed (up to MAX_NOTICE_ATTEMPTS) or were abandoned mid-send. Returns how many were retried. */
+export async function retryReceiptNotices(now: Date = new Date()): Promise<number> {
+  const due = await listRetryableNotices('payment_confirmed', RECEIPT_RETRIES_PER_RUN, now);
+  const requestId = crypto.randomUUID();
+  for (const { orgId, targetId } of due) await sendReceiptNotice(orgId, targetId, requestId);
+  return due.length;
 }
 
 async function currentRequestId(): Promise<string> {
