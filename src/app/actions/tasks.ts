@@ -139,10 +139,12 @@ export async function verifyTaskProofAdminOverride(
   }
 
   try {
-    await db
+    const updated = await db
       .update(taskProofs)
       .set({ adminDecision: decision })
-      .where(and(eq(taskProofs.id, proofId), eq(taskProofs.orgId, ctx.orgId)));
+      .where(and(eq(taskProofs.id, proofId), eq(taskProofs.taskId, taskId), eq(taskProofs.orgId, ctx.orgId)))
+      .returning({ id: taskProofs.id });
+    if (updated.length === 0) return Errors.NOT_FOUND();
 
     if (decision === 'accepted') {
       await db

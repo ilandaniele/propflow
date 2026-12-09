@@ -8,6 +8,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { Errors, ok } from '@/lib/errors';
 import { CreatePropertySchema, UpdatePropertySchema, CreateUnitSchema, UpdateUnitSchema } from '@/lib/schemas/property';
 import { log } from '@/lib/log';
+import { orgOwnsRefs } from '@/lib/org-refs';
 import { batchWithFieldValues, parseEntityFieldValues } from '@/lib/custom-fields/queries';
 import type { ActionResult } from '@/lib/errors';
 
@@ -75,6 +76,7 @@ export async function createUnit(
 
   const parsed = CreateUnitSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
+  if (!(await orgOwnsRefs(ctx.orgId, { propertyId: parsed.data.property_id }))) return Errors.NOT_FOUND();
   const fields = await parseEntityFieldValues(ctx.orgId, 'unit', formData);
   if (!fields.ok) return Errors.VALIDATION_ERROR({ fieldErrors: fields.fieldErrors });
 

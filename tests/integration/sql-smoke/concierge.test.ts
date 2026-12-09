@@ -223,7 +223,7 @@ describe('markPackagePickedUp', () => {
     await registerPackage({}, form({ unit_id: b.unitId, carrier: 'Olva' }));
     await registerPackage({}, form({ unit_id: otherUnit.id, carrier: 'DHL' }));
 
-    expect((await listUnitPackages(b.orgId, b.unitId)).map((p) => p.carrier)).toEqual(['Olva']);
+    expect((await listUnitPackages(b.orgId, { unitId: b.unitId, since: '2000-01-01' })).map((p) => p.carrier)).toEqual(['Olva']);
   });
 });
 

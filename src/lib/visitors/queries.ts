@@ -22,7 +22,7 @@ export async function unitBelongsToOrg(orgId: string, unitId: string) {
 }
 
 /** Start of a contract day as the instant from which rows count as the current occupant's. */
-const sinceInstant = (since: string) => new Date(`${since}T00:00:00.000Z`);
+export const sinceInstant = (since: string) => new Date(`${since}T00:00:00.000Z`);
 
 /** A resident sees the unit's logs from their contract start on, plus any visit they hosted. */
 export interface ResidentVisitorScope {

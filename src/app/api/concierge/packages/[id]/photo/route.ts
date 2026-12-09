@@ -14,7 +14,7 @@ export async function GET(
   return serveConciergeFile((await params).id, async (ctx, id) => {
     if (ctx.role === 'tenant') {
       const unit = await findTenantActiveUnit(ctx.orgId, ctx.userId);
-      return unit ? findPackagePhoto(ctx.orgId, id, unit.unitId) : null;
+      return unit ? findPackagePhoto(ctx.orgId, id, unit) : null;
     }
     return canAccess(ctx.staffRole, 'operations', 'read') ? findPackagePhoto(ctx.orgId, id) : null;
   });

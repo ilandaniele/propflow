@@ -164,8 +164,8 @@ async function activeContractScope(orgId: string, match: SQL | undefined): Promi
   const [row] = await db
     .select({ tenantId: tenants.id, propertyId: units.propertyId, contractId: contracts.id, unitId: units.id })
     .from(tenants)
-    .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.status, 'active')))
-    .innerJoin(units, eq(units.id, contracts.unitId))
+    .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.orgId, orgId), eq(contracts.status, 'active')))
+    .innerJoin(units, and(eq(units.id, contracts.unitId), eq(units.orgId, orgId)))
     .where(and(eq(tenants.orgId, orgId), match))
     .limit(1);
   return row ?? null;
@@ -338,8 +338,8 @@ export function propertyTenantOptions(orgId: string, propertyId: string) {
   return db
     .selectDistinct({ id: tenants.id, name: tenants.fullName })
     .from(tenants)
-    .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.status, 'active')))
-    .innerJoin(units, eq(units.id, contracts.unitId))
+    .innerJoin(contracts, and(eq(contracts.tenantId, tenants.id), eq(contracts.orgId, orgId), eq(contracts.status, 'active')))
+    .innerJoin(units, and(eq(units.id, contracts.unitId), eq(units.orgId, orgId)))
     .where(and(eq(tenants.orgId, orgId), eq(units.propertyId, propertyId)))
     .orderBy(asc(tenants.fullName))
     .limit(500);

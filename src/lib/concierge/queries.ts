@@ -10,6 +10,7 @@ import {
   tenants,
   units,
 } from '@/lib/db/schema';
+import { sinceInstant } from '@/lib/visitors/queries';
 import type { PackageRecipient } from './channel';
 import type { LogFilter } from './schemas';
 
@@ -108,19 +109,25 @@ export function listRecentPickups(orgId: string) {
     .limit(RECENT_PICKUPS_LIMIT);
 }
 
-export function listUnitPackages(orgId: string, unitId: string) {
+/** A resident sees only their unit's packages received since their contract started. */
+type ResidentPackageScope = { unitId: string; since: string };
+
+const residentPackages = (resident: ResidentPackageScope) =>
+  and(eq(packages.unitId, resident.unitId), gte(packages.receivedAt, sinceInstant(resident.since)));
+
+export function listUnitPackages(orgId: string, resident: ResidentPackageScope) {
   return packagesWithUnit()
-    .where(and(eq(packages.orgId, orgId), eq(packages.unitId, unitId)))
+    .where(and(eq(packages.orgId, orgId), residentPackages(resident)))
     .orderBy(desc(packages.receivedAt))
     .limit(PORTAL_LIMIT);
 }
 
-/** Photo key of a package in the org, optionally restricted to one unit (tenant access). */
-export async function findPackagePhoto(orgId: string, id: string, unitId?: string): Promise<string | null> {
+/** Photo key of a package in the org, optionally restricted to the resident's packages (tenant access). */
+export async function findPackagePhoto(orgId: string, id: string, resident?: ResidentPackageScope): Promise<string | null> {
   const [row] = await db
     .select({ key: packages.photoPath })
     .from(packages)
-    .where(and(eq(packages.id, id), eq(packages.orgId, orgId), unitId ? eq(packages.unitId, unitId) : undefined))
+    .where(and(eq(packages.id, id), eq(packages.orgId, orgId), resident ? residentPackages(resident) : undefined))
     .limit(1);
   return row?.key ?? null;
 }

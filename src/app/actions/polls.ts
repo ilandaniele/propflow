@@ -8,6 +8,7 @@ import { mutationRateLimit } from '@/lib/ratelimit';
 import { log } from '@/lib/log';
 import { CastVoteSchema, CreatePollSchema, PollIdSchema, endOfDay } from '@/lib/polls/schemas';
 import { castVote, closePoll, insertPoll } from '@/lib/polls/queries';
+import { findTenantActiveUnit } from '@/lib/visitors/queries';
 
 const ADMIN_PATH = '/dashboard/polls';
 const PORTAL_PATH = '/portal/polls';
@@ -70,6 +71,7 @@ export async function voteInPoll(_prev: ActionResult, formData: FormData): Promi
   if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
 
   try {
+    if (!(await findTenantActiveUnit(ctx.orgId, ctx.userId))) return Errors.FORBIDDEN();
     const outcome = await castVote({ orgId: ctx.orgId, pollId: parsed.data.poll_id, optionId: parsed.data.option_id, profileId: ctx.userId });
     if (outcome === 'not_found') return Errors.NOT_FOUND();
     if (outcome === 'closed') return err('POLL_CLOSED', 'This poll is closed.');
