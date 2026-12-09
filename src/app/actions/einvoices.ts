@@ -5,12 +5,15 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { mutationRateLimit } from '@/lib/ratelimit';
 import { Errors, err, ok, type ActionResult } from '@/lib/errors';
 import { log } from '@/lib/log';
-import { CreditNoteSchema, EinvoiceSettingsSchema, EmitEinvoiceSchema, SiiCredentialsSchema } from '@/lib/schemas/einvoice';
-import { createCreditNote, emitEinvoice } from '@/lib/einvoice/emit';
-import { saveEinvoiceSettings } from '@/lib/einvoice/settings';
+import {
+  CreditNoteSchema, EinvoiceSettingsSchema, EmitEinvoiceSchema, RetryEinvoiceSchema, SiiCredentialsSchema,
+} from '@/lib/schemas/einvoice';
+import { createCreditNote, emitEinvoice, retryEinvoice, type CreditNoteOutcome, type EmitOutcome, type RetryOutcome } from '@/lib/einvoice/emit';
+import { removeEinvoiceCredentials, saveEinvoiceSettings } from '@/lib/einvoice/settings';
 
 const EINVOICES_PATH = '/dashboard/einvoices';
 const NOT_CONFIGURED = () => err('CONFLICT', 'SII credentials not configured', { reason: 'not_configured' });
+const conflict = (message: string, reason: string) => err('CONFLICT', message, { reason });
 
 async function adminWithinLimit(key: string) {
   let ctx;
@@ -19,7 +22,31 @@ async function adminWithinLimit(key: string) {
   return { ctx };
 }
 
-const errorCode = (e: unknown) => (e instanceof Error ? e.message : String(e));
+// Only the error name is logged: messages can carry provider or request data.
+const errorCode = (e: unknown) => (e instanceof Error ? e.name : 'unknown');
+
+type Outcome = EmitOutcome | CreditNoteOutcome | RetryOutcome;
+
+/** Maps every way an outcome can fail to an action error, or null when the provider took the document. */
+function outcomeError(outcome: Outcome): ActionResult | null {
+  switch (outcome.kind) {
+    case 'not_found': return Errors.NOT_FOUND();
+    case 'not_configured': return NOT_CONFIGURED();
+    case 'already_emitted': return Errors.CONFLICT('Charge already has an electronic document');
+    case 'invalid_customer': return err('VALIDATION_ERROR', 'Invalid customer document', { reason: outcome.reason });
+    case 'not_voidable': return conflict('Document cannot be voided', 'not_voidable');
+    case 'already_voided': return conflict('Document already voided', 'already_voided');
+    case 'in_progress': return conflict('Document is being processed', 'in_progress');
+    case 'not_retryable': return conflict('Document cannot be retried', 'not_retryable');
+    case 'auth_failed': return conflict('Provider rejected the credentials', 'auth_failed');
+    case 'ok':
+      if (outcome.status !== 'rejected' && outcome.status !== 'error') return null;
+      return err('PROVIDER_ERROR', 'Provider did not accept the document', {
+        reason: outcome.status === 'rejected' ? 'provider_rejected' : 'provider_error',
+        message: outcome.error,
+      });
+  }
+}
 
 export async function emitEinvoiceAction(
   _prev: ActionResult | null,
@@ -39,16 +66,11 @@ export async function emitEinvoiceAction(
     return Errors.INTERNAL();
   }
 
-  if (outcome.kind === 'not_found') return Errors.NOT_FOUND();
-  if (outcome.kind === 'not_configured') return NOT_CONFIGURED();
-  if (outcome.kind === 'already_emitted') return Errors.CONFLICT('Charge already has an electronic document');
-  if (outcome.kind === 'invalid_customer') {
-    return err('VALIDATION_ERROR', 'Invalid customer document', { reason: outcome.reason });
+  if (outcome.kind === 'ok') {
+    log.adminAction(ctx.userId, 'emit_einvoice', 'einvoice', outcome.id);
+    revalidatePath(EINVOICES_PATH);
   }
-
-  log.adminAction(ctx.userId, 'emit_einvoice', 'einvoice', outcome.id);
-  revalidatePath(EINVOICES_PATH);
-  return ok(undefined);
+  return outcomeError(outcome) ?? ok(undefined);
 }
 
 export async function createCreditNoteAction(
@@ -69,14 +91,36 @@ export async function createCreditNoteAction(
     return Errors.INTERNAL();
   }
 
-  if (outcome.kind === 'not_found') return Errors.NOT_FOUND();
-  if (outcome.kind === 'not_configured') return NOT_CONFIGURED();
-  if (outcome.kind === 'not_voidable') return err('CONFLICT', 'Document cannot be voided', { reason: 'not_voidable' });
-  if (outcome.kind === 'already_voided') return err('CONFLICT', 'Document already voided', { reason: 'already_voided' });
+  if (outcome.kind === 'ok') {
+    log.adminAction(ctx.userId, 'create_credit_note', 'einvoice', outcome.id);
+    revalidatePath(EINVOICES_PATH);
+  }
+  return outcomeError(outcome) ?? ok(undefined);
+}
 
-  log.adminAction(ctx.userId, 'create_credit_note', 'einvoice', outcome.id);
-  revalidatePath(EINVOICES_PATH);
-  return ok(undefined);
+export async function retryEinvoiceAction(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { ctx, error } = await adminWithinLimit('einvoice_retry');
+  if (error) return error;
+
+  const parsed = RetryEinvoiceSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
+
+  let outcome;
+  try {
+    outcome = await retryEinvoice(ctx.orgId, parsed.data.einvoice_id);
+  } catch (e) {
+    log.error('[retryEinvoiceAction] failed', { code: errorCode(e) });
+    return Errors.INTERNAL();
+  }
+
+  if (outcome.kind === 'ok') {
+    log.adminAction(ctx.userId, 'retry_einvoice', 'einvoice', outcome.id);
+    revalidatePath(EINVOICES_PATH);
+  }
+  return outcomeError(outcome) ?? ok(undefined);
 }
 
 export async function saveEinvoiceSettingsAction(
@@ -94,10 +138,11 @@ export async function saveEinvoiceSettingsAction(
   if (settings.data.country === 'CL') {
     const parsed = SiiCredentialsSchema.safeParse(fields);
     if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
-    const { api_key, environment, emisor_sucursal, ...emisor } = parsed.data;
+    const { api_key, environment, tax_treatment, emisor_sucursal, ...emisor } = parsed.data;
     sii = {
       apiKey: api_key,
       environment,
+      taxTreatment: tax_treatment,
       emisorRut: emisor.emisor_rut,
       emisorName: emisor.emisor_name,
       emisorGiro: emisor.emisor_giro,
@@ -118,6 +163,25 @@ export async function saveEinvoiceSettingsAction(
   if (result === 'api_key_required') return err('VALIDATION_ERROR', 'API key required', { reason: 'api_key_required' });
 
   log.adminAction(ctx.userId, 'update_einvoice_settings', 'organization', ctx.orgId);
+  revalidatePath(EINVOICES_PATH);
+  return ok(undefined);
+}
+
+export async function removeEinvoiceCredentialsAction(
+  _prev: ActionResult | null,
+  _formData: FormData,
+): Promise<ActionResult> {
+  const { ctx, error } = await adminWithinLimit('einvoice_settings');
+  if (error) return error;
+
+  try {
+    await removeEinvoiceCredentials(ctx.orgId);
+  } catch (e) {
+    log.error('[removeEinvoiceCredentialsAction] failed', { code: errorCode(e) });
+    return Errors.INTERNAL();
+  }
+
+  log.adminAction(ctx.userId, 'remove_einvoice_credentials', 'organization', ctx.orgId);
   revalidatePath(EINVOICES_PATH);
   return ok(undefined);
 }

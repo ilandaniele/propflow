@@ -21,7 +21,7 @@ export async function storeEinvoiceFiles(orgId: string, einvoiceId: string, file
       await uploadFile(EINVOICE_BUCKET, path, Buffer.from(content, 'base64'), FILE_TYPES[ext]);
       keys[`${ext}Key`] = path;
     } catch (e) {
-      log.warn('[einvoice] file upload failed', { einvoiceId, ext, error: e instanceof Error ? e.message : 'unknown' });
+      log.warn('[einvoice] file upload failed', { einvoiceId, ext, error: e instanceof Error ? e.name : 'unknown' });
     }
   }));
   return keys;

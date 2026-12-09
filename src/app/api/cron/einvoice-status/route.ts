@@ -1,6 +1,7 @@
 /**
  * POST /api/cron/einvoice-status
  * Hourly: syncs SII acceptance status of Chilean e-invoices still in 'sent' (OpenFactura).
+ * Bounded by a wall-clock budget; documents whose lookups keep failing are dropped after 48 attempts.
  * Auth: Authorization: Bearer {CRON_SECRET}. Idempotent.
  */
 
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     log.info('[cron/einvoice-status] run complete', result);
     return NextResponse.json({ status: 'ok', ...result });
   } catch (e) {
-    log.error('[cron/einvoice-status] exception', { error: e instanceof Error ? e.message : 'unknown' });
+    log.error('[cron/einvoice-status] exception', { error: e instanceof Error ? e.name : 'unknown' });
     return NextResponse.json({ error: { code: 'INTERNAL_ERROR', message: 'Cron failed' } }, { status: 500 });
   }
 }

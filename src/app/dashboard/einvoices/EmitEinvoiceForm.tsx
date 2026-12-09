@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
 import type { ActionResult } from '@/lib/errors';
 import type { CustomerDocType as PeruCustomerDocType, DocType } from '@/lib/einvoice/calc';
+import type { TaxTreatment } from '@/lib/einvoice/chile';
 import type { Country } from '@/lib/einvoice/providers';
 import { useActionError } from './useActionError';
 
@@ -40,7 +41,7 @@ function defaultDocType(country: Country, docType: DocType, charge: ChargeOption
   return charge.customerDoc ? PERSONAL_ID[country] : 'none';
 }
 
-export function EmitEinvoiceForm({ charges, country }: { charges: ChargeOption[]; country: Country }) {
+export function EmitEinvoiceForm({ charges, country, taxTreatment }: { charges: ChargeOption[]; country: Country; taxTreatment: TaxTreatment }) {
   const t = useTranslations('einvoices');
   const [state, action] = useActionState<ActionResult | null, FormData>(emitEinvoiceAction, null);
   const [chargeId, setChargeId] = useState(charges[0].id);
@@ -49,6 +50,7 @@ export function EmitEinvoiceForm({ charges, country }: { charges: ChargeOption[]
   const [customerDocType, setCustomerDocType] = useState<CustomerDocType>(defaultDocType(country, 'boleta', charges[0]));
   const errorMessage = useActionError(state);
   const needsDetails = country === 'CL' && docType === 'factura';
+  const exempt = country === 'CL' && taxTreatment === 'exento';
 
   function selectCharge(id: string) {
     const next = charges.find((option) => option.id === id) ?? charges[0];
@@ -67,8 +69,8 @@ export function EmitEinvoiceForm({ charges, country }: { charges: ChargeOption[]
         {charges.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
       </Select>
       <Select label={t('docType')} name="doc_type" value={docType} onChange={(e) => selectDocType(e.target.value as DocType)}>
-        <option value="boleta">{t('boleta')}</option>
-        <option value="factura">{t('factura')}</option>
+        <option value="boleta">{t(exempt ? 'boleta_exenta' : 'boleta')}</option>
+        <option value="factura">{t(exempt ? 'factura_exenta' : 'factura')}</option>
       </Select>
       <Select label={t('customerDocType')} name="customer_doc_type" value={customerDocType} onChange={(e) => setCustomerDocType(e.target.value as CustomerDocType)}>
         {docType === 'factura' ? <option value={TAX_ID[country]}>{t(TAX_ID[country])}</option> : (
@@ -88,10 +90,10 @@ export function EmitEinvoiceForm({ charges, country }: { charges: ChargeOption[]
           defaultValue={customerDocType === PERSONAL_ID[country] ? charge.customerDoc : ''}
         />
       )}
-      <Input label={t('customerName')} name="customer_name" required maxLength={200} defaultValue={charge.customerName} />
+      <Input label={t('customerName')} name="customer_name" required maxLength={100} defaultValue={charge.customerName} />
       {needsDetails && (
         <>
-          <Input label={t('customerGiro')} name="customer_giro" required maxLength={80} />
+          <Input label={t('customerGiro')} name="customer_giro" required maxLength={40} />
           <Input label={t('customerAddress')} name="customer_address" required maxLength={70} />
           <Input label={t('customerComuna')} name="customer_comuna" required maxLength={20} />
         </>

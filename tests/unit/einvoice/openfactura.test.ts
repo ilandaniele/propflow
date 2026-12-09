@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
+  AUTH_FAILED,
+  RECOVERY_FAILED,
   buildOpenFacturaPayload,
   createOpenFacturaProvider,
   mapSiiStatus,
@@ -16,6 +18,7 @@ const API_KEY_STUB = 'stub-apikey-not-real';
 const config: SiiConfig = {
   apiKey: API_KEY_STUB,
   environment: 'sandbox',
+  taxTreatment: 'afecto',
   emisor: {
     rut: '76192083-9', name: 'Inmobiliaria Demo SpA', giro: 'Arriendo de inmuebles', acteco: '681011',
     address: 'Av. Apoquindo 1000', comuna: 'Las Condes', sucursal: null,
@@ -32,7 +35,7 @@ const boleta: SiiDocument = {
   base: '100000',
   igv: '19000',
   description: 'Arriendo 2026-11',
-  issueDate: new Date('2026-11-30T15:00:00Z'),
+  issueDate: '2026-11-30',
 };
 
 const factura: SiiDocument = {
@@ -85,13 +88,67 @@ describe('buildOpenFacturaPayload', () => {
     const { dte } = buildOpenFacturaPayload(config.emisor, {
       ...boleta,
       docType: 'nota_credito',
-      reference: { docType: 'boleta', folio: 42, issueDate: new Date('2026-11-15T12:00:00Z') },
+      reference: { docType: 'boleta', folio: 42, issueDate: '2026-11-15' },
     });
     expect(dte.Encabezado.IdDoc).toEqual({ TipoDTE: 61, Folio: 0, FchEmis: '2026-11-30' });
     expect(dte.Encabezado.Receptor).toMatchObject({ RUTRecep: '66666666-6', GiroRecep: 'Particular' });
     expect('Referencia' in dte && dte.Referencia).toEqual([{
       NroLinRef: 1, TpoDocRef: '39', FolioRef: '42', FchRef: '2026-11-15', CodRef: '1', RazonRef: 'Anula documento',
     }]);
+  });
+});
+
+describe('buildOpenFacturaPayload exempt documents', () => {
+  const exemptBoleta: SiiDocument = { ...boleta, docType: 'boleta_exenta', base: '0', igv: '0' };
+
+  it('builds a boleta exenta (41) with MntExe and no IVA', () => {
+    const { dte } = buildOpenFacturaPayload(config.emisor, exemptBoleta);
+    expect(dte.Encabezado.IdDoc).toMatchObject({ TipoDTE: 41 });
+    expect(dte.Encabezado.Totales).toEqual({ MntExe: 119000, MntTotal: 119000, TotalPeriodo: 119000, VlrPagar: 119000 });
+    expect(dte.Detalle[0]).toMatchObject({ IndExe: 1, PrcItem: 119000, MontoItem: 119000 });
+  });
+
+  it('builds a factura exenta (34) with MntExe and no IVA', () => {
+    const { dte } = buildOpenFacturaPayload(config.emisor, { ...factura, docType: 'factura_exenta', base: '0', igv: '0' });
+    expect(dte.Encabezado.IdDoc).toMatchObject({ TipoDTE: 34, FmaPago: '1' });
+    expect(dte.Encabezado.Totales).toEqual({ MntExe: 119000, MntTotal: 119000, MontoPeriodo: 119000, VlrPagar: 119000 });
+    expect(dte.Detalle[0]).toMatchObject({ IndExe: 1, PrcItem: 119000 });
+  });
+
+  it('builds the credit note of an exempt document with MntExe and the exempt reference code', () => {
+    const { dte } = buildOpenFacturaPayload(config.emisor, {
+      ...exemptBoleta,
+      docType: 'nota_credito',
+      reference: { docType: 'boleta_exenta', folio: 7, issueDate: '2026-11-02' },
+    });
+    expect(dte.Encabezado.IdDoc).toMatchObject({ TipoDTE: 61 });
+    expect(dte.Encabezado.Totales).toMatchObject({ MntExe: 119000, MntTotal: 119000 });
+    expect('IVA' in dte.Encabezado.Totales).toBe(false);
+    expect('Referencia' in dte && dte.Referencia).toMatchObject([{ TpoDocRef: '41', FolioRef: '7', FchRef: '2026-11-02' }]);
+  });
+
+  it('keeps the IVA of a credit note that voids a taxable document', () => {
+    const { dte } = buildOpenFacturaPayload(config.emisor, {
+      ...boleta,
+      docType: 'nota_credito',
+      reference: { docType: 'factura', folio: 9, issueDate: '2026-11-02' },
+    });
+    expect(dte.Encabezado.Totales).toMatchObject({ IVA: 19000 });
+  });
+});
+
+describe('buildOpenFacturaPayload SII field limits', () => {
+  it('truncates the receptor name and giro and the item name to the SII maximums', () => {
+    const { dte } = buildOpenFacturaPayload(config.emisor, {
+      ...factura,
+      customerName: 'N'.repeat(150),
+      customerDetails: { giro: 'G'.repeat(90), address: 'Calle 1', comuna: 'Providencia' },
+      description: 'D'.repeat(200),
+    });
+    const receptor = dte.Encabezado.Receptor as { RznSocRecep: string; GiroRecep: string };
+    expect(receptor.RznSocRecep).toHaveLength(100);
+    expect(receptor.GiroRecep).toHaveLength(40);
+    expect(dte.Detalle[0].NmbItem).toHaveLength(80);
   });
 });
 
@@ -139,6 +196,43 @@ describe('createOpenFacturaProvider', () => {
     expect((await createOpenFacturaProvider(config).emit(boleta)).status).toBe('error');
     stubFetch(new TypeError('fetch failed'));
     expect(await createOpenFacturaProvider(config).emit(boleta)).toMatchObject({ status: 'error', error: 'network_error' });
+  });
+
+  it('maps 401 and 403 to auth_failed, a credential problem and not a document rejection', async () => {
+    for (const status of [401, 403]) {
+      stubFetch(json({ error: { code: 'OF-01', message: 'bad' } }, status));
+      expect(await createOpenFacturaProvider(config).emit(boleta)).toMatchObject({ status: 'error', error: AUTH_FAILED });
+    }
+  });
+
+  it('recovers the document from the token of an OF-06 idempotency error', async () => {
+    const fetchMock = vi.fn(async (url: unknown) => {
+      const path = String(url);
+      if (path.endsWith('/v2/dte/document')) return json({ error: { code: 'OF-06', message: 'used', token: 'tok-old' } }, 400);
+      if (path.endsWith('/status')) return json({ estado: 'Aceptado' });
+      if (path.endsWith('/json')) return json({ json: { Encabezado: { IdDoc: { Folio: 77 } } } });
+      if (path.endsWith('/pdf')) return json({ pdf: 'cGRm' });
+      return json({ xml: 'eG1s' });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await createOpenFacturaProvider(config).emit(boleta);
+    expect(result).toMatchObject({ status: 'accepted', providerToken: 'tok-old', folio: 77, files: { pdf: 'cGRm', xml: 'eG1s' }, error: null });
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toContain('https://dev-api.haulmer.com/v2/dte/document/tok-old/status');
+  });
+
+  it('keeps an OF-06 recovery retryable when the document cannot be read back', async () => {
+    stubFetch(json({ error: { code: 'OF-06', message: 'used', token: 'tok-old' } }, 400));
+    expect(await createOpenFacturaProvider(config).emit(boleta)).toMatchObject({ status: 'error', error: RECOVERY_FAILED });
+  });
+
+  it('treats an OF-06 without a token as a plain rejection', async () => {
+    stubFetch(json({ error: { code: 'OF-06', message: 'used' } }, 400));
+    expect((await createOpenFacturaProvider(config).emit(boleta)).status).toBe('rejected');
+  });
+
+  it('exposes its environment', () => {
+    expect(createOpenFacturaProvider(config).environment).toBe('sandbox');
+    expect(createOpenFacturaProvider({ ...config, environment: 'production' }).environment).toBe('production');
   });
 
   it('never logs the api key', async () => {

@@ -3329,9 +3329,14 @@
       "not_configured": "Faltam as credenciais do SII.",
       "not_voidable": "Este documento não pode ser anulado.",
       "already_voided": "Este documento já foi anulado.",
-      "api_key_required": "Informe a API key do OpenFactura."
+      "api_key_required": "Informe a API key do OpenFactura.",
+      "provider_rejected": "O OpenFactura rejeitou o documento: {message}",
+      "provider_error": "Não foi possível emitir o documento ({message}). Você pode tentar novamente na lista.",
+      "auth_failed": "O OpenFactura rejeitou a API key. Verifique as credenciais na configuração; a cobrança não foi usada.",
+      "in_progress": "Este documento já está sendo processado.",
+      "not_retryable": "Este documento não pode ser reenviado."
     },
-    "subtitleCl": "Boletas (39), faturas (33) e notas de crédito (61) do SII via OpenFactura. IVA de 19% incluído no total.",
+    "subtitleCl": "Boletas, faturas e notas de crédito do SII via OpenFactura, tributadas (IVA de 19% incluído no total) ou isentas conforme a configuração.",
     "nota_credito": "Nota de crédito",
     "rut": "RUT",
     "noDocumentCl": "Sem RUT (consumidor final)",
@@ -3367,7 +3372,19 @@
     "emisorSucursal": "Código de filial SII (opcional)",
     "save": "Salvar",
     "saving": "Salvando…",
-    "saved": "Configuração salva."
+    "saved": "Configuração salva.",
+    "boleta_exenta": "Boleta isenta",
+    "factura_exenta": "Fatura isenta",
+    "taxTreatment": "Tratamento tributário",
+    "taxExento": "Isento de IVA (boleta 41, fatura 34)",
+    "taxAfecto": "Sujeito a IVA de 19% (boleta 39, fatura 33)",
+    "taxTreatmentHint": "O aluguel residencial sem mobília e as despesas comuns costumam ser isentos de IVA. Consulte seu contador antes de escolher.",
+    "retry": "Tentar novamente",
+    "retrying": "Tentando novamente…",
+    "removeCredentials": "Remover credenciais",
+    "removeCredentialsConfirm": "Remover a API key e os dados do emissor? Você não poderá emitir até configurá-los novamente.",
+    "credentialsRemoved": "Credenciais removidas.",
+    "apiKeyChangeEnvironment": "Você mudou o ambiente: informe a API key desse ambiente."
   },
   "leadsPipeline": {
     "convert": "Converter em inquilino",

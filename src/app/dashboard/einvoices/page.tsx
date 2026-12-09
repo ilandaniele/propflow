@@ -5,7 +5,8 @@ import { getTranslations } from 'next-intl/server';
 import { requireAdmin } from '@/lib/auth/guards';
 import { listEinvoices, listEmittableCharges } from '@/lib/einvoice/queries';
 import { getEinvoiceSettingsView } from '@/lib/einvoice/settings';
-import { isValidRut } from '@/lib/einvoice/chile';
+import { isValidRut, type TaxTreatment } from '@/lib/einvoice/chile';
+import { isRetryable } from '@/lib/einvoice/retry';
 import { EINVOICE_BUCKET } from '@/lib/einvoice/files';
 import type { Country } from '@/lib/einvoice/providers';
 import { getSignedUrl } from '@/lib/storage';
@@ -16,6 +17,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { EmitEinvoiceForm } from './EmitEinvoiceForm';
 import { EinvoiceSettingsForm } from './EinvoiceSettingsForm';
 import { CreditNoteButton } from './CreditNoteButton';
+import { RetryEinvoiceButton } from './RetryEinvoiceButton';
 import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'E-invoices' };
@@ -91,6 +93,7 @@ export default async function EinvoicesPage({ searchParams }: { searchParams: Pr
         ) : (
           <EmitEinvoiceForm
             country={country}
+            taxTreatment={(settings.sii?.taxTreatment ?? 'exento') as TaxTreatment}
             charges={charges.map((charge) => ({
               id: charge.id,
               label: [charge.tenantName, charge.period, formatMoney(charge.amount, currency)].filter(Boolean).join(' · '),
@@ -127,7 +130,7 @@ export default async function EinvoicesPage({ searchParams }: { searchParams: Pr
                       <a href={doc.pdfUrl} target="_blank" rel="noopener noreferrer" className="underline">{doc.series}-{doc.number}</a>
                     ) : `${doc.series}-${doc.number}`}
                     {doc.folio !== null && <span className="block text-xs text-slate-500">{t('colFolio')} {doc.folio}</span>}
-                    {doc.docType === 'nota_credito' && <span className="block text-xs text-slate-500">{t('nota_credito')}</span>}
+                    {doc.docType !== 'boleta' && doc.docType !== 'factura' && <span className="block text-xs text-slate-500">{t(doc.docType)}</span>}
                   </td>
                   <td className="px-5 py-4 text-slate-500 hidden sm:table-cell">
                     {doc.customerName}{doc.customerDocNumber ? ` (${doc.customerDocNumber})` : ''}
@@ -140,11 +143,15 @@ export default async function EinvoicesPage({ searchParams }: { searchParams: Pr
                       <Badge variant={STATUS_BADGE[doc.status] ?? 'default'}>{statusLabel(doc.status)}</Badge>
                     </span>
                     {doc.voided && <span className="ml-2"><Badge variant="default">{t('voided')}</Badge></span>}
+                    {country === 'CL' && doc.error && (doc.status === 'error' || doc.status === 'rejected') && (
+                      <span className="block max-w-xs truncate text-xs text-red-600">{doc.error}</span>
+                    )}
                   </td>
                   {country === 'CL' && (
                     <td className="px-5 py-4 space-x-2 whitespace-nowrap">
                       {files[index].pdf && <a href={files[index].pdf} target="_blank" rel="noopener noreferrer" className="underline">{t('downloadPdf')}</a>}
                       {files[index].xml && <a href={files[index].xml} target="_blank" rel="noopener noreferrer" className="underline">{t('downloadXml')}</a>}
+                      {doc.provider === 'openfactura' && isRetryable(doc) && <RetryEinvoiceButton einvoiceId={doc.id} />}
                       {doc.provider === 'openfactura' && doc.docType !== 'nota_credito' && !doc.voided && VOIDABLE_STATUSES.has(doc.status) && (
                         <CreditNoteButton einvoiceId={doc.id} />
                       )}

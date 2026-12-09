@@ -3329,9 +3329,14 @@
       "not_configured": "SII credentials are missing.",
       "not_voidable": "This document cannot be voided.",
       "already_voided": "This document was already voided.",
-      "api_key_required": "Enter the OpenFactura API key."
+      "api_key_required": "Enter the OpenFactura API key.",
+      "provider_rejected": "OpenFactura rejected the document: {message}",
+      "provider_error": "The document could not be issued ({message}). You can retry from the list.",
+      "auth_failed": "OpenFactura rejected the API key. Check the credentials in the settings; the charge was not used.",
+      "in_progress": "This document is already being processed.",
+      "not_retryable": "This document cannot be retried."
     },
-    "subtitleCl": "SII receipts (39), invoices (33) and credit notes (61) via OpenFactura. 19% VAT included in the total.",
+    "subtitleCl": "SII receipts, invoices and credit notes via OpenFactura, either taxable (19% VAT included in the total) or exempt, depending on the settings.",
     "nota_credito": "Credit note",
     "rut": "RUT",
     "noDocumentCl": "No RUT (end consumer)",
@@ -3367,7 +3372,19 @@
     "emisorSucursal": "SII branch code (optional)",
     "save": "Save",
     "saving": "Saving…",
-    "saved": "Settings saved."
+    "saved": "Settings saved.",
+    "boleta_exenta": "Exempt boleta",
+    "factura_exenta": "Exempt factura",
+    "taxTreatment": "Tax treatment",
+    "taxExento": "VAT exempt (boleta 41, factura 34)",
+    "taxAfecto": "Subject to 19% VAT (boleta 39, factura 33)",
+    "taxTreatmentHint": "Unfurnished residential rent and common expenses are usually VAT exempt. Consult your accountant before choosing.",
+    "retry": "Retry",
+    "retrying": "Retrying…",
+    "removeCredentials": "Remove credentials",
+    "removeCredentialsConfirm": "Remove the API key and issuer details? You will not be able to issue documents until you set them again.",
+    "credentialsRemoved": "Credentials removed.",
+    "apiKeyChangeEnvironment": "You changed the environment: enter the API key for that environment."
   },
   "leadsPipeline": {
     "convert": "Convert to tenant",

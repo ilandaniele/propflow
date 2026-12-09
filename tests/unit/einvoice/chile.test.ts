@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isValidRut, normalizeRut, rutCheckDigit, splitIvaClp, validateChileCustomer } from '@/lib/einvoice/chile';
+import { isExemptDocType, isValidRut, normalizeRut, resolveSiiDocType, rutCheckDigit, splitIvaClp, validateChileCustomer } from '@/lib/einvoice/chile';
 
 describe('RUT módulo 11', () => {
   it.each([
@@ -45,6 +45,56 @@ describe('splitIvaClp', () => {
     expect(total).toBe('1001');
     expect(Number(base) + Number(igv)).toBe(1001);
     expect(`${base}${igv}`).not.toContain('.');
+  });
+});
+
+describe('splitIvaClp by document type', () => {
+  it('splits a factura (33) and a nota de crédito (61) from the net, so IVA is 19% of the net', () => {
+    // 650000 / 1.19 = 546218.49: net 546218, IVA round(546218 * 0.19) = 103781, total 649999.
+    expect(splitIvaClp(650000, 'factura')).toEqual({ total: '649999', base: '546218', igv: '103781' });
+    expect(splitIvaClp(650000, 'nota_credito')).toEqual({ total: '649999', base: '546218', igv: '103781' });
+    expect(splitIvaClp(119000, 'factura')).toEqual({ total: '119000', base: '100000', igv: '19000' });
+  });
+
+  it('always satisfies total = net + IVA with IVA = round(net * 19%) for a factura', () => {
+    for (const amount of [1, 99, 1000, 123457, 450000, 650000, 987654, 3333333]) {
+      const { total, base, igv } = splitIvaClp(amount, 'factura');
+      expect(Number(base) + Number(igv)).toBe(Number(total));
+      expect(Number(igv)).toBe(Math.round(Number(base) * 0.19));
+      expect(Math.abs(Number(total) - amount)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('leaves the boleta (39) split unchanged, matching the charge exactly', () => {
+    expect(splitIvaClp(650000, 'boleta')).toEqual({ total: '650000', base: '546218', igv: '103782' });
+    expect(splitIvaClp(650000)).toEqual(splitIvaClp(650000, 'boleta'));
+  });
+
+  it('puts the whole amount in the exempt column for exempt documents', () => {
+    expect(splitIvaClp(650000, 'boleta_exenta')).toEqual({ total: '650000', base: '0', igv: '0' });
+    expect(splitIvaClp(650000, 'factura_exenta')).toEqual({ total: '650000', base: '0', igv: '0' });
+  });
+});
+
+describe('resolveSiiDocType', () => {
+  it('uses the exempt documents by default tax treatment and the taxable ones for afecto', () => {
+    expect(resolveSiiDocType('boleta', 'exento')).toBe('boleta_exenta');
+    expect(resolveSiiDocType('factura', 'exento')).toBe('factura_exenta');
+    expect(resolveSiiDocType('boleta', 'afecto')).toBe('boleta');
+    expect(resolveSiiDocType('factura', 'afecto')).toBe('factura');
+  });
+
+  it('flags only the exempt types', () => {
+    expect(['boleta_exenta', 'factura_exenta'].every((t) => isExemptDocType(t as never))).toBe(true);
+    expect(['boleta', 'factura', 'nota_credito'].some((t) => isExemptDocType(t as never))).toBe(false);
+  });
+});
+
+describe('RUT with an all-zero body', () => {
+  it('is rejected even when the check digit matches', () => {
+    expect(isValidRut('0-0')).toBe(false);
+    expect(isValidRut('00000000-0')).toBe(false);
+    expect(isValidRut('0000000-0')).toBe(false);
   });
 });
 

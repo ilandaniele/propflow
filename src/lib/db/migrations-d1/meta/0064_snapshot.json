@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "04b3347f-57ad-4875-8686-3ebf70eaa07e",
+  "id": "b66da897-d836-45bb-8f32-1bc15536fe2b",
   "prevId": "48d5095c-f90d-4b6b-aef4-a8269dc79ccb",
   "tables": {
     "accounts": {
@@ -899,7 +899,12 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "organizations_country_check": {
+          "name": "organizations_country_check",
+          "value": "country IN ('PE','CL')"
+        }
+      }
     },
     "profiles": {
       "name": "profiles",
@@ -21378,6 +21383,14 @@
           "autoincrement": false,
           "default": "'sandbox'"
         },
+        "tax_treatment": {
+          "name": "tax_treatment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'exento'"
+        },
         "api_key_enc": {
           "name": "api_key_enc",
           "type": "text",
@@ -21484,6 +21497,10 @@
         "einvoice_credentials_environment_check": {
           "name": "einvoice_credentials_environment_check",
           "value": "environment IN ('sandbox','production')"
+        },
+        "einvoice_credentials_tax_treatment_check": {
+          "name": "einvoice_credentials_tax_treatment_check",
+          "value": "tax_treatment IN ('exento','afecto')"
         }
       }
     },
@@ -21565,7 +21582,7 @@
       "checkConstraints": {
         "einvoice_series_doc_type_check": {
           "name": "einvoice_series_doc_type_check",
-          "value": "doc_type IN ('boleta','factura','nota_credito')"
+          "value": "doc_type IN ('boleta','factura','boleta_exenta','factura_exenta','nota_credito')"
         },
         "einvoice_series_next_number_check": {
           "name": "einvoice_series_next_number_check",
@@ -21746,6 +21763,35 @@
           "notNull": false,
           "autoincrement": false
         },
+        "environment": {
+          "name": "environment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "issue_date": {
+          "name": "issue_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status_checks": {
+          "name": "status_checks",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "voided_at": {
+          "name": "voided_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "integer",
@@ -21777,7 +21823,7 @@
             "charge_id"
           ],
           "isUnique": true,
-          "where": "doc_type <> 'nota_credito'"
+          "where": "doc_type <> 'nota_credito' AND voided_at IS NULL"
         },
         "einvoices_references_uniq": {
           "name": "einvoices_references_uniq",
@@ -21836,7 +21882,7 @@
       "checkConstraints": {
         "einvoices_doc_type_check": {
           "name": "einvoices_doc_type_check",
-          "value": "doc_type IN ('boleta','factura','nota_credito')"
+          "value": "doc_type IN ('boleta','factura','boleta_exenta','factura_exenta','nota_credito')"
         },
         "einvoices_customer_doc_type_check": {
           "name": "einvoices_customer_doc_type_check",
@@ -21849,6 +21895,10 @@
         "einvoices_status_check": {
           "name": "einvoices_status_check",
           "value": "status IN ('pending','accepted_sandbox','sent','accepted','rejected','error')"
+        },
+        "einvoices_environment_check": {
+          "name": "einvoices_environment_check",
+          "value": "environment IS NULL OR environment IN ('sandbox','production')"
         }
       }
     },
