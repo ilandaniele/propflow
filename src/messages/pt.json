@@ -83,6 +83,7 @@
     "leads": "Leads",
     "community": "Comunidade",
     "polls": "Enquetes",
+    "assemblies": "Assembleias",
     "tenantMessages": "Mensagens",
     "periodClose": "Fechamento do mês",
     "visitors": "Visitantes",
@@ -137,12 +138,11 @@
     "taxReceipts": "Comprovantes Fiscais",
     "einvoices": "Comprovantes eletrônicos",
     "tenantFeedback": "Avaliações dos Inquilinos",
-    "sectionFinance": "Finanças",
-    "sectionOps": "Operações",
-    "sectionIntelligence": "Inteligência",
-    "sectionCommunity": "Comunidade",
-    "sectionPhase4": "Fase 4",
-    "sectionAdmin": "Admin",
+    "moduleIndicators": "Indicadores",
+    "moduleFinance": "Finanças e cobrança",
+    "moduleMaintenance": "Manutenção",
+    "moduleOperations": "Operações",
+    "moduleAdministrative": "Administrativo",
     "closeNav": "Fechar navegação",
     "mainNav": "Navegação principal",
     "utilities": "Serviços",
@@ -154,7 +154,10 @@
     "customFields": "Campos personalizados",
     "maintenance": "Manutenção",
     "concierge": "Portaria",
-    "auditLog": "Auditoria"
+    "auditLog": "Auditoria",
+    "accounting": "Contabilidade",
+    "insurance": "Seguros",
+    "payroll": "Remunerações"
   },
   "tenants": {
     "title": "Inquilinos",
@@ -1471,7 +1474,15 @@
       "noData": "Nenhum quarto registrado.",
       "pageInfo": "Página {page} de {total}"
     },
-    "fundsLink": "Fundos de reserva"
+    "fundsLink": "Fundos de reserva",
+    "accountingBookLabel": "Livro",
+    "accountingOpenBooks": "Ver livros contábeis",
+    "accountingBooks": {
+      "journal": "Livro diário",
+      "ledger": "Livro razão",
+      "trialBalance": "Balancete de verificação"
+    },
+    "payrollLink": "Remunerações"
   },
   "portfolio": {
     "title": "Portfólio",
@@ -2274,7 +2285,7 @@
   "bankReconciliation": {
     "back": "← Pagamentos",
     "title": "Conciliação bancária",
-    "subtitle": "Envie o extrato do banco em CSV e vincule cada crédito ao seu pagamento.",
+    "subtitle": "Envie o extrato bancário em CSV ou Excel: os créditos são conciliados automaticamente com os pagamentos pendentes por valor, data e referência; o resto fica aqui para resolver manualmente.",
     "unmatchedTitle": "{count, plural, =0 {Nada a conciliar} one {# lançamento a conciliar} other {# lançamentos a conciliar}}",
     "emptyTitle": "Tudo conciliado",
     "emptyDesc": "Envie um extrato para ver os créditos pendentes.",
@@ -2285,10 +2296,11 @@
     "colAmount": "Valor",
     "colActions": "Ações",
     "upload": {
-      "label": "Extrato bancário (CSV)",
+      "label": "Extrato bancário (CSV ou Excel .xlsx)",
       "hint": "Colunas de data, descrição e valor (ou crédito/débito). Só créditos são importados; linhas repetidas são ignoradas.",
       "submit": "Importar",
-      "result": "{inserted} novos · {duplicates} repetidos · {skipped} ignorados"
+      "result": "{inserted} novos · {duplicates} repetidos · {skipped} ignorados · {matched} conciliados automaticamente",
+      "autoMatchSkipped": "A conciliação automática foi ignorada: há linhas ou pagamentos abertos demais para conciliar com segurança. Concilie manualmente ou ignore algumas linhas antes."
     },
     "actions": {
       "payment": "Pagamento",
@@ -2299,6 +2311,10 @@
       "newPayment": "Novo pagamento",
       "ignore": "Ignorar",
       "restore": "Restaurar"
+    },
+    "autoMatch": {
+      "submit": "Conciliar automaticamente",
+      "result": "{matched, plural, =0 {Nenhum movimento com correspondência segura} one {# movimento conciliado} other {# movimentos conciliados}}"
     }
   },
   "rentalTax": {
@@ -3147,8 +3163,34 @@
       "noUnits": "O imóvel não tem unidades.",
       "invalidTotal": "O total deve ser maior que 0 e ter no máximo 2 casas decimais.",
       "duplicate": "Já existe um encargo comum com esse conceito para esse mês neste imóvel.",
-      "nothingToBill": "Nenhuma unidade tem contrato vigente nesse mês; não há a quem cobrar."
-    }
+      "nothingToBill": "Nenhuma unidade tem contrato vigente nesse mês; não há a quem cobrar.",
+      "payrollCurrency": "Há remunerações em moeda diferente de soles nesse mês; não podem ser somadas ao rateio.",
+      "payrollDuplicate": "A remuneração desse mês já foi cobrada em outra despesa comum deste imóvel.",
+      "payrollChanged": "As remunerações mudaram desde a pré-visualização. Gere a pré-visualização novamente para revisar o novo valor."
+    },
+    "expenses": {
+      "load": "Usar despesas do mês",
+      "hint": "Soma as despesas ordinárias do prédio registradas no mês (serviços, manutenção, folha de pagamento). Escolha quais categorias incluir.",
+      "title": "Despesas do mês por categoria",
+      "empty": "Não há despesas ordinárias do prédio registradas neste mês.",
+      "uncategorized": "Sem categoria",
+      "selectedTotal": "Total selecionado: {amount}",
+      "foreign": "{count, plural, one {# despesa em outra moeda não está incluída} other {# despesas em outra moeda não estão incluídas}} no total."
+    },
+    "areas": {
+      "title": "Coeficientes das unidades (m²)",
+      "hint": "A divisão por coeficiente usa os m² de cada unidade. Deixe em branco se a unidade não tiver coeficiente.",
+      "property": "Imóvel",
+      "load": "Carregar unidades",
+      "empty": "Este imóvel não tem unidades.",
+      "colUnit": "Unidade",
+      "colArea": "m²",
+      "areaOf": "m² de {unit}",
+      "save": "Salvar coeficientes",
+      "saved": "{count, plural, one {# unidade atualizada} other {# unidades atualizadas}}."
+    },
+    "includePayroll": "Incluir as remunerações do mês no total",
+    "previewPayroll": "Inclui remunerações de {payroll}. Total a ratear: {total}."
   },
   "utilities": {
     "title": "Pagamentos de Serviços",
@@ -3786,6 +3828,69 @@
     "emptyAdminDesc": "Crie a primeira enquete para saber a opinião dos moradores.",
     "emptyPortalDesc": "A administração ainda não publicou enquetes."
   },
+  "assemblies": {
+    "title": "Assembleias",
+    "adminSubtitle": "Convoque assembleias com pauta, registre presença e quórum por coeficiente e gere a ata.",
+    "createTitle": "Nova convocação",
+    "propertyLabel": "Edifício",
+    "propertyPlaceholder": "Escolha um edifício",
+    "titleLabel": "Título",
+    "titlePlaceholder": "Assembleia ordinária de proprietários",
+    "scheduledAtLabel": "Data e hora",
+    "closedAtLabel": "Encerrada em",
+    "quorumPercentLabel": "Quórum exigido (%)",
+    "meetingUrlLabel": "Link da videochamada",
+    "meetingUrlHint": "Opcional. Zoom, Meet ou Teams (https).",
+    "agendaLabel": "Pauta",
+    "agendaPlaceholder": "Aprovação do orçamento 2027\nTroca da empresa de segurança",
+    "agendaHint": "Um item por linha, no máximo {max}.",
+    "create": "Convocar",
+    "emptyTitle": "Sem assembleias",
+    "emptyAdminDesc": "Crie a primeira convocação acima.",
+    "emptyPortalDesc": "Seu edifício não tem assembleias convocadas.",
+    "statusScheduled": "Convocada",
+    "statusOpen": "Votação aberta",
+    "statusClosed": "Encerrada",
+    "quorumSummary": "Quórum {percent}% de {required}% exigido ({attended} de {total})",
+    "quorum": "Quórum",
+    "quorumReached": "Quórum atingido",
+    "quorumNotReached": "Sem quórum",
+    "joinMeeting": "Entrar na videochamada",
+    "manage": "Gerenciar",
+    "back": "Voltar para assembleias",
+    "openVoting": "Abrir votação",
+    "closeAssembly": "Encerrar assembleia",
+    "agenda": "Pauta",
+    "attendance": "Presença",
+    "unit": "Unidade",
+    "weight": "Coeficiente",
+    "present": "Presente",
+    "absent": "Ausente",
+    "markPresent": "Marcar presente",
+    "markAbsent": "Marcar ausente",
+    "noUnits": "Este edifício não tem unidades.",
+    "coefficientsTitle": "Coeficientes de participação",
+    "coefficientsHint": "Peso de cada unidade no quórum e nos votos. Se nenhuma tiver coeficiente, todas pesam igual.",
+    "saveCoefficients": "Salvar coeficientes",
+    "choiceYes": "A favor",
+    "choiceNo": "Contra",
+    "choiceAbstain": "Abstenção",
+    "approved": "Aprovado",
+    "rejected": "Não aprovado",
+    "noVotesYet": "Sem votos",
+    "unitsVoted": "{count, plural, one {# unidade votou} other {# unidades votaram}}",
+    "unitsVotedLabel": "Unidades que votaram",
+    "weightDetail": "coef. {weight}",
+    "yourUnit": "Sua unidade: {unit}",
+    "checkIn": "Registrar presença",
+    "checkedIn": "Presença registrada",
+    "vote": "Votar",
+    "generateMinutes": "Gerar ata (PDF)",
+    "generatingMinutes": "Gerando ata…",
+    "minutesError": "Não foi possível gerar a ata.",
+    "minutesTitle": "Ata da assembleia",
+    "viewMinutes": "Ver ata em Documentos"
+  },
   "tenantMessages": {
     "inboxTitle": "Mensagens de inquilinos",
     "inboxSubtitle": "Dúvidas, pedidos e reclamações enviados pelo portal.",
@@ -3886,7 +3991,8 @@
     "addAuthorized": "Adicionar autorizado",
     "saving": "Salvando…",
     "remove": "Remover",
-    "emptyAuthorized": "Não há pessoas autorizadas."
+    "emptyAuthorized": "Não há pessoas autorizadas.",
+    "myAccessQr": "Meu QR de acesso"
   },
   "activity": {
     "title": "Atividade da administração",
@@ -3906,6 +4012,7 @@
       "payment_rejected": "Rejeitou um pagamento",
       "payments_imported": "Importou pagamentos",
       "charge_created": "Criou uma cobrança",
+      "unit_areas_updated": "Atualizou as áreas das unidades",
       "late_fee_waived": "Perdoou uma multa",
       "statements_generated": "Gerou extratos",
       "statement_sent": "Enviou um extrato",
@@ -4621,7 +4728,8 @@
     "portalCollected": "Retiradas",
     "portalCollectedEmpty": "Você ainda não retirou encomendas.",
     "receivedOn": "Recebida em {date}",
-    "collectedOn": "Retirada em {date} por {name}"
+    "collectedOn": "Retirada em {date} por {name}",
+    "openAccess": "Controle de acesso QR"
   },
   "teamInvite": {
     "title": "Você foi convidado para a equipe de {orgName}",
@@ -4712,6 +4820,239 @@
       "saved": "Alterações salvas",
       "deleted": "Fundo excluído",
       "billed": "{created} cobranças criadas. Faturado: S/ {billed}. Não faturado (unidades vagas): S/ {unbilled}."
+    }
+  },
+  "accounting": {
+    "title": "Contabilidade",
+    "subtitle": "Cada recebimento aprovado e cada despesa gera um lançamento balanceado. Um mês fechado fica somente leitura.",
+    "periodLabel": "Mês",
+    "show": "Ver",
+    "exportCsv": "Baixar CSV",
+    "periodClosed": "Mês fechado: os lançamentos estão bloqueados.",
+    "missingAccounts": "Defina as contas de caixa, banco, receitas e despesas para gerar os lançamentos automáticos.",
+    "tabs": {
+      "journal": "Livro diário",
+      "ledger": "Livro razão",
+      "trialBalance": "Balancete",
+      "accounts": "Plano de contas"
+    },
+    "columns": {
+      "date": "Data",
+      "entryNo": "Lançamento",
+      "account": "Conta",
+      "description": "Histórico",
+      "debit": "Débito",
+      "credit": "Crédito",
+      "balance": "Saldo",
+      "currency": "Moeda",
+      "opening": "Saldo inicial",
+      "closingDebit": "Saldo devedor",
+      "closingCredit": "Saldo credor",
+      "source": "Origem"
+    },
+    "sources": {
+      "payment": "Recebimento",
+      "expense": "Despesa",
+      "manual": "Manual"
+    },
+    "totals": "Totais",
+    "emptyTitle": "Sem lançamentos neste mês",
+    "emptyDesc": "Os recebimentos aprovados e as despesas do mês aparecem aqui automaticamente.",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "pageLabel": "Página {page}",
+    "allAccounts": "Todas as contas",
+    "deleteEntry": "Excluir lançamento",
+    "errors": {
+      "generic": "Não foi possível salvar. Tente novamente.",
+      "ACCOUNT_IN_USE": "A conta tem lançamentos: desative-a em vez de excluí-la.",
+      "CONFLICT": "Já existe uma conta com esse código ou função.",
+      "PERIOD_CLOSED": "O mês está fechado.",
+      "INVALID_ACCOUNT": "Alguma conta não existe ou está inativa.",
+      "VALIDATION_ERROR": "Revise os dados: o lançamento deve fechar (débito = crédito).",
+      "FORBIDDEN": "Você não tem permissão para esta ação."
+    },
+    "accounts": {
+      "code": "Código",
+      "name": "Nome",
+      "type": "Tipo",
+      "role": "Função automática",
+      "status": "Situação",
+      "active": "Ativa",
+      "inactive": "Inativa",
+      "none": "Nenhuma",
+      "add": "Adicionar conta",
+      "delete": "Excluir",
+      "activate": "Ativar",
+      "deactivate": "Desativar",
+      "seedTitle": "Carregar modelo",
+      "seedButton": "Carregar",
+      "seedHint": "Adiciona as contas do modelo que faltam; não altera as existentes.",
+      "emptyTitle": "Sem plano de contas",
+      "emptyDesc": "Carregue um modelo ou adicione contas manualmente.",
+      "types": {
+        "asset": "Ativo",
+        "liability": "Passivo",
+        "equity": "Patrimônio",
+        "income": "Receita",
+        "expense": "Despesa"
+      },
+      "roles": {
+        "cash": "Caixa",
+        "bank": "Banco",
+        "income": "Receita de aluguel",
+        "expense": "Despesas"
+      },
+      "templates": {
+        "pcge": "PCGE (Peru)",
+        "cl": "Plano de contas Chile"
+      }
+    },
+    "manual": {
+      "title": "Lançamento manual",
+      "date": "Data",
+      "description": "Histórico",
+      "currency": "Moeda",
+      "account": "Conta",
+      "debit": "Débito",
+      "credit": "Crédito",
+      "addLine": "Adicionar linha",
+      "removeLine": "Remover linha",
+      "submit": "Registrar lançamento",
+      "difference": "Diferença: {amount}"
+    }
+  },
+  "accessControl": {
+    "portalTitle": "Meu QR de acesso",
+    "noActiveContract": "Você precisa de um contrato ativo para ter um QR de acesso.",
+    "qrLabel": "Código QR de acesso",
+    "qrHint": "Mostre este código na portaria. Ele se renova sozinho e cada código expira após {minutes} minutos.",
+    "myEntriesTitle": "Minhas entradas",
+    "conciergeTitle": "Controle de acesso",
+    "backToConcierge": "Voltar à portaria",
+    "verifyTitle": "Validar QR",
+    "verifyHint": "Escaneie o QR do morador com a câmera do celular ou um leitor, ou cole o código.",
+    "codeLabel": "Código ou link do QR",
+    "verifySubmit": "Validar e registrar entrada",
+    "logTitle": "Registro de entradas",
+    "emptyLog": "Ainda não há entradas registradas.",
+    "unknownResident": "Código não reconhecido",
+    "granted": "Acesso permitido",
+    "denied": "Acesso negado",
+    "reason": {
+      "invalid_code": "Código inválido ou de outra organização.",
+      "expired_code": "O código expirou. Peça ao morador para atualizar o QR.",
+      "contract_not_found": "Contrato não encontrado.",
+      "contract_inactive": "O contrato não está vigente."
+    }
+  },
+  "insurance": {
+    "title": "Seguros do edifício",
+    "subtitle": "Apólices por imóvel. Avisamos 30 dias antes do vencimento.",
+    "newTitle": "Nova apólice",
+    "emptyTitle": "Sem apólices",
+    "emptyDesc": "Registre a apólice de seguro de cada edifício para não perder o vencimento.",
+    "edit": "Editar",
+    "archive": "Arquivar",
+    "restore": "Restaurar",
+    "archived": "Arquivada",
+    "openDocument": "Ver PDF",
+    "openError": "Não foi possível abrir o documento.",
+    "policyNumber": "Apólice {number}",
+    "period": "Vigência {start} – {end}",
+    "premium": "Prêmio {amount}",
+    "status": {
+      "expired": "Vencida",
+      "soon": "Vence em breve",
+      "ok": "Vigente"
+    },
+    "coverage": {
+      "fire": "Incêndio",
+      "earthquake": "Terremoto",
+      "all_risk": "Todos os riscos",
+      "liability": "Responsabilidade civil",
+      "other": "Outra"
+    },
+    "form": {
+      "property": "Imóvel",
+      "chooseProperty": "Escolha um imóvel",
+      "insurer": "Seguradora",
+      "coverageType": "Tipo de cobertura",
+      "coverageDescription": "Descrição da cobertura",
+      "policyNumber": "Número da apólice",
+      "startDate": "Início",
+      "endDate": "Vencimento",
+      "premium": "Prêmio",
+      "currency": "Moeda",
+      "document": "PDF da apólice (opcional)",
+      "replaceDocument": "Substituir PDF (opcional)",
+      "create": "Registrar apólice",
+      "save": "Salvar",
+      "saved": "Salvo"
+    },
+    "banner": {
+      "summary": "Seguros: {expired} vencidos e {soon} vencendo em 30 dias.",
+      "review": "Revisar"
+    }
+  },
+  "payroll": {
+    "title": "Remunerações",
+    "subtitle": "Colaboradores de cada imóvel e quanto recebem por mês. Cada pagamento é registrado como despesa na categoria Remuneraciones.",
+    "back": "Voltar para Finanças",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "totalsTitle": "Total de remunerações · {month}",
+    "totalsEmpty": "Ainda não há remunerações registradas neste mês.",
+    "totalsNote": "Este total pode ser somado ao rateio de encargos comuns do mês.",
+    "notRecorded": "Não registrado",
+    "breakdown": "Bruto {gross} · Bônus {bonuses} · Descontos {deductions}",
+    "paidOn": "Pago em {date}",
+    "unpaid": "Pendente",
+    "since": "Desde {date}",
+    "inactive": "Inativo",
+    "empty": {
+      "title": "Sem colaboradores",
+      "description": "Adicione as pessoas que trabalham nos seus imóveis (zeladores, limpeza, segurança) para registrar suas remunerações."
+    },
+    "columns": {
+      "collaborator": "Colaborador",
+      "baseSalary": "Salário base",
+      "month": "Mês"
+    },
+    "actions": {
+      "add": "Adicionar colaborador",
+      "record": "Registrar pagamento",
+      "editRecord": "Editar pagamento",
+      "edit": "Editar",
+      "deactivate": "Desativar",
+      "activate": "Ativar",
+      "deleteRecord": "Excluir pagamento",
+      "receipt": "Ver holerite",
+      "receiptError": "Não foi possível abrir o holerite."
+    },
+    "form": {
+      "createTitle": "Novo colaborador",
+      "editTitle": "Editar colaborador",
+      "recordTitle": "Remuneração de {name}",
+      "property": "Imóvel",
+      "chooseProperty": "Escolha um imóvel",
+      "fullName": "Nome completo",
+      "position": "Cargo",
+      "documentNumber": "Documento de identidade (opcional)",
+      "startDate": "Data de admissão",
+      "baseSalary": "Salário base mensal",
+      "currency": "Moeda",
+      "create": "Criar",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "record": "Registrar",
+      "period": "Mês",
+      "grossAmount": "Valor bruto",
+      "bonuses": "Bônus",
+      "deductions": "Descontos",
+      "paidOn": "Data de pagamento",
+      "receipt": "Holerite (PDF ou imagem, opcional)",
+      "postingHint": "Registrado como despesa do mês na categoria Remuneraciones. Se já existir, é atualizado."
     }
   },
   "billingNotices": {

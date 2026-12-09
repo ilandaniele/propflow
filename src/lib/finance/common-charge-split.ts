@@ -28,7 +28,7 @@ export type CommonSplitResult =
   | { ok: false; reason: 'invalid_total' | 'no_units' }
   | { ok: false; reason: 'missing_area'; unitLabels: string[] };
 
-const labelCollator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
+export const labelCollator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
 
 export const toCents = (amount: number) => Math.round(amount * 100);
 

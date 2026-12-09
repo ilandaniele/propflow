@@ -33,7 +33,10 @@ export default async function ConciergePage() {
     <div className="p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-slate-900">{t('title')}</h1>
-        <Link href="/dashboard/concierge/logbook" className="text-sm font-medium text-brand-600 hover:underline">{t('openLogbook')}</Link>
+        <div className="flex gap-4">
+          <Link href="/dashboard/concierge/access" className="text-sm font-medium text-brand-600 hover:underline">{t('openAccess')}</Link>
+          <Link href="/dashboard/concierge/logbook" className="text-sm font-medium text-brand-600 hover:underline">{t('openLogbook')}</Link>
+        </div>
       </div>
 
       {canWrite && (

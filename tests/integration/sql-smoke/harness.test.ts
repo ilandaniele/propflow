@@ -88,7 +88,12 @@ describe('sql-smoke harness (local D1)', () => {
       '0057_audit_log',
       '0058_team_members',
       '0059_reserve_funds',
-      '0060_billing_notifications',
+      '0060_accounting_ledger',
+      '0061_access_qr',
+      '0062_building_insurance',
+      '0063_assemblies',
+      '0064_payroll',
+      '0065_billing_notifications',
     ]);
   });
 

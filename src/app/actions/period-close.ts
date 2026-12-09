@@ -8,6 +8,7 @@ import { log } from '@/lib/log';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { ClosePeriodSchema, ReopenPeriodSchema } from '@/lib/period-close/schemas';
 import { insertPeriodClose, removePeriodClose } from '@/lib/period-close/queries';
+import { syncJournal } from '@/lib/accounting/sync';
 
 const CLOSING_PATH = '/dashboard/finance/closing';
 
@@ -21,6 +22,8 @@ export async function closePeriod(_prev: ActionResult, formData: FormData): Prom
   if (!parsed.success) return Errors.VALIDATION_ERROR(parsed.error.flatten());
 
   try {
+    const journal = await syncJournal(ctx.orgId, parsed.data.period);
+    if (journal.status === 'missing_accounts') return Errors.CONFLICT('Assign the cash, bank, income and expense posting accounts before closing');
     await insertPeriodClose({ orgId: ctx.orgId, period: parsed.data.period, closedBy: ctx.userId, note: parsed.data.note });
   } catch (e) {
     if (isUniqueViolation(e)) return Errors.CONFLICT('This period is already closed');

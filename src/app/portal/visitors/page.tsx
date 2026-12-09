@@ -28,7 +28,10 @@ export default async function PortalVisitorsPage() {
     <div className="p-4 pb-20 sm:pb-4 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-xl font-semibold text-slate-900">{t('portalTitle')}</h1>
-        <Link href="/portal/visitors/new" className="text-sm font-medium text-brand-600 hover:underline">{t('registerVisitor')}</Link>
+        <div className="flex gap-4">
+          <Link href="/portal/access" className="text-sm font-medium text-brand-600 hover:underline">{t('myAccessQr')}</Link>
+          <Link href="/portal/visitors/new" className="text-sm font-medium text-brand-600 hover:underline">{t('registerVisitor')}</Link>
+        </div>
       </div>
 
       <Card padding="md" className="space-y-3">

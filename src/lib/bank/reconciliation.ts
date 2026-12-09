@@ -1,16 +1,24 @@
-import { and, desc, eq, inArray, ne } from 'drizzle-orm';
+import { and, desc, eq, exists, inArray, ne, not, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { scheduleReceiptNotice } from '@/lib/receipts/receipt-notice';
+import { scheduleReceiptNotices } from '@/lib/receipts/receipt-notice';
 import { asBatch, chunk, rowsPerInsert } from '@/lib/db/batch';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { bankImports, bankLines, contracts, payments, tenants } from '@/lib/db/schema';
-import type { StatementLine } from './parse-statement';
+import { findClosedPeriods } from '@/lib/period-close/queries';
+import { periodOf } from '@/lib/period-close/schemas';
+import { MAX_STATEMENT_LINES, type StatementLine } from './parse-statement';
+import { autoMatches } from './match-math';
 
 const LIST_LIMIT = 200;
 const CANDIDATE_LIMIT = 500;
+const IDS_PER_STATEMENT = 90;
 const OPEN_PAYMENT_STATUSES = ['pending', 'under_review'];
+const AUTO_MATCH_CURRENCY = 'PEN';
+const AUTO_MATCH_METHOD = 'transfer';
+const AUTO_MATCH_MOVEMENTS = ['payment', 'partial_payment', 'deposit'];
 
 export type ImportResult = { importId: string; inserted: number; duplicates: number };
+export type AutoMatchResult = { approvedIds: string[]; truncated: boolean };
 export type MatchResult = { status: 'not_found' } | { status: 'conflict' } | { status: 'done' };
 export type CreateFromLineResult = { status: 'not_found' } | { status: 'conflict' } | { status: 'done'; paymentId: string };
 
@@ -39,15 +47,15 @@ const lineColumns = {
   paymentId: bankLines.paymentId,
 };
 
-export function listBankLines(orgId: string, status: 'unmatched' | 'matched' | 'ignored') {
+export function listBankLines(orgId: string, status: 'unmatched' | 'matched' | 'ignored', limit = LIST_LIMIT) {
   return db.select(lineColumns)
     .from(bankLines)
     .where(and(eq(bankLines.orgId, orgId), eq(bankLines.status, status)))
     .orderBy(desc(bankLines.postedOn))
-    .limit(LIST_LIMIT);
+    .limit(limit);
 }
 
-export function openPaymentCandidates(orgId: string) {
+function openPayments(orgId: string, conditions: SQL[], limit: number) {
   return db.select({
     id: payments.id,
     amount: payments.amount,
@@ -57,9 +65,21 @@ export function openPaymentCandidates(orgId: string) {
   })
     .from(payments)
     .innerJoin(tenants, eq(tenants.id, payments.tenantId))
-    .where(and(eq(payments.orgId, orgId), inArray(payments.status, OPEN_PAYMENT_STATUSES)))
+    .where(and(eq(payments.orgId, orgId), inArray(payments.status, OPEN_PAYMENT_STATUSES), ...conditions))
     .orderBy(desc(payments.paidAt))
-    .limit(CANDIDATE_LIMIT);
+    .limit(limit);
+}
+
+export function openPaymentCandidates(orgId: string) {
+  return openPayments(orgId, [], CANDIDATE_LIMIT);
+}
+
+function autoMatchPayments(orgId: string) {
+  return openPayments(orgId, [
+    eq(payments.currency, AUTO_MATCH_CURRENCY),
+    eq(payments.method, AUTO_MATCH_METHOD),
+    inArray(payments.movementType, AUTO_MATCH_MOVEMENTS),
+  ], CANDIDATE_LIMIT + 1);
 }
 
 export function activeContractOptions(orgId: string) {
@@ -109,7 +129,7 @@ export async function matchBankLine(orgId: string, userId: string, lineId: strin
       .set({ status: 'approved', approvedBy: userId, approvedAt: now, updatedAt: now })
       .where(and(eq(payments.id, paymentId), eq(payments.orgId, orgId), ne(payments.status, 'approved')))
       .returning({ id: payments.id });
-    if (approved.length > 0) await scheduleReceiptNotice(orgId, paymentId);
+    if (approved.length > 0) await scheduleReceiptNotices(orgId, [paymentId]);
   }
   return { status: 'done' };
 }
@@ -144,7 +164,7 @@ export async function createPaymentFromLine(orgId: string, userId: string, lineI
     await db.delete(payments).where(eq(payments.id, payment.id));
     return { status: 'conflict' };
   }
-  await scheduleReceiptNotice(orgId, payment.id);
+  await scheduleReceiptNotices(orgId, [payment.id]);
   return { status: 'done', paymentId: payment.id };
 }
 
@@ -155,4 +175,48 @@ export async function setBankLineIgnored(orgId: string, userId: string, lineId: 
     .where(and(eq(bankLines.id, lineId), eq(bankLines.orgId, orgId), eq(bankLines.status, from)))
     .returning({ id: bankLines.id });
   return rows.length === 1;
+}
+
+const sameCents = (left: AnyColumn, right: AnyColumn) => sql`ROUND(CAST(${left} AS REAL) * 100) = ROUND(CAST(${right} AS REAL) * 100)`;
+
+/** Links lines to open payments and approves them; returns the ids approved, or refuses when a query hit its limit. */
+export async function autoMatchBankLines(orgId: string, userId: string): Promise<AutoMatchResult> {
+  const [lines, candidates] = await Promise.all([listBankLines(orgId, 'unmatched', MAX_STATEMENT_LINES + 1), autoMatchPayments(orgId)]);
+  if (lines.length > MAX_STATEMENT_LINES || candidates.length > CANDIDATE_LIMIT) return { approvedIds: [], truncated: true };
+
+  const paidAtById = new Map(candidates.map((candidate) => [candidate.id, candidate.paidAt]));
+  const matches = autoMatches(lines, candidates);
+  const closed = await findClosedPeriods(orgId, matches.map((match) => paidAtById.get(match.paymentId)));
+  const pairs = matches.filter((match) => !closed.has(periodOf(paidAtById.get(match.paymentId)!)));
+  const now = new Date();
+  const lineUpdates = pairs.map(({ lineId, paymentId }) =>
+    db.update(bankLines)
+      .set({ status: 'matched', paymentId, resolvedBy: userId, resolvedAt: now })
+      .where(and(
+        eq(bankLines.id, lineId),
+        eq(bankLines.orgId, orgId),
+        eq(bankLines.status, 'unmatched'),
+        not(exists(db.select({ id: bankLines.id }).from(bankLines).where(eq(bankLines.paymentId, paymentId)))),
+        exists(db.select({ id: payments.id }).from(payments).where(and(
+          eq(payments.id, paymentId),
+          eq(payments.orgId, orgId),
+          inArray(payments.status, OPEN_PAYMENT_STATUSES),
+          sameCents(payments.amount, bankLines.amount),
+        ))),
+      ))
+      .returning({ id: bankLines.id }),
+  );
+  const linkedLine = db.select({ id: bankLines.id })
+    .from(bankLines)
+    .where(and(eq(bankLines.paymentId, payments.id), eq(bankLines.orgId, orgId), eq(bankLines.status, 'matched')));
+  const paymentUpdates = chunk(pairs.map((pair) => pair.paymentId), IDS_PER_STATEMENT).map((ids) =>
+    db.update(payments)
+      .set({ status: 'approved', approvedBy: userId, approvedAt: now, updatedAt: now })
+      .where(and(inArray(payments.id, ids), eq(payments.orgId, orgId), inArray(payments.status, OPEN_PAYMENT_STATUSES), exists(linkedLine)))
+      .returning({ id: payments.id }),
+  );
+  const batch = asBatch([...lineUpdates, ...paymentUpdates]);
+  if (!batch) return { approvedIds: [], truncated: false };
+  const results = (await db.batch(batch)) as { id: string }[][];
+  return { approvedIds: results.slice(lineUpdates.length).flat().map((row) => row.id), truncated: false };
 }
