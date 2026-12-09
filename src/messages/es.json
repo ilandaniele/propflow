@@ -83,6 +83,7 @@
     "leads": "Prospectos",
     "community": "Comunidad",
     "polls": "Encuestas",
+    "assemblies": "Asambleas",
     "tenantMessages": "Mensajes",
     "periodClose": "Cierre de mes",
     "visitors": "Visitantes",
@@ -156,6 +157,7 @@
     "auditLog": "Auditoría",
     "accounting": "Contabilidad",
     "insurance": "Seguros",
+    "payroll": "Remuneraciones",
     "unitDeliveries": "Entregas de unidades"
   },
   "tenants": {
@@ -1506,7 +1508,8 @@
       "journal": "Libro diario",
       "ledger": "Libro mayor",
       "trialBalance": "Balance de comprobación"
-    }
+    },
+    "payrollLink": "Remuneraciones"
   },
   "portal": {
     "gallery": {
@@ -2284,7 +2287,7 @@
   "bankReconciliation": {
     "back": "← Pagos",
     "title": "Conciliación bancaria",
-    "subtitle": "Sube el extracto del banco en CSV y vincula cada abono con su pago.",
+    "subtitle": "Sube el extracto del banco en CSV o Excel: los abonos se concilian solos con los pagos pendientes por monto, fecha y referencia; el resto queda para resolver a mano.",
     "unmatchedTitle": "{count, plural, =0 {Sin movimientos por conciliar} one {# movimiento por conciliar} other {# movimientos por conciliar}}",
     "emptyTitle": "Todo conciliado",
     "emptyDesc": "Sube un extracto para ver los abonos pendientes.",
@@ -2295,10 +2298,11 @@
     "colAmount": "Monto",
     "colActions": "Acciones",
     "upload": {
-      "label": "Extracto bancario (CSV)",
+      "label": "Extracto bancario (CSV o Excel .xlsx)",
       "hint": "Columnas de fecha, descripción y monto (o abono/cargo). Solo se importan abonos; las líneas repetidas se omiten.",
       "submit": "Importar",
-      "result": "{inserted} nuevos · {duplicates} repetidos · {skipped} omitidos"
+      "result": "{inserted} nuevos · {duplicates} repetidos · {skipped} omitidos · {matched} conciliados automáticamente",
+      "autoMatchSkipped": "Se omitió la conciliación automática: hay demasiadas líneas o pagos abiertos para conciliar con seguridad. Concilia a mano o ignora algunas líneas primero."
     },
     "actions": {
       "payment": "Pago",
@@ -2309,6 +2313,10 @@
       "newPayment": "Nuevo pago",
       "ignore": "Ignorar",
       "restore": "Restaurar"
+    },
+    "autoMatch": {
+      "submit": "Conciliar automáticamente",
+      "result": "{matched, plural, =0 {Ningún movimiento con coincidencia segura} one {# movimiento conciliado} other {# movimientos conciliados}}"
     }
   },
   "rentalTax": {
@@ -3157,7 +3165,10 @@
       "noUnits": "La propiedad no tiene unidades.",
       "invalidTotal": "El total debe ser mayor a 0 y tener como máximo 2 decimales.",
       "duplicate": "Ya existe un cargo común con ese concepto para ese mes en esta propiedad.",
-      "nothingToBill": "Ninguna unidad tiene un contrato vigente ese mes; no hay a quién cobrar."
+      "nothingToBill": "Ninguna unidad tiene un contrato vigente ese mes; no hay a quién cobrar.",
+      "payrollCurrency": "Hay remuneraciones en moneda distinta a soles ese mes; no se pueden sumar al reparto.",
+      "payrollDuplicate": "La remuneración de ese mes ya se cobró en otro gasto común de esta propiedad.",
+      "payrollChanged": "Las remuneraciones cambiaron desde la vista previa. Genera la vista previa de nuevo para revisar el nuevo monto."
     },
     "expenses": {
       "load": "Usar gastos del mes",
@@ -3179,7 +3190,9 @@
       "areaOf": "m² de {unit}",
       "save": "Guardar coeficientes",
       "saved": "{count, plural, one {# unidad actualizada} other {# unidades actualizadas}}."
-    }
+    },
+    "includePayroll": "Incluir remuneraciones del mes en el total",
+    "previewPayroll": "Incluye remuneraciones por {payroll}. Total a repartir: {total}."
   },
   "utilities": {
     "title": "Pagos de Servicios",
@@ -3816,6 +3829,69 @@
     "emptyTitle": "Sin encuestas",
     "emptyAdminDesc": "Creá la primera encuesta para conocer la opinión de los residentes.",
     "emptyPortalDesc": "La administración todavía no publicó encuestas."
+  },
+  "assemblies": {
+    "title": "Asambleas",
+    "adminSubtitle": "Convoca asambleas con orden del día, registra asistencia y quórum por coeficiente, y genera el acta.",
+    "createTitle": "Nueva convocatoria",
+    "propertyLabel": "Edificio",
+    "propertyPlaceholder": "Elige un edificio",
+    "titleLabel": "Título",
+    "titlePlaceholder": "Asamblea ordinaria de propietarios",
+    "scheduledAtLabel": "Fecha y hora",
+    "closedAtLabel": "Cerrada el",
+    "quorumPercentLabel": "Quórum requerido (%)",
+    "meetingUrlLabel": "Enlace de videollamada",
+    "meetingUrlHint": "Opcional. Zoom, Meet o Teams (https).",
+    "agendaLabel": "Orden del día",
+    "agendaPlaceholder": "Aprobación del presupuesto 2027\nCambio de empresa de seguridad",
+    "agendaHint": "Un punto por línea, máximo {max}.",
+    "create": "Convocar",
+    "emptyTitle": "Sin asambleas",
+    "emptyAdminDesc": "Crea la primera convocatoria arriba.",
+    "emptyPortalDesc": "Tu edificio no tiene asambleas convocadas.",
+    "statusScheduled": "Convocada",
+    "statusOpen": "Votación abierta",
+    "statusClosed": "Cerrada",
+    "quorumSummary": "Quórum {percent}% de {required}% requerido ({attended} de {total})",
+    "quorum": "Quórum",
+    "quorumReached": "Quórum alcanzado",
+    "quorumNotReached": "Sin quórum",
+    "joinMeeting": "Unirse a la videollamada",
+    "manage": "Gestionar",
+    "back": "Volver a asambleas",
+    "openVoting": "Abrir votación",
+    "closeAssembly": "Cerrar asamblea",
+    "agenda": "Orden del día",
+    "attendance": "Asistencia",
+    "unit": "Unidad",
+    "weight": "Coeficiente",
+    "present": "Presente",
+    "absent": "Ausente",
+    "markPresent": "Marcar presente",
+    "markAbsent": "Marcar ausente",
+    "noUnits": "Este edificio no tiene unidades.",
+    "coefficientsTitle": "Coeficientes de participación",
+    "coefficientsHint": "Peso de cada unidad en quórum y votos. Si ninguna tiene coeficiente, todas pesan igual.",
+    "saveCoefficients": "Guardar coeficientes",
+    "choiceYes": "A favor",
+    "choiceNo": "En contra",
+    "choiceAbstain": "Abstención",
+    "approved": "Aprobado",
+    "rejected": "No aprobado",
+    "noVotesYet": "Sin votos",
+    "unitsVoted": "{count, plural, one {# unidad votó} other {# unidades votaron}}",
+    "unitsVotedLabel": "Unidades que votaron",
+    "weightDetail": "coef. {weight}",
+    "yourUnit": "Tu unidad: {unit}",
+    "checkIn": "Registrar asistencia",
+    "checkedIn": "Asistencia registrada",
+    "vote": "Votar",
+    "generateMinutes": "Generar acta (PDF)",
+    "generatingMinutes": "Generando acta…",
+    "minutesError": "No se pudo generar el acta.",
+    "minutesTitle": "Acta de asamblea",
+    "viewMinutes": "Ver acta en Documentos"
   },
   "tenantMessages": {
     "inboxTitle": "Mensajes de inquilinos",
@@ -4921,6 +4997,95 @@
     "banner": {
       "summary": "Seguros: {expired} vencidos y {soon} por vencer en 30 días.",
       "review": "Revisar"
+    }
+  },
+  "payroll": {
+    "title": "Remuneraciones",
+    "subtitle": "Colaboradores de cada propiedad y lo que se les paga cada mes. Cada pago se registra como gasto en la categoría Remuneraciones.",
+    "back": "Volver a Finanzas",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "totalsTitle": "Total de remuneraciones · {month}",
+    "totalsEmpty": "Aún no hay remuneraciones registradas este mes.",
+    "totalsNote": "Este total puede sumarse al reparto de cargos comunes del mes.",
+    "notRecorded": "Sin registrar",
+    "breakdown": "Bruto {gross} · Bonos {bonuses} · Descuentos {deductions}",
+    "paidOn": "Pagado el {date}",
+    "unpaid": "Pendiente de pago",
+    "since": "Desde {date}",
+    "inactive": "Inactivo",
+    "empty": {
+      "title": "Sin colaboradores",
+      "description": "Agrega a las personas que trabajan en tus propiedades (conserjes, limpieza, vigilancia) para registrar sus remuneraciones."
+    },
+    "columns": {
+      "collaborator": "Colaborador",
+      "baseSalary": "Sueldo base",
+      "month": "Mes"
+    },
+    "actions": {
+      "add": "Agregar colaborador",
+      "record": "Registrar pago",
+      "editRecord": "Editar pago",
+      "edit": "Editar",
+      "deactivate": "Desactivar",
+      "activate": "Activar",
+      "deleteRecord": "Eliminar pago",
+      "receipt": "Ver boleta",
+      "receiptError": "No se pudo abrir la boleta."
+    },
+    "form": {
+      "createTitle": "Nuevo colaborador",
+      "editTitle": "Editar colaborador",
+      "recordTitle": "Remuneración de {name}",
+      "property": "Propiedad",
+      "chooseProperty": "Elige una propiedad",
+      "fullName": "Nombre completo",
+      "position": "Cargo",
+      "documentNumber": "Documento de identidad (opcional)",
+      "startDate": "Fecha de ingreso",
+      "baseSalary": "Sueldo base mensual",
+      "currency": "Moneda",
+      "create": "Crear",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "record": "Registrar",
+      "period": "Mes",
+      "grossAmount": "Monto bruto",
+      "bonuses": "Bonos",
+      "deductions": "Descuentos",
+      "paidOn": "Fecha de pago",
+      "receipt": "Boleta (PDF o imagen, opcional)",
+      "postingHint": "Se registra como gasto del mes en la categoría Remuneraciones. Si ya existe, se actualiza."
+    }
+  },
+  "billingNotices": {
+    "defaultDescription": "Cargo",
+    "noDueDate": "fecha por confirmar",
+    "chargeIssued": {
+      "inboxTitle": "Nuevo cargo emitido",
+      "inboxBody": "{description} por {amount}, vence el {dueDate}.",
+      "subject": "Nuevo cargo: {description}",
+      "greeting": "Hola {name},",
+      "body": "Se emitió un nuevo cargo: {description} por {amount}, con vencimiento el {dueDate}.",
+      "cta": "Ver y pagar en el portal"
+    },
+    "paymentDue": {
+      "inboxTitle": "Pago por vencer",
+      "inboxBody": "{description} por {amount} vence el {dueDate}.",
+      "subject": "Tu pago vence el {dueDate}",
+      "greeting": "Hola {name},",
+      "body": "Te recordamos que tu pago {description} por {amount} vence el {dueDate}.",
+      "cta": "Pagar en el portal"
+    },
+    "settings": {
+      "title": "Avisos de cobro a inquilinos",
+      "help": "Los inquilinos reciben un aviso cuando se emite un cargo y otro antes de su vencimiento. Elige con cuántos días de anticipación (0 = el mismo día).",
+      "enabledLabel": "Activar avisos automáticos a los inquilinos",
+      "enabledHelp": "Desactivados por defecto. Al activarlos, solo los cargos creados desde ese momento reciben aviso de emisión; los recordatorios de vencimiento solo cubren cargos aún impagos.",
+      "daysLabel": "Días antes",
+      "save": "Guardar",
+      "saved": "Guardado"
     }
   },
   "unitTransfers": {

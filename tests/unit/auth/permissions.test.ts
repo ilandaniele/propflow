@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { canAccess, homePathFor, isStaffRole, navHrefsFor } from '@/lib/auth/permissions';
+import { canAccess, canAccessPayroll, homePathFor, isStaffRole, navHrefsFor } from '@/lib/auth/permissions';
 
 describe('canAccess', () => {
   it('full admin (null) reads and writes every area', () => {
@@ -24,6 +24,21 @@ describe('canAccess', () => {
   });
 });
 
+describe('payroll access', () => {
+  it('is open to full admins and finance only', () => {
+    expect(canAccessPayroll(null)).toBe(true);
+    expect(canAccessPayroll('finance')).toBe(true);
+    expect(canAccessPayroll('viewer')).toBe(false);
+    expect(canAccessPayroll('operations')).toBe(false);
+  });
+
+  it('hides the payroll nav entry from viewers', () => {
+    expect(navHrefsFor('finance')).toContain('/dashboard/finance/payroll');
+    expect(navHrefsFor('viewer')).not.toContain('/dashboard/finance/payroll');
+    expect(navHrefsFor('viewer')).toContain('/dashboard/finance');
+  });
+});
+
 describe('homePathFor / navHrefsFor / isStaffRole', () => {
   it('sends each role to a page it can open', () => {
     expect(homePathFor(null)).toBe('/dashboard');
@@ -41,7 +56,7 @@ describe('homePathFor / navHrefsFor / isStaffRole', () => {
   });
 
   it('keeps the exact staff link sets', () => {
-    expect(navHrefsFor('finance')).toEqual(['/dashboard', '/dashboard/finance', '/dashboard/finance/utilities', '/dashboard/finance/accounting']);
+    expect(navHrefsFor('finance')).toEqual(['/dashboard', '/dashboard/finance', '/dashboard/finance/utilities', '/dashboard/finance/accounting', '/dashboard/finance/payroll']);
     expect(navHrefsFor('viewer')).toEqual([
       '/dashboard', '/dashboard/finance', '/dashboard/finance/utilities', '/dashboard/finance/accounting',
       '/dashboard/incidents', '/dashboard/maintenance', '/dashboard/concierge',

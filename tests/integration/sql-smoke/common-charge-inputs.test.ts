@@ -78,6 +78,25 @@ describe('month expenses for common charges (real SQL)', () => {
     });
   });
 
+  it('leaves out payroll expenses, which a common charge adds through payroll_cents', async () => {
+    const { loadMonthExpenses } = await import('@/app/actions/common-charge-inputs');
+    const { org, property } = await seedAdminOrg();
+    const [luz] = await db.insert(schema.expenseCategories).values({ orgId: org.id, name: 'Luz' }).returning();
+    const [remuneraciones] = await db.insert(schema.expenseCategories).values({ orgId: org.id, name: 'Remuneraciones' }).returning();
+    const [payrollExpense] = await db.insert(schema.expenses)
+      .values(expense(org.id, property.id, { categoryId: remuneraciones.id, amount: '1500.00', incurredOn: '2026-03-01' }))
+      .returning();
+    await db.insert(schema.expenses).values(expense(org.id, property.id, { categoryId: luz.id, amount: '80.00' }));
+    const [collaborator] = await db.insert(schema.payrollCollaborators)
+      .values({ orgId: org.id, propertyId: property.id, fullName: 'Ana Pérez', position: 'Conserje', startDate: '2026-01-15', baseSalary: '1500.00' })
+      .returning();
+    await db.insert(schema.payrollRecords)
+      .values({ orgId: org.id, collaboratorId: collaborator.id, period: '2026-03', grossAmount: '1500.00', totalAmount: '1500.00', expenseId: payrollExpense.id });
+
+    const result = await loadMonthExpenses({ property_id: property.id, month: '2026-03' });
+    expect(result).toEqual({ data: { categories: [{ categoryId: luz.id, name: 'Luz', cents: 8000 }], foreignCount: 0 } });
+  });
+
   it('never reads another org expenses (cross-org)', async () => {
     const { loadMonthExpenses } = await import('@/app/actions/common-charge-inputs');
     const victim = await seedAdminOrg();

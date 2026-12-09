@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { profiles, staffRoles } from '@/lib/db/schema';
-import { canAccess, isStaffRole, type StaffAccess, type StaffArea, type StaffRole } from './permissions';
+import { canAccess, canAccessPayroll, isStaffRole, type StaffAccess, type StaffArea, type StaffRole } from './permissions';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { Profile } from '@/types';
 import { resolveActiveOrg } from '@/lib/memberships/active-org';
@@ -83,6 +83,15 @@ export async function requireAdmin(): Promise<AuthContext> {
 export async function requireStaff(area: StaffArea, access: StaffAccess): Promise<AuthContext> {
   const ctx = await requireUser();
   if (ctx.role !== 'admin' || !canAccess(ctx.staffRole, area, access)) {
+    throw new Error('FORBIDDEN');
+  }
+  return ctx;
+}
+
+/** Payroll is finance-only: full admins and the finance role pass, viewers and operations do not. */
+export async function requirePayrollStaff(): Promise<AuthContext> {
+  const ctx = await requireUser();
+  if (ctx.role !== 'admin' || !canAccessPayroll(ctx.staffRole)) {
     throw new Error('FORBIDDEN');
   }
   return ctx;

@@ -21,6 +21,7 @@ import { isUniqueViolation } from '@/lib/db/errors';
 import { closedPeriodError } from '@/lib/period-close/guard';
 import { findExpenseCategory } from '@/lib/expenses/queries';
 import { findFund } from '@/lib/funds/queries';
+import { isPayrollExpense } from '@/lib/payroll/queries';
 
 export async function createExpenseCategory(
   _prev: ActionResult,
@@ -143,6 +144,7 @@ export async function updateExpense(
   const existing = await db.select({ id: expenses.id, incurredOn: expenses.incurredOn }).from(expenses)
     .where(and(eq(expenses.id, parsed.data.id), eq(expenses.orgId, ctx.orgId))).limit(1);
   if (!existing[0]) return Errors.NOT_FOUND();
+  if (await isPayrollExpense(ctx.orgId, existing[0].id)) return err('PAYROLL_MANAGED', 'This expense comes from payroll. Edit it from Remuneraciones.');
 
   const closed = await closedPeriodError(ctx.orgId, [existing[0].incurredOn, parsed.data.incurred_on]);
   if (closed) return closed;

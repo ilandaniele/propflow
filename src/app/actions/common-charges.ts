@@ -12,12 +12,12 @@ import { CommonChargeSchema, type CommonChargeInput } from '@/lib/schemas/common
 import { monthBounds } from '@/lib/finance/month';
 import { createCommonCharge, planCommonCharge, type CommonChargeRequest, type CommonChargePreviewRow } from '@/lib/finance/common-charge';
 
-export type CommonChargePreview = { rows: CommonChargePreviewRow[]; billedAmount: string; unbilledAmount: string };
+export type CommonChargePreview = { rows: CommonChargePreviewRow[]; payrollCents: number; payrollAmount: string; totalAmount: string; billedAmount: string; unbilledAmount: string };
 export type PreviewCommonChargeResult = ActionResult<CommonChargePreview>;
 export type ConfirmCommonChargeResult = ActionResult<{ created: number; billedAmount: string }>;
 
 type Authorized = { ok: true; userId: string; request: CommonChargeRequest } | { ok: false; result: ActionResult<never> };
-type SplitFailure = { status: 'no_units' | 'invalid_total' } | { status: 'missing_area'; unitLabels: string[] };
+type SplitFailure = { status: 'no_units' | 'invalid_total' | 'payroll_currency' } | { status: 'missing_area'; unitLabels: string[] };
 
 async function authorize(input: CommonChargeInput, action: string): Promise<Authorized> {
   let ctx;
@@ -28,17 +28,18 @@ async function authorize(input: CommonChargeInput, action: string): Promise<Auth
   const parsed = CommonChargeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, result: Errors.VALIDATION_ERROR(parsed.error.flatten()) };
 
-  const { property_id, description, total_amount, method, month, due_date } = parsed.data;
+  const { property_id, description, total_amount, method, month, due_date, include_payroll, expected_payroll_cents } = parsed.data;
   return {
     ok: true,
     userId: ctx.userId,
-    request: { orgId: ctx.orgId, propertyId: property_id, description, totalAmount: total_amount, method, month, dueDate: due_date },
+    request: { orgId: ctx.orgId, propertyId: property_id, description, totalAmount: total_amount, method, month, dueDate: due_date, includePayroll: include_payroll, expectedPayrollCents: expected_payroll_cents },
   };
 }
 
 function splitError(failure: SplitFailure): ActionResult<never> {
   if (failure.status === 'missing_area') return err('MISSING_AREA', 'Some units have no area', { unitLabels: failure.unitLabels });
   if (failure.status === 'no_units') return err('NO_UNITS', 'The property has no units');
+  if (failure.status === 'payroll_currency') return err('PAYROLL_CURRENCY', 'Payroll in other currencies cannot be prorated');
   return err('INVALID_TOTAL', 'Invalid total');
 }
 
@@ -49,7 +50,7 @@ export async function previewCommonCharge(input: CommonChargeInput): Promise<Pre
   try {
     const plan = await planCommonCharge(auth.request);
     if (plan.status !== 'ok') return splitError(plan);
-    return ok({ rows: plan.rows, billedAmount: plan.billedAmount, unbilledAmount: plan.unbilledAmount });
+    return ok({ rows: plan.rows, payrollCents: plan.payrollCents, payrollAmount: plan.payrollAmount, totalAmount: plan.totalAmount, billedAmount: plan.billedAmount, unbilledAmount: plan.unbilledAmount });
   } catch (e) {
     log.error('[previewCommonCharge] db error', { code: e instanceof Error ? e.message : String(e) });
     return Errors.INTERNAL();
@@ -59,6 +60,9 @@ export async function previewCommonCharge(input: CommonChargeInput): Promise<Pre
 export async function confirmCommonCharge(input: CommonChargeInput): Promise<ConfirmCommonChargeResult> {
   const auth = await authorize(input, 'confirm-common-charge');
   if (!auth.ok) return auth.result;
+  if (auth.request.includePayroll && auth.request.expectedPayrollCents === undefined) {
+    return Errors.VALIDATION_ERROR({ formErrors: [], fieldErrors: { expected_payroll_cents: ['Required when including payroll'] } });
+  }
 
   const { orgId, month, dueDate } = auth.request;
   const closed = await closedPeriodError(orgId, [monthBounds(month).start, dueDate]);
@@ -73,6 +77,8 @@ export async function confirmCommonCharge(input: CommonChargeInput): Promise<Con
   }
 
   if (outcome.status === 'duplicate') return err('DUPLICATE', 'A common charge with this description already exists for that month');
+  if (outcome.status === 'payroll_duplicate') return err('PAYROLL_DUPLICATE', 'The payroll of that month was already billed in another common charge');
+  if (outcome.status === 'payroll_changed') return err('PAYROLL_CHANGED', 'The payroll changed since the preview');
   if (outcome.status === 'nothing_to_bill') return err('NOTHING_TO_BILL', 'No unit has an active contract that month');
   if (outcome.status !== 'done') return splitError(outcome);
 

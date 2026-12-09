@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a311a9a5-9cac-425a-a029-7c84fecec6c7",
+  "id": "48d5095c-f90d-4b6b-aef4-a8269dc79ccb",
   "prevId": "0f79793b-df7b-4f90-90f8-27b279f3d097",
   "tables": {
     "accounts": {
@@ -1925,14 +1925,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "is_developer": {
-          "name": "is_developer",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "integer",
@@ -2143,6 +2135,13 @@
         },
         "area_m2": {
           "name": "area_m2",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "coefficient": {
+          "name": "coefficient",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -18931,6 +18930,502 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "assemblies": {
+      "name": "assemblies",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "property_id": {
+          "name": "property_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scheduled_at": {
+          "name": "scheduled_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "meeting_url": {
+          "name": "meeting_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "quorum_percent": {
+          "name": "quorum_percent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 50
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'scheduled'"
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "total_weight": {
+          "name": "total_weight",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "minutes_document_id": {
+          "name": "minutes_document_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "idx_assemblies_org_scheduled": {
+          "name": "idx_assemblies_org_scheduled",
+          "columns": [
+            "org_id",
+            "scheduled_at"
+          ],
+          "isUnique": false
+        },
+        "idx_assemblies_property": {
+          "name": "idx_assemblies_property",
+          "columns": [
+            "property_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "assemblies_org_id_organizations_id_fk": {
+          "name": "assemblies_org_id_organizations_id_fk",
+          "tableFrom": "assemblies",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "assemblies_property_id_properties_id_fk": {
+          "name": "assemblies_property_id_properties_id_fk",
+          "tableFrom": "assemblies",
+          "tableTo": "properties",
+          "columnsFrom": [
+            "property_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "assemblies_created_by_profiles_id_fk": {
+          "name": "assemblies_created_by_profiles_id_fk",
+          "tableFrom": "assemblies",
+          "tableTo": "profiles",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "assemblies_minutes_document_id_documents_id_fk": {
+          "name": "assemblies_minutes_document_id_documents_id_fk",
+          "tableFrom": "assemblies",
+          "tableTo": "documents",
+          "columnsFrom": [
+            "minutes_document_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "assemblies_status_check": {
+          "name": "assemblies_status_check",
+          "value": "status IN ('scheduled', 'open', 'closed')"
+        },
+        "assemblies_quorum_check": {
+          "name": "assemblies_quorum_check",
+          "value": "quorum_percent BETWEEN 1 AND 100"
+        }
+      }
+    },
+    "assembly_agenda_items": {
+      "name": "assembly_agenda_items",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "assembly_id": {
+          "name": "assembly_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "idx_assembly_agenda_items_assembly": {
+          "name": "idx_assembly_agenda_items_assembly",
+          "columns": [
+            "assembly_id",
+            "position"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "assembly_agenda_items_assembly_id_assemblies_id_fk": {
+          "name": "assembly_agenda_items_assembly_id_assemblies_id_fk",
+          "tableFrom": "assembly_agenda_items",
+          "tableTo": "assemblies",
+          "columnsFrom": [
+            "assembly_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "assembly_attendance": {
+      "name": "assembly_attendance",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "assembly_id": {
+          "name": "assembly_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "weight": {
+          "name": "weight",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded_by": {
+          "name": "recorded_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "idx_assembly_attendance_one_per_unit": {
+          "name": "idx_assembly_attendance_one_per_unit",
+          "columns": [
+            "assembly_id",
+            "unit_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "assembly_attendance_org_id_organizations_id_fk": {
+          "name": "assembly_attendance_org_id_organizations_id_fk",
+          "tableFrom": "assembly_attendance",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "assembly_attendance_assembly_id_assemblies_id_fk": {
+          "name": "assembly_attendance_assembly_id_assemblies_id_fk",
+          "tableFrom": "assembly_attendance",
+          "tableTo": "assemblies",
+          "columnsFrom": [
+            "assembly_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "assembly_attendance_unit_id_units_id_fk": {
+          "name": "assembly_attendance_unit_id_units_id_fk",
+          "tableFrom": "assembly_attendance",
+          "tableTo": "units",
+          "columnsFrom": [
+            "unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "assembly_attendance_recorded_by_profiles_id_fk": {
+          "name": "assembly_attendance_recorded_by_profiles_id_fk",
+          "tableFrom": "assembly_attendance",
+          "tableTo": "profiles",
+          "columnsFrom": [
+            "recorded_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "assembly_votes": {
+      "name": "assembly_votes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "agenda_item_id": {
+          "name": "agenda_item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "weight": {
+          "name": "weight",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "choice": {
+          "name": "choice",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "profile_id": {
+          "name": "profile_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "idx_assembly_votes_one_per_unit": {
+          "name": "idx_assembly_votes_one_per_unit",
+          "columns": [
+            "agenda_item_id",
+            "unit_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "assembly_votes_org_id_organizations_id_fk": {
+          "name": "assembly_votes_org_id_organizations_id_fk",
+          "tableFrom": "assembly_votes",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "assembly_votes_agenda_item_id_assembly_agenda_items_id_fk": {
+          "name": "assembly_votes_agenda_item_id_assembly_agenda_items_id_fk",
+          "tableFrom": "assembly_votes",
+          "tableTo": "assembly_agenda_items",
+          "columnsFrom": [
+            "agenda_item_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "assembly_votes_unit_id_units_id_fk": {
+          "name": "assembly_votes_unit_id_units_id_fk",
+          "tableFrom": "assembly_votes",
+          "tableTo": "units",
+          "columnsFrom": [
+            "unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "assembly_votes_profile_id_profiles_id_fk": {
+          "name": "assembly_votes_profile_id_profiles_id_fk",
+          "tableFrom": "assembly_votes",
+          "tableTo": "profiles",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "assembly_votes_choice_check": {
+          "name": "assembly_votes_choice_check",
+          "value": "choice IN ('yes', 'no', 'abstain')"
+        }
+      }
+    },
     "tenant_messages": {
       "name": "tenant_messages",
       "columns": {
@@ -23609,202 +24104,6 @@
           "value": "result IN ('granted', 'denied')"
         }
       }
-    },
-    "unit_transfers": {
-      "name": "unit_transfers",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "unit_id": {
-          "name": "unit_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "from_contract_id": {
-          "name": "from_contract_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "to_contract_id": {
-          "name": "to_contract_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "from_tenant_id": {
-          "name": "from_tenant_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "to_tenant_id": {
-          "name": "to_tenant_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "delivery_date": {
-          "name": "delivery_date",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "unit_transfers_from_contract_uniq": {
-          "name": "unit_transfers_from_contract_uniq",
-          "columns": [
-            "from_contract_id"
-          ],
-          "isUnique": true
-        },
-        "idx_unit_transfers_org_unit": {
-          "name": "idx_unit_transfers_org_unit",
-          "columns": [
-            "org_id",
-            "unit_id"
-          ],
-          "isUnique": false
-        },
-        "idx_unit_transfers_org_from_tenant": {
-          "name": "idx_unit_transfers_org_from_tenant",
-          "columns": [
-            "org_id",
-            "from_tenant_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "unit_transfers_org_id_organizations_id_fk": {
-          "name": "unit_transfers_org_id_organizations_id_fk",
-          "tableFrom": "unit_transfers",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "unit_transfers_unit_id_units_id_fk": {
-          "name": "unit_transfers_unit_id_units_id_fk",
-          "tableFrom": "unit_transfers",
-          "tableTo": "units",
-          "columnsFrom": [
-            "unit_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "unit_transfers_from_contract_id_contracts_id_fk": {
-          "name": "unit_transfers_from_contract_id_contracts_id_fk",
-          "tableFrom": "unit_transfers",
-          "tableTo": "contracts",
-          "columnsFrom": [
-            "from_contract_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "unit_transfers_to_contract_id_contracts_id_fk": {
-          "name": "unit_transfers_to_contract_id_contracts_id_fk",
-          "tableFrom": "unit_transfers",
-          "tableTo": "contracts",
-          "columnsFrom": [
-            "to_contract_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "unit_transfers_from_tenant_id_tenants_id_fk": {
-          "name": "unit_transfers_from_tenant_id_tenants_id_fk",
-          "tableFrom": "unit_transfers",
-          "tableTo": "tenants",
-          "columnsFrom": [
-            "from_tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "unit_transfers_to_tenant_id_tenants_id_fk": {
-          "name": "unit_transfers_to_tenant_id_tenants_id_fk",
-          "tableFrom": "unit_transfers",
-          "tableTo": "tenants",
-          "columnsFrom": [
-            "to_tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "unit_transfers_created_by_profiles_id_fk": {
-          "name": "unit_transfers_created_by_profiles_id_fk",
-          "tableFrom": "unit_transfers",
-          "tableTo": "profiles",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
     }
   },
   "views": {},

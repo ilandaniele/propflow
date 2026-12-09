@@ -139,6 +139,7 @@ export const units = sqliteTable('units', {
   airtableExternalId:  text('airtable_external_id'),
   airtableSyncedAt:    ts('airtable_synced_at'),
   areaM2:              money('area_m2'),
+  coefficient:         money('coefficient'),
   unitType:            text('unit_type'),
   price6months:        money('price_6months'),
   price12months:       money('price_12months'),
