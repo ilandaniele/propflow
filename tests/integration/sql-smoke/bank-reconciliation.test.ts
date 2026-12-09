@@ -222,6 +222,45 @@ describe('bank statement reconciliation (real SQL)', () => {
     expect(scheduleReceiptNotices).not.toHaveBeenCalled();
   });
 
+  it('refuses a manual match or a payment from a line dated in a closed period', async () => {
+    const { org, admin, contract, payment } = await seedAdmin('2026-03-04');
+    await db.insert(schema.periodCloses).values({ orgId: org.id, period: '2026-03', closedBy: admin.id });
+    await upload();
+    vi.mocked(scheduleReceiptNotices).mockClear();
+    const [line] = await listBankLines(org.id, 'unmatched');
+
+    expect((await matchBankLine(null, form({ line_id: line.id, payment_id: payment.id }))).error?.code).toBe('PERIOD_CLOSED');
+    expect((await createPaymentFromBankLine(null, form({ line_id: line.id, contract_id: contract.id }))).error?.code).toBe('PERIOD_CLOSED');
+    const [untouched] = await db.select().from(schema.payments).where(eq(schema.payments.id, payment.id));
+    expect(untouched.status).toBe('pending');
+    expect((await listBankLines(org.id, 'unmatched')).length).toBe(2);
+    expect(scheduleReceiptNotices).not.toHaveBeenCalled();
+  });
+
+  it('emits the approval audit trail and receipt notices for a manual match', async () => {
+    const { org, payment } = await seedAdmin('2026-01-15');
+    await upload();
+    const [line] = await listBankLines(org.id, 'unmatched');
+    expect((await matchBankLine(null, form({ line_id: line.id, payment_id: payment.id }))).error).toBeUndefined();
+
+    const events = await db.select().from(schema.activityEvents)
+      .where(and(eq(schema.activityEvents.orgId, org.id), eq(schema.activityEvents.action, 'payment_approved')));
+    expect(events.map((event) => event.resourceId)).toEqual([payment.id]);
+    expect(scheduleReceiptNotices).toHaveBeenCalledWith(org.id, [payment.id]);
+  });
+
+  it('never approves a rejected payment through a manual match', async () => {
+    const { org, payment } = await seedAdmin('2026-01-15');
+    await db.update(schema.payments).set({ status: 'rejected' }).where(eq(schema.payments.id, payment.id));
+    await upload();
+    const [line] = await listBankLines(org.id, 'unmatched');
+
+    expect((await matchBankLine(null, form({ line_id: line.id, payment_id: payment.id }))).error?.code).toBe('CONFLICT');
+    const [untouched] = await db.select().from(schema.payments).where(eq(schema.payments.id, payment.id));
+    expect(untouched.status).toBe('rejected');
+    expect((await listBankLines(org.id, 'matched')).length).toBe(0);
+  });
+
   it('needs tenant name or an exact reference, never a reference substring', async () => {
     const { org, payment } = await seedAdmin('2026-03-04');
     const statement = (description: string, reference: string) =>
