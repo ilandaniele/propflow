@@ -13,6 +13,7 @@ import { tenantTasks, taskProofs, profiles, notificationInbox } from '@/lib/db/s
 import { eq, and, isNull } from 'drizzle-orm';
 import { getSignedUrl } from '@/lib/storage';
 import { assertServerEnv } from '@/lib/env';
+import { JSON_REPLY_MAX_TOKENS, SINGLE_CALL_MODEL, SINGLE_CALL_OUTPUT_CONFIG, replyText } from '@/lib/ai/single-call';
 import { log } from '@/lib/log';
 import type { TaskProofReceivedPayload } from '../types';
 
@@ -99,8 +100,9 @@ export async function handleTaskProof(
   try {
     const response = await anthropic.messages.create(
       {
-        model:      'claude-opus-4-5',
-        max_tokens: 128,
+        model:      SINGLE_CALL_MODEL,
+        max_tokens: JSON_REPLY_MAX_TOKENS,
+        output_config: SINGLE_CALL_OUTPUT_CONFIG,
         system:     SYSTEM_PROMPT,
         messages: [
           {
@@ -122,7 +124,7 @@ export async function handleTaskProof(
     );
     clearTimeout(timeout);
 
-    const text = response.content[0]?.type === 'text' ? response.content[0].text : '{}';
+    const text = replyText(response.content);
     const cleaned = text.replace(/```json?\n?/g, '').replace(/```/g, '').trim();
 
     let raw: unknown;

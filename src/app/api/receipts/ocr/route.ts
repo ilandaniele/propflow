@@ -11,6 +11,7 @@ import { canStaffWrite, requireUser } from '@/lib/auth/guards';
 import { Errors } from '@/lib/errors';
 import { ocrRateLimit } from '@/lib/ratelimit';
 import { assertServerEnv } from '@/lib/env';
+import { JSON_REPLY_MAX_TOKENS, SINGLE_CALL_MODEL, SINGLE_CALL_OUTPUT_CONFIG, replyText } from '@/lib/ai/single-call';
 import { OcrRequestSchema, OcrExtractedSchema } from '@/lib/schemas/finance';
 import { log } from '@/lib/log';
 
@@ -102,8 +103,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     let extractedRaw: unknown;
     try {
       const response = await anthropic.messages.create({
-        model: 'claude-opus-4-5',
-        max_tokens: 256,
+        model: SINGLE_CALL_MODEL,
+        max_tokens: JSON_REPLY_MAX_TOKENS,
+        output_config: SINGLE_CALL_OUTPUT_CONFIG,
         system: `You are a receipt data extraction service. Extract the total amount, date, and vendor name from the receipt image.
 Respond ONLY with a JSON object with these exact fields: {"amount": number_or_null, "date": "YYYY-MM-DD_or_null", "vendor": "string_or_null", "confidence": 0.0_to_1.0}.
 Do not include any other text. If a field cannot be determined, use null.`,
@@ -126,7 +128,7 @@ Do not include any other text. If a field cannot be determined, use null.`,
       clearTimeout(timeout);
 
       // LLM02: parse as structured JSON, never use raw output as code/SQL
-      const text = response.content[0]?.type === 'text' ? response.content[0].text : '{}';
+      const text = replyText(response.content);
       // Strip any markdown code fences Claude might add
       const cleaned = text.replace(/```json?\n?/g, '').replace(/```/g, '').trim();
       extractedRaw = JSON.parse(cleaned);

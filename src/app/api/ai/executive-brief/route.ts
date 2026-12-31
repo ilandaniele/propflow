@@ -28,6 +28,7 @@ import { aiExecutiveBriefRateLimit } from '@/lib/ratelimit';
 import { serverEnv } from '@/lib/env';
 import { sanitizeForLLM } from '@/lib/ai/sanitize';
 import { checkAndIncrementBudget, recordActualUsage, refundBudget, DAILY_TOKEN_BUDGET } from '@/lib/ai/budget';
+import { SINGLE_CALL_MODEL, SINGLE_CALL_OUTPUT_CONFIG, replyText } from '@/lib/ai/single-call';
 import { log } from '@/lib/log';
 import { db } from '@/lib/db';
 import { units, payments, expenses, incidents } from '@/lib/db/schema';
@@ -141,8 +142,8 @@ function buildFallbackNarrative(kpis: ExecutiveBriefKPIs): string {
 // LLM narrative generation
 // ---------------------------------------------------------------------------
 
-const AI_MODEL = 'claude-opus-4-5';
-const MAX_TOKENS = 1500;
+/** Covers the model's thinking as well as the brief itself. */
+const MAX_TOKENS = 6000;
 
 function buildBriefSystemPrompt(): string {
   return `You are PropFlow Executive Brief AI, a property management narrative assistant.
@@ -237,18 +238,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const anthropic = new Anthropic({ apiKey });
 
       const message = await anthropic.messages.create({
-        model: AI_MODEL,
+        model: SINGLE_CALL_MODEL,
         max_tokens: MAX_TOKENS,
+        output_config: SINGLE_CALL_OUTPUT_CONFIG,
         system: buildBriefSystemPrompt(),
         // LLM01: period is Zod-validated; sanitizedKpiJson contains no PII (AC31)
         messages: [{ role: 'user', content: buildBriefUserMessage(sanitizedKpiJson, period) }],
       });
 
-      const firstContent = message.content[0];
-      narrativeMarkdown =
-        firstContent?.type === 'text'
-          ? firstContent.text
-          : buildFallbackNarrative(kpis);
+      narrativeMarkdown = replyText(message.content) || buildFallbackNarrative(kpis);
 
       const actualTokens = (message.usage?.input_tokens ?? 0) + (message.usage?.output_tokens ?? 0);
       log.info('[executive-brief] narrative generated', {
