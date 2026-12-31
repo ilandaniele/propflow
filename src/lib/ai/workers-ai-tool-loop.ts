@@ -40,7 +40,7 @@ const text = (content: unknown): string =>
   typeof content === 'string' ? content : Array.isArray(content) ? content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') : '';
 
 function toChatMessages(m: MessageParam): object[] {
-  const blocks = typeof m.content === 'string' ? [] : m.content;
+  const blocks = typeof m.content === 'string' ? [] : (m.content ?? []);
   const content = text(m.content);
   if (m.role === 'assistant') {
     const toolCalls = blocks.flatMap((b) =>
