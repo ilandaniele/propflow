@@ -12,10 +12,11 @@ import { assertServerEnv } from '@/lib/env';
 import { AiChatSchema } from '@/lib/schemas/ai';
 import { buildOrgContext, buildSystemPrompt, redactPiiFromUserMessage } from '@/lib/ai/assistant';
 import { checkAndIncrementBudget, refundBudget, DAILY_TOKEN_BUDGET } from '@/lib/ai/budget';
+import { SINGLE_CALL_MODEL, SINGLE_CALL_OUTPUT_CONFIG } from '@/lib/ai/single-call';
 import { log } from '@/lib/log';
 
-const AI_MODEL = 'claude-opus-4-5';
-const MAX_TOKENS = 1024;
+/** Covers the model's thinking as well as the visible reply. */
+const MAX_TOKENS = 4096;
 /**
  * AC16: total context (system prompt + user message) is bounded to <= 8 KB.
  * buildOrgContext produces ~600-900 bytes; user message is capped at 4000 chars
@@ -97,8 +98,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     // Stream the response (SSE — server-side only; browser talks to same-origin)
     const stream = await anthropic.messages.stream({
-      model: AI_MODEL,
+      model: SINGLE_CALL_MODEL,
       max_tokens: MAX_TOKENS,
+      output_config: SINGLE_CALL_OUTPUT_CONFIG,
       system: effectiveSystemPrompt,
       messages: [{ role: 'user', content: cleanedMessage }],
     });
@@ -119,6 +121,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
               controller.enqueue(encoder.encode(`data: ${JSON.stringify({ text })}\n\n`));
             }
           }
+
+          // A refusal, or a reply cut off while thinking, streams no text
+          if (!fullResponse) throw new Error('empty model reply');
 
           // Persist assistant message after stream completes — Drizzle (AC1, AC8)
           await db.insert(aiChatMessages).values({

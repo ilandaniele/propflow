@@ -55,6 +55,28 @@ describe('runOcr', () => {
     }
   });
 
+  it('reads the answer when the reply starts with a thinking block', async () => {
+    mockMessagesCreate.mockResolvedValue({
+      content: [
+        { type: 'thinking', thinking: '', signature: 'sig' },
+        { type: 'text', text: '{"amount":120,"date":"2026-05-15","vendor":"UTE","confidence":0.9}' },
+      ],
+    });
+
+    const result = await runOcr(VALID_INPUT);
+    expect(result).toMatchObject({ success: true, data: { amount: 120, vendor: 'UTE' } });
+  });
+
+  it('fails instead of reporting an empty receipt when the reply has no text', async () => {
+    mockMessagesCreate.mockResolvedValue({
+      content: [{ type: 'thinking', thinking: '', signature: 'sig' }],
+      stop_reason: 'max_tokens',
+    });
+
+    const result = await runOcr(VALID_INPUT);
+    expect(result.success).toBe(false);
+  });
+
   it('strips markdown code fences from Claude response', async () => {
     mockMessagesCreate.mockResolvedValue(
       makeClaudeResponse('```json\n{"amount":250,"date":"2026-01-20","vendor":"Banco","confidence":0.88}\n```')
@@ -169,12 +191,12 @@ describe('runOcr', () => {
 
   // ── Content edge cases ────────────────────────────────────────────────────
 
-  it('uses {} fallback when Claude response content array is empty', async () => {
+  it('fails when Claude response content array is empty', async () => {
     mockMessagesCreate.mockResolvedValue({ content: [] });
 
     const result = await runOcr(VALID_INPUT);
-    // {} parses but schema validation passes (all fields optional)
-    expect(result.success).toBe(true);
+    // An empty reply is a failed read, so the receipt goes to manual review
+    expect(result.success).toBe(false);
   });
 
   it('accepts different mime types', async () => {
