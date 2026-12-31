@@ -101,6 +101,7 @@ export default function AdminTenantsPage() {
         <div className="flex gap-2">
           <a
             href={TEMPLATE_HREF}
+            download
             className="inline-flex items-center h-8 px-3 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           >
             {t('downloadTemplate')}
