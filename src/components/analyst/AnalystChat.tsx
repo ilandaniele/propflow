@@ -13,6 +13,7 @@
  */
 
 import { useState, useRef, useEffect } from 'react';
+import { readChatStream } from '@/lib/ai/read-chat-stream';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -71,42 +72,14 @@ export function AnalystChat() {
         return;
       }
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      const accumulated = { current: '' };
+      const finalContent = await readChatStream(res.body, (snapshot) =>
+        setMessages((prev) =>
+          prev.map((m, i) =>
+            i === prev.length - 1 && m.isStreaming ? { ...m, content: snapshot } : m,
+          ),
+        ),
+      );
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split('\n');
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          const data = line.slice(6);
-          if (data === '[DONE]') break;
-          try {
-            const parsed = JSON.parse(data) as { text?: unknown };
-            if (parsed.text) {
-              accumulated.current += String(parsed.text);
-              const snapshot = accumulated.current;
-              setMessages((prev) =>
-                prev.map((m, i) =>
-                  i === prev.length - 1 && m.isStreaming
-                    ? { ...m, content: snapshot }
-                    : m,
-                ),
-              );
-            }
-          } catch {
-            /* partial chunk — ignore */
-          }
-        }
-      }
-
-      // Finalize streaming message
-      const finalContent = accumulated.current;
       setMessages((prev) =>
         prev.map((m, i) =>
           i === prev.length - 1 && m.isStreaming
