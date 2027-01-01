@@ -3060,7 +3060,12 @@
   "ocrReceiptsClient": {
     "matchedSuccess": "Associado com sucesso",
     "ocrFailed": "OCR falhou. Tente novamente.",
-    "ocrTriggered": "OCR iniciado — atualize em instantes para ver os resultados.",
+    "ocrDone": "OCR concluído. Confira os dados antes de associar.",
+    "fileLabel": "Comprovante",
+    "fileHint": "JPG, PNG ou WebP, até 5 MB",
+    "upload": "Enviar comprovante",
+    "uploaded": "Comprovante enviado.",
+    "uploadFailed": "Não foi possível enviar. Use uma imagem JPG, PNG ou WebP de até 5 MB.",
     "amountLabel": "Valor:",
     "dateLabel": "Data:",
     "vendorLabel": "Fornecedor:",

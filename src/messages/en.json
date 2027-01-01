@@ -3060,7 +3060,12 @@
   "ocrReceiptsClient": {
     "matchedSuccess": "Matched successfully",
     "ocrFailed": "OCR failed. Please try again.",
-    "ocrTriggered": "OCR triggered — refresh in a moment to see results.",
+    "ocrDone": "OCR done. Check the data before matching.",
+    "fileLabel": "Receipt",
+    "fileHint": "JPG, PNG or WebP, up to 5 MB",
+    "upload": "Upload receipt",
+    "uploaded": "Receipt uploaded.",
+    "uploadFailed": "Could not upload. Use a JPG, PNG or WebP image up to 5 MB.",
     "amountLabel": "Amount:",
     "dateLabel": "Date:",
     "vendorLabel": "Vendor:",
