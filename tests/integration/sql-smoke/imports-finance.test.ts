@@ -230,5 +230,10 @@ describe('finance actions (real SQL)', () => {
     }))).toEqual({ data: undefined });
     const [matched] = await db.select().from(schema.receiptUploads).where(eq(schema.receiptUploads.id, receipt.id));
     expect(matched).toMatchObject({ paymentId: payment.id, ocrStatus: 'matched' });
+
+    const { listReceiptTray } = await import('@/lib/receipts/queries');
+    const otherOrg = await seedOrg(db);
+    expect(await listReceiptTray(org.id)).toMatchObject([{ id: receipt.id, filePath: receipt.filePath, ocrStatus: 'matched' }]);
+    expect(await listReceiptTray(otherOrg.id)).toEqual([]);
   });
 });

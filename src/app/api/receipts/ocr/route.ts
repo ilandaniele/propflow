@@ -124,7 +124,7 @@ Do not include any other text. If a field cannot be determined, use null.`,
             ],
           },
         ],
-      });
+      }, { signal: controller.signal });
       clearTimeout(timeout);
 
       // LLM02: parse as structured JSON, never use raw output as code/SQL

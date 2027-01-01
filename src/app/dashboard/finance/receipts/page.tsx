@@ -1,23 +1,19 @@
-import { requireStaff } from '@/lib/auth/guards';
+import { canStaffWrite, requireStaff } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
-import { receiptUploads, payments as paymentsTable } from '@/lib/db/schema';
+import { payments as paymentsTable } from '@/lib/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import { getTranslations } from 'next-intl/server';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { listReceiptTray } from '@/lib/receipts/queries';
 import { OcrReceiptsClient } from './OcrReceiptsClient';
-import type { ReceiptUpload } from '@/types';
+import { ReceiptUploadForm } from './ReceiptUploadForm';
 
 export default async function OcrReceiptsPage() {
   const ctx = await requireStaff('finance', 'read');
   const t = await getTranslations('ocrReceipts');
 
   const [receipts, pendingPayments] = await Promise.all([
-    db
-      .select()
-      .from(receiptUploads)
-      .where(eq(receiptUploads.orgId, ctx.orgId))
-      .orderBy(desc(receiptUploads.createdAt))
-      .limit(50),
+    listReceiptTray(ctx.orgId),
     db
       .select({ id: paymentsTable.id, amount: paymentsTable.amount, paidAt: paymentsTable.paidAt, reference: paymentsTable.reference })
       .from(paymentsTable)
@@ -41,6 +37,8 @@ export default async function OcrReceiptsPage() {
         <p className="mt-0.5 text-xs text-amber-600">{t('aiWarning')}</p>
       </div>
 
+      {canStaffWrite(ctx, 'finance') && <ReceiptUploadForm />}
+
       {receipts.length === 0 ? (
         <EmptyState
           title={t('emptyTitle')}
@@ -48,7 +46,7 @@ export default async function OcrReceiptsPage() {
         />
       ) : (
         <OcrReceiptsClient
-          receipts={receipts as unknown as ReceiptUpload[]}
+          receipts={receipts}
           pendingPayments={pendingPaymentsForClient}
         />
       )}

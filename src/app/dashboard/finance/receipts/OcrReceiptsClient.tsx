@@ -1,11 +1,12 @@
 'use client';
 
 import { useTransition, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { matchReceiptToPayment } from '@/app/actions/finance';
 import { StatusPill } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import type { ReceiptUpload } from '@/types';
+import type { ReceiptTrayItem } from '@/lib/receipts/queries';
 import { formatDate } from '@/lib/format-date';
 
 interface PendingPayment {
@@ -16,12 +17,13 @@ interface PendingPayment {
 }
 
 interface Props {
-  receipts: ReceiptUpload[];
+  receipts: ReceiptTrayItem[];
   pendingPayments: PendingPayment[];
 }
 
 export function OcrReceiptsClient({ receipts, pendingPayments }: Props) {
   const t = useTranslations('ocrReceiptsClient');
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [matchingReceiptId, setMatchingReceiptId] = useState<string | null>(null);
   const [selectedPayment, setSelectedPayment] = useState<string>('');
@@ -51,11 +53,10 @@ export function OcrReceiptsClient({ receipts, pendingPayments }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ receipt_id: receiptId }),
       });
-      if (!res.ok) {
-        setMessage(t('ocrFailed'));
-      } else {
-        setMessage(t('ocrTriggered'));
-      }
+      const reply: { status?: string } = res.ok ? await res.json() : {};
+      const extracted = reply.status === 'extracted' || reply.status === 'already_extracted';
+      setMessage(t(extracted ? 'ocrDone' : 'ocrFailed'));
+      router.refresh();
     });
   }
 
@@ -68,31 +69,31 @@ export function OcrReceiptsClient({ receipts, pendingPayments }: Props) {
         <div key={r.id} className="border border-slate-200 rounded-lg p-4 space-y-3 bg-white">
           <div className="flex items-start justify-between flex-wrap gap-2">
             <div>
-              <p className="text-sm font-medium text-slate-900 truncate max-w-xs">{r.file_path.split('/').pop()}</p>
-              <p className="text-xs text-slate-500 mt-0.5">{formatDate(r.created_at)}</p>
+              <p className="text-sm font-medium text-slate-900 truncate max-w-xs">{r.filePath.split('/').pop()}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{formatDate(r.createdAt)}</p>
             </div>
-            <StatusPill status={r.ocr_status} />
+            <StatusPill status={r.ocrStatus} />
           </div>
 
-          {(r.ocr_status === 'extracted' || r.ocr_status === 'matched') && (
+          {(r.ocrStatus === 'extracted' || r.ocrStatus === 'matched') && (
             <div className="text-xs text-slate-600 grid grid-cols-2 gap-1 bg-slate-50 rounded p-2">
               <span className="font-medium">{t('amountLabel')}</span>
-              <span>{r.extracted_amount ? `S/ ${Number(r.extracted_amount).toLocaleString('es-PE', { minimumFractionDigits: 2 })}` : '—'}</span>
+              <span>{r.extractedAmount ? `S/ ${Number(r.extractedAmount).toLocaleString('es-PE', { minimumFractionDigits: 2 })}` : '—'}</span>
               <span className="font-medium">{t('dateLabel')}</span>
-              <span>{r.extracted_date ?? '—'}</span>
+              <span>{r.extractedDate ?? '—'}</span>
               <span className="font-medium">{t('vendorLabel')}</span>
-              <span>{r.extracted_vendor ?? '—'}</span>
+              <span>{r.extractedVendor ?? '—'}</span>
               <span className="font-medium">{t('confidenceLabel')}</span>
-              <span>{r.confidence != null ? `${Math.round(r.confidence * 100)}%` : '—'}</span>
+              <span>{r.confidence != null ? `${Math.round(Number(r.confidence) * 100)}%` : '—'}</span>
             </div>
           )}
 
-          {r.ocr_error && (
-            <p className="text-xs text-red-600">{r.ocr_error}</p>
+          {r.ocrError && (
+            <p className="text-xs text-red-600">{r.ocrError}</p>
           )}
 
           <div className="flex flex-wrap gap-2">
-            {(r.ocr_status === 'pending' || r.ocr_status === 'failed') && (
+            {(r.ocrStatus === 'pending' || r.ocrStatus === 'failed') && (
               <Button
                 size="sm"
                 variant="secondary"
@@ -103,7 +104,7 @@ export function OcrReceiptsClient({ receipts, pendingPayments }: Props) {
               </Button>
             )}
 
-            {r.ocr_status === 'extracted' && (
+            {r.ocrStatus === 'extracted' && (
               matchingReceiptId === r.id ? (
                 <div className="flex items-center gap-2 flex-wrap">
                   <select
